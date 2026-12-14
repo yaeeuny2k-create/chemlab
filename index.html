@@ -1,0 +1,1491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D 모의 화학 실험실</title>
+<meta name="description" content="2022 개정 교육과정 고등학교 화학 실험 22개와 개념 게임을 3D로 직접 해 보는 모의 화학 실험실">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f4,#0d1117);--card:light-dark(#ffffff,#161c25);--ink:light-dark(#101820,#e6ecf2);--mut:light-dark(#56616d,#97a3b0);--line:light-dark(#d6dce3,#2a3342);--acc:light-dark(#1f5fd6,#5c9dff);--hot:#ff6a1a;--ok:light-dark(#0d7f40,#3fcf82);--bad:light-dark(#c62828,#ff6b6b);--soft:light-dark(#e6eefc,#1b2840)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto}.wrap{max-width:1240px;margin:0 auto;padding:0 16px}.mut{color:var(--mut)}
+.b{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--line);background:var(--card);font-weight:700}.go{background:var(--acc);border-color:var(--acc);color:#fff}.b:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:#10161e;color:#eef3f8}
+.top .wrap{display:flex;align-items:center;gap:12px;padding-block:16px 10px;flex-wrap:wrap}
+.top h1{font-size:clamp(28px,5vw,44px);flex:1 1 300px}
+.top h1 small{display:block;font:500 14px/1.4 "Noto Sans KR",sans-serif;color:#a5b4c4;margin-top:8px}
+.xp{display:flex;gap:10px;align-items:center;background:#1c2632;border-radius:999px;padding:8px 16px;font-weight:700;color:#d7e1ea}
+.xp i{font-style:normal;color:#ffb21a}
+.tabbar{background:#10161e;position:sticky;top:0;z-index:5;border-bottom:1px solid #253140}
+#tabs{display:flex;gap:2px;max-width:1240px;margin:0 auto;padding:0 8px}
+#tabs button{flex:none;background:none;border:0;border-bottom:3px solid transparent;color:#a5b4c4;padding:12px 12px 10px;font-weight:700;min-height:48px}
+#tabs button[aria-selected=true]{color:#fff;border-bottom-color:var(--hot)}
+</style>
+<header class="top"><div class="wrap">
+<h1>3D 모의 화학 실험실<small>2022 개정 교육과정 고등학교 화학 실험 22개 · 계획부터 폐액 처리까지 게임처럼 직접 해 보기</small></h1>
+<div class="xp" aria-label="누적 경험치와 별">XP <i id="xpv">0</i><span>·</span>별 <i id="stv">0</i></div>
+</div></header>
+<div class="tabbar"><nav id="tabs" class="scroll" role="tablist" aria-label="과목"></nav></div>
+
+<style>
+.band{color:#fff;padding:28px 0 26px}
+.band h2{font-size:clamp(32px,6vw,52px)}
+.band p{margin:10px 0 0;max-width:70ch;opacity:.92}
+.band .meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.band .meta span{background:rgba(255,255,255,.16);border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;padding:22px 0 48px}
+.card{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;align-items:start;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;min-height:44px}
+.card:hover{border-color:var(--acc)}
+.card svg{grid-row:span 4;width:64px;height:64px;color:var(--mut)}
+.card b{font-size:17px;line-height:1.35}
+.card .u{font-size:13px;color:var(--mut)}
+.card .st{color:#e5a100;font-size:15px;letter-spacing:2px}
+.card .st.no{color:var(--line)}
+</style>
+<main id="home">
+<section id="subj"></section>
+
+<style>
+#common{padding-bottom:56px}
+#common .band{background:#10161e}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:0;margin:24px 0 8px;counter-reset:s}
+.flow div{position:relative;padding:18px 16px 18px 16px;border-top:6px solid var(--acc);background:var(--card)}
+.flow div:nth-child(even){border-top-color:var(--hot)}
+.flow h3{font-size:22px;margin-bottom:8px}
+.flow p{margin:0 0 8px;font-size:15px}
+.flow em{display:block;font-style:normal;font-size:14px;color:var(--acc);font-weight:700}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:18px;margin-top:22px}
+.box{background:var(--card);border-radius:16px;padding:20px}
+.box h3{font-size:24px;margin-bottom:12px}
+.rows div{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.rows b{font-weight:700}
+.ladder{display:grid;gap:10px}
+.ladder .lr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.ladder .lr strong{flex:0 0 100%;font-size:16px}
+.ladder .lr span{background:var(--soft);border-radius:8px;padding:4px 10px}
+.ladder .lr i{font-style:normal;color:var(--mut)}
+.note{font-size:14px;color:var(--mut);margin-top:18px}
+</style>
+<section id="common" hidden>
+<div class="band"><div class="wrap">
+<h2>모든 실험은 같은 여섯 단계로 흘러가요</h2>
+<p>교과서마다 실험 이름과 시약의 양은 달라도 진행 흐름은 같습니다. 이 실험실의 실험 22개도 모두 이 여섯 단계를 그대로 따라가요. 단계마다 무엇을 하고, 게임에서는 어떻게 점수가 매겨지는지 정리했어요.</p>
+</div></div>
+<div class="wrap">
+<div class="flow">
+<div><h3>탐구 계획</h3><p>탐구 문제를 정하고 가설을 세운 뒤 조작 변인, 종속 변인, 통제 변인을 나눠요.</p><em>게임: 목표·변인·교육과정 범위 브리핑</em></div>
+<div><h3>안전 점검</h3><p>보안경·실험복·장갑을 착용하고, 시약의 위험성과 흄 후드 필요 여부를 확인해요.</p><em>게임: 보호 장비 고르기 (누락·위험 −10)</em></div>
+<div><h3>기구·시약 준비</h3><p>필요한 기구의 이름과 쓰임을 알고, 눈금을 바르게 읽을 수 있게 준비해요.</p><em>게임: 필요한 기구만 고르기 (오답 −5)</em></div>
+<div><h3>실험·측정</h3><p>조작 변인만 바꾸고 나머지는 통제해요. 반복해서 측정하고 유효숫자에 맞춰 기록해요.</p><em>게임: 3D 실험대 조작 → 기록 버튼으로 표 채우기</em></div>
+<div><h3>결과 분석</h3><p>표를 그래프로 바꿔 규칙성을 찾고, 가설을 확인하고, 오차의 원인을 따져요.</p><em>게임: 내 데이터로 푸는 분석 문제 (오답 −15)</em></div>
+<div><h3>정리·폐기</h3><p>폐액을 종류별로 나눠 버리고, 기구를 씻어 정리한 뒤 보고서를 써요.</p><em>게임: 알맞은 폐액 통 고르기 (오답 −15)</em></div>
+</div>
+<p class="mut">한 번 할 때마다 100점에서 시작해요. 90점 이상이면 별 3개, 70점 이상이면 별 2개, 그 밖에는 별 1개를 받아요. 얻은 점수는 XP로 쌓여요.</p>
+
+<div class="two">
+<div class="box"><h3>공통 안전 수칙</h3><div class="rows">
+<div><b>보호 장비</b><span>보안경과 실험복은 모든 실험의 기본이에요. 산·염기, 금속 이온, 유기 시약을 다룰 때는 니트릴 장갑도 껴요.</span></div>
+<div><b>뜨거운 기구</b><span>가열한 비커나 발열 반응 용기는 내열 장갑으로 잡아요.</span></div>
+<div><b>기체·증기</b><span>NO₂, SO₂처럼 해로운 기체가 생기면 흄 후드 안에서 실험해요.</span></div>
+<div><b>복장</b><span>앞이 트인 신발은 신지 않고, 긴 머리는 묶어요.</span></div>
+<div><b>시약 다루기</b><span>시약은 맛보거나 냄새를 직접 맡지 않아요. 희석할 때는 물에 산을 조금씩 넣어요.</span></div>
+</div></div>
+<div class="box"><h3>폐액 분류</h3><div class="rows">
+<div><b>산·염기 폐액 통</b><span>중화 반응, 적정, 염산과의 반응처럼 산이나 염기가 남은 용액</span></div>
+<div><b>중금속 폐액 통</b><span>구리, 은, 망가니즈 같은 금속 이온이 든 용액 (전지, 도금, 은거울)</span></div>
+<div><b>유기 폐액 통</b><span>유기 용매나 염료가 든 용액 (크리스탈 바이올렛 등)</span></div>
+<div><b>고체 폐기물 통</b><span>남은 고체 시약, 거름종이</span></div>
+<div><b>희석해서 배출</b><span>설탕물, 묽은 소금물처럼 해가 없는 수용액. 학교 지침을 먼저 확인해요.</span></div>
+<div><b>폐액 없음</b><span>밀폐 기체, 모형 탐구처럼 버릴 용액이 없으면 기구만 정리해요.</span></div>
+</div></div>
+</div>
+
+<div class="two">
+<div class="box"><h3>과목을 잇는 실험 사다리</h3><div class="ladder">
+<div class="lr"><strong>중화 반응</strong><span>통합과학 온도·지시약</span><i>→</i><span>화학 식초 적정</span><i>→</i><span>화학 반응의 세계 적정 곡선·완충</span><i>→</i><span>고급 화학 적정 곡선 해석</span></div>
+<div class="lr"><strong>전기와 화학</strong><span>통합과학 전기 전도성</span><i>→</i><span>화학 물의 전기 분해</span><i>→</i><span>화학 반응의 세계 전지·도금</span><i>→</i><span>고급 화학 전지 전위</span></div>
+<div class="lr"><strong>에너지와 속도</strong><span>통합과학 발열 도시락</span><i>→</i><span>물질과 에너지 헤스 법칙·촉매</span><i>→</i><span>고급 화학 적분 속도식·아레니우스</span></div>
+</div></div>
+<div class="box"><h3>탐구 보고서 형식</h3><div class="rows">
+<div><b>문제와 가설</b><span>무엇을 알아보는지, 결과를 어떻게 예상하는지</span></div>
+<div><b>변인</b><span>조작 변인, 종속 변인, 통제 변인</span></div>
+<div><b>방법</b><span>기구와 시약, 실험 순서, 안전 조치</span></div>
+<div><b>결과</b><span>측정값 표와 그래프 (단위, 유효숫자)</span></div>
+<div><b>해석과 결론</b><span>규칙성, 가설 확인, 오차 원인과 개선점</span></div>
+</div></div>
+</div>
+<p class="note">이 실험들은 2022 개정 교육과정 성취기준에 나온 탐구 활동과 교과서에 공통으로 실린 실험 흐름을 바탕으로 만들었어요. 시약의 농도와 양, 측정값은 시뮬레이션용 예시 값이라 출판사 교과서마다 다를 수 있어요.</p>
+</div>
+</section>
+<section id="cls" hidden></section>
+<section id="prac" hidden></section>
+<section id="concept" hidden></section>
+</main>
+
+<style>
+#cls,#prac{padding-bottom:56px}
+.pbar{height:10px;background:rgba(255,255,255,.22);border-radius:5px;overflow:hidden;margin:14px 0;max-width:520px}.pbar i{display:block;height:100%;background:#fff}
+.pgo{background:#fff;color:#1f5fd6;border-color:#fff;margin-top:4px;max-width:100%;text-align:left}
+.pf{display:flex;gap:8px;padding:18px 0 4px}.pf .chip{flex:none}
+.psub{font-size:24px;margin:22px 0 0;padding-left:12px;border-left:6px solid}.psub span{font:500 14px "Noto Sans KR",sans-serif}
+.grid.pg{padding:12px 0 8px}
+.fl{display:grid;gap:6px;margin:12px 0;font-size:14px;color:var(--mut)}
+.fl input,.fl select{min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
+.okl{color:var(--ok);font-weight:700}
+.two2{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px}.sid{font-variant-numeric:tabular-nums;color:#7fb2ff;font-weight:700;margin-right:4px}
+.wait{background:color-mix(in srgb,var(--ok) 18%,transparent);border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:12px}
+.clsbar{font-size:13px;color:var(--acc);font-weight:700;margin:0 0 8px}
+#jb{position:fixed;left:50%;transform:translateX(-50%);bottom:72px;z-index:25;display:flex;gap:12px;align-items:center;background:#10161e;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.3);width:max-content;max-width:94vw}
+body.inteach .top,body.inteach .tabbar{display:none}
+#teach{min-height:100vh;background:#0f141b;color:#e8eef5;padding:14px 16px 40px}
+#teach .b{background:#1c2632;border-color:#334255;color:#fff}#teach .b.go{background:var(--hot);border-color:var(--hot)}
+.tbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tbar h2{flex:1 1 260px;font-size:clamp(24px,3.4vw,38px)}
+.tph{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tp{min-height:40px;padding:0 12px;border-radius:999px;border:0;background:#1c2632;color:#a9b8c8;font-weight:700}.tp.on{background:#5c9dff;color:#fff}
+.tgrid{display:grid;gap:18px}
+@media(min-width:900px){.tgrid{grid-template-columns:minmax(0,1fr) 330px}}
+.tmain{background:#161d27;border-radius:16px;padding:22px}
+.tmain h2{font-size:clamp(28px,4vw,44px);margin-bottom:12px}.tmain h3{font-size:22px;margin:20px 0 8px}
+.tmain .big{font-size:clamp(18px,2.2vw,24px);line-height:1.6;margin:8px 0}
+.tmain .huge{font-size:clamp(22px,3vw,34px);line-height:1.5;font-weight:700;margin:10px 0 18px}
+.tmain .tag{color:#7fb2ff}
+.tmain .vars div,.tmain .mat div,.tmain .scope{background:#1f2834;color:#e8eef5}
+.tmain .proc{font-size:17px}.tmain .proc li.on{color:#7fb2ff}.tmain .proc li.dn{color:#8494a6}
+.prin li{margin:8px 0;font-size:18px;line-height:1.55}
+.blur{filter:blur(8px);user-select:none}
+.tside{display:grid;gap:12px;align-content:start}
+.qrbox{background:#fff;color:#111;border-radius:16px;padding:16px;text-align:center}
+#qr{display:grid;place-items:center;min-height:180px}#qr img,#qr2 img{display:block}
+.qrbox p{margin:8px 0 0;font-weight:700}
+.cnt{background:#161d27;border-radius:14px;padding:14px 16px;font-size:18px}
+.cnt b{font:400 44px/1 "Black Han Sans",sans-serif;color:#7dffb0}
+#roster{display:grid;gap:6px;max-height:52vh;overflow:auto}
+.rr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;background:#161d27;border-radius:10px;padding:8px 12px;font-size:15px}
+.rr em{font-style:normal;color:#a9b8c8}.rr.ok em{color:#7dffb0;font-weight:700}.rr i{font-style:normal;color:#ffb21a}
+.tnav{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px}.tnav .b{min-height:56px;font-size:18px;padding:0 22px}
+.tq{border-top:1px solid #2a3342;padding:12px 0}.tq .qq{font-size:18px}
+.bar{height:12px;background:#243041;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:#7dffb0}
+.qrbig{position:fixed;inset:0;background:rgba(5,8,12,.94);display:grid;place-items:center;align-content:center;gap:16px;z-index:30;text-align:center;padding:20px}
+.qrbig>div:first-child{background:#fff;padding:20px;border-radius:20px}
+.qrbig p{font-size:clamp(20px,3vw,30px);color:#fff;margin:0}
+</style>
+<section id="teach" hidden>
+<div class="tbar"><h2 id="ttl"></h2><button class="b" id="trev">정답 보기</button><button class="b" id="tqr">QR 크게</button><button class="b" id="tend">수업 끝내기</button></div>
+<div class="tph" id="tph"></div>
+<div class="tgrid"><div class="tmain" id="tmain"></div>
+<aside class="tside"><div class="qrbox"><div id="qr"></div><p>QR로 들어와 참여해요</p></div><div class="cnt" id="tcnt"></div><div id="roster"></div></aside></div>
+<div class="tnav"><button class="b" id="tprev">◀ 이전 단계</button><button class="b go" id="tnext">다음 단계 ▶</button></div>
+<div class="qrbig" id="qrbig" hidden><div id="qr2"></div><p>휴대폰 카메라로 QR을 찍고 학번 5자리와 이름을 적어 참여하세요</p><button class="b" id="qrclose">닫기</button></div>
+</section>
+<div id="jb" hidden><span>선생님 수업이 진행 중이에요</span><button class="b go" id="jbb">참여하기</button></div>
+
+<style>
+#lab{display:grid;background:var(--card)}
+.stage{position:relative;background:#141b24;height:46vh;min-height:300px}
+#gl,#gc{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.hud{position:absolute;left:12px;right:12px;top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud .b{background:rgba(16,22,30,.85);border-color:#334255;color:#fff}
+.hud .sc{margin-left:auto;background:rgba(16,22,30,.85);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700}
+.hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;color:#8fa1b3;font-size:13px;pointer-events:none}
+.idle{position:absolute;inset:0;display:grid;place-items:center;color:#c9d5e1;text-align:center;padding:24px;pointer-events:none;font-size:15px}
+.panel{padding:16px 16px 48px}
+.phs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.ph{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--bg);color:var(--mut);font-weight:700}
+.ph.on{background:var(--acc);color:#fff}.ph.dn{color:var(--ok)}
+#pbody h2{font-size:clamp(26px,4vw,34px);margin:4px 0 10px}
+#pbody h3{font-size:22px;margin:4px 0 8px}
+.tag{font-size:13px;font-weight:700;color:var(--acc);margin:0}
+.vars{display:grid;gap:8px;margin:14px 0}
+.vars div{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px}
+.vars b{display:block;font-size:13px;color:var(--mut)}
+.scope{border-left:4px solid var(--hot);padding:6px 12px;background:var(--bg);border-radius:0 10px 10px 0;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 16px}
+.chip{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:500}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--soft);font-weight:700}
+body.inlab .top,body.inlab .tabbar{display:none}
+.stage{position:sticky;top:0;z-index:4;height:var(--sh,42svh);min-height:220px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+.hudr{position:absolute;left:10px;right:10px;bottom:10px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.hudr span{background:rgba(16,22,30,.85);color:#dfe8f1;border-radius:8px;padding:2px 8px;font-size:13px}
+.hudr b{color:#7dffb0;margin-left:5px}
+.hint{left:auto;right:12px;bottom:12px;text-align:right}
+@media(max-width:899px){.hint{display:none}}
+@media(min-width:900px){#lab,#gv{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}.stage{height:100vh}#szb,#gsz{display:none}}
+.now{background:var(--ink);color:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.now span{display:block;font-size:12px;opacity:.75}.now b{font-size:16px;line-height:1.45}
+.proc{margin:8px 0 12px;padding-left:1.5em;font-size:15px}.proc li{padding:3px 0}.proc li.on{font-weight:700;color:var(--acc)}.proc li.dn{color:var(--mut)}
+.mat{display:grid;gap:6px;margin:8px 0 14px}.mat div{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:10px;background:var(--bg);border-radius:10px;padding:8px 12px;font-size:15px}.mat b{font-size:14px}
+.more{border:2px solid var(--line);border-radius:12px;padding:2px 12px;margin-bottom:14px}.more summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.b.hot{background:var(--hot);border-color:var(--hot);color:#fff}
+</style>
+<section id="lab" hidden>
+<div class="stage">
+<canvas id="gl" aria-label="3D 실험대. 드래그해서 돌리고 휠이나 두 손가락으로 확대해요."></canvas>
+<div class="idle" id="idle">기구 준비를 마치면 실험대가 차려져요.</div>
+<div class="hud"><button class="b" id="back">← 실험 목록</button><button class="b" id="szb">실험대 크게</button><span class="sc" id="scv">점수 100</span></div>
+<div class="hudr" id="hudr"></div>
+<div class="hint">드래그해서 돌려 보기 · 휠이나 두 손가락으로 확대</div>
+</div>
+<div class="panel">
+<div class="phs" id="phs"></div>
+
+<style>
+.mis{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:14px}
+.mis.ok{background:color-mix(in srgb,var(--ok) 18%,transparent)}
+.ctrls{display:grid;gap:12px;margin-bottom:14px}
+.ctrls label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.ctrls label b{color:var(--ink)}
+.ctrls input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.ctrls select{min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 10px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btns .b[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#fff}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:8px;margin-bottom:14px}
+.reads div{background:var(--bg);border-radius:10px;padding:8px 12px}
+.reads span{display:block;font-size:13px;color:var(--mut)}
+.reads b{font-size:19px;line-height:1.3}
+.recrow{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+#gr{display:block;width:100%;height:230px;background:var(--bg);border-radius:12px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-bottom:16px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-weight:700}
+.q{border-top:1px solid var(--line);padding:14px 0}
+.qq{font-weight:700;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{min-height:44px;text-align:left;padding:8px 14px;border-radius:10px;border:2px solid var(--line);background:var(--card)}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 15%,transparent)}
+.opt.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+.numf{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.numf input{width:9em;min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 10px}
+.ex{font-size:15px;background:var(--bg);border-radius:10px;padding:10px 12px;margin:10px 0 0}
+.waste{display:grid;gap:8px;margin:12px 0}
+.waste button{min-height:52px;text-align:left;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.waste button span{display:block;font-size:13px;color:var(--mut)}
+.res{text-align:center;padding:18px 0}
+.res .big{font-family:"Black Han Sans",sans-serif;font-size:64px;line-height:1;color:var(--acc)}
+.res .stars{font-size:40px;color:#e5a100;letter-spacing:6px}
+.res .btns{justify-content:center;margin-top:16px}
+</style>
+<div id="pbody"></div>
+
+<style>
+.ai{margin-top:22px;border:2px solid var(--line);border-radius:14px;padding:4px 14px}
+.ai summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+.ai form{display:flex;gap:8px;margin:10px 0}
+.ai input{flex:1;min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--card);padding:0 10px}
+#aiout{white-space:pre-wrap;font-size:15px;margin:6px 0 12px}
+</style>
+<details id="aibox" hidden><p id="aiout"></p><form id="aif"><input id="aiin"></form></details>
+</div>
+</section>
+
+<style>
+#gv{display:grid;background:var(--card)}
+.gh{position:absolute;left:10px;right:10px;top:64px;bottom:10px;overflow:auto;color:#e8eef5}
+.gh canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.ec{display:flex;flex-direction:column-reverse;gap:3px;padding-bottom:4px}
+.er{display:flex;align-items:center;gap:6px}
+.er>b{width:2.6em;flex:none;text-align:right;font-size:15px;color:#a9b8c8}
+.eb{width:44px;height:32px;border-radius:7px;border:2px solid #3a4a5e;background:#1c2632;color:#fff;font-size:17px;font-weight:700;padding:0;flex:none}
+.eb.f{border-color:#ffb21a}
+.ehint{font-size:12px;color:#8fa1b3;margin:0 0 8px}
+.gq{border-top:1px solid var(--line);padding:12px 0}
+.ginfo{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0}
+.gcfg{font-size:20px;font-weight:700;letter-spacing:.5px}
+.mode{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+#ggr{display:block;width:100%;height:180px;background:var(--bg);border-radius:12px;margin:10px 0}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mut);margin:6px 0}.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.dl{display:grid;gap:8px;margin:8px 0 14px}.dbtn{display:grid;gap:2px;text-align:left;min-height:52px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--card)}.dbtn.on{border-color:var(--acc);background:var(--soft)}.dbtn b{font-size:18px}.dbtn span{font-size:14px;color:var(--mut)}
+.gres{text-align:center;padding:16px 0}.gres .big{font:400 60px/1 "Black Han Sans",sans-serif;color:var(--acc)}
+</style>
+<section id="gv" hidden>
+<div class="stage"><canvas id="gc" aria-label="개념 게임 화면. 드래그해서 돌려 볼 수 있어요."></canvas><div class="gh" id="gh" hidden></div>
+<div class="hud"><button class="b" id="gback">← 개념 게임 목록</button><button class="b" id="gsz">실험대 크게</button><span class="sc" id="gsc">점수 0</span></div></div>
+<div class="panel" id="gp"></div>
+</section>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#10161e;color:#fff;padding:10px 18px;border-radius:12px;font-size:15px;max-width:min(92vw,520px);opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+#toast.on{opacity:1}
+</style>
+<div id="toast" role="status" aria-live="polite"></div>
+<span id="probe" hidden></span>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=(q,el=document)=>el.querySelector(q);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const nz=a=>(Math.random()-.5)*2*a;
+const f=(x,d=2)=>Number.isFinite(x)?x.toFixed(d):'—';
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*clamp(t,0,1)).toString(16).padStart(2,'0')).join('')};
+const lin=p=>{const n=p.length;if(n<2)return null;let sx=0,sy=0;p.forEach(q=>{sx+=q[0];sy+=q[1]});const mx=sx/n,my=sy/n;let a=0,b=0,c=0;p.forEach(q=>{a+=(q[0]-mx)*(q[1]-my);b+=(q[0]-mx)**2;c+=(q[1]-my)**2});if(!b)return null;const s=a/b;return{a:s,b:my-s*mx,r2:c?(a*a)/(b*c):1}};
+const avg=a=>a.reduce((x,y)=>x+y,0)/(a.length||1);
+// pH from charge balance: Na+ (Cb) + H+ = OH- + A- + Cl- (Cs)
+function pHs(Ca,Ka,Cb,Cs){let lo=-15,hi=1;for(let i=0;i<60;i++){const m=(lo+hi)/2,h=10**m;const v=Cb+h-1e-14/h-(Ka?Ca*Ka/(Ka+h):0)-Cs;if(v>0)hi=m;else lo=m}return -(lo+hi)/2}
+const BTB=p=>p<6?'#e9c93a':p<7.6?'#4caf6a':'#2a62c9';
+const BTBn=p=>p<6?'노란색':p<7.6?'초록색':'파란색';
+const MO=p=>p<3.1?'#e5432c':p<4.4?'#f08a24':'#f3c63f';
+const UIs=[[1,'#e53935'],[3,'#f57c20'],[5,'#f2c230'],[7,'#5bb75b'],[9,'#2b7bd6'],[11,'#4b3fb0'],[13,'#6a2c91']];
+const UI=p=>{if(p<=1)return UIs[0][1];for(let i=1;i<UIs.length;i++)if(p<=UIs[i][0])return mix(UIs[i-1][1],UIs[i][1],(p-UIs[i-1][0])/2);return UIs[6][1]};
+const sup={1:'⁺',2:'²⁺'};
+
+const GEAR={goggles:'보안경',coat:'실험복',gloves:'니트릴 장갑',heat:'내열 장갑',hood:'흄 후드 안에서 실험',sandal:'앞이 트인 샌들',hair:'긴 머리 풀어 두기'};
+const UNSAFE=['sandal','hair'];
+const TOOLS={beaker:'비커',flask:'삼각 플라스크',burette:'뷰렛',stand:'스탠드와 클램프',pipette:'피펫',cyl:'눈금 실린더',thermo:'온도계',phmeter:'pH 미터',balance:'전자저울',spatula:'약숟가락',burner:'가스 버너',power:'직류 전원 장치',bulb:'전구와 집게 전선',rod:'유리 막대',voltmeter:'전압계',saltbridge:'염다리',sandpaper:'사포',syringe:'기체 주사기',gastube:'기체 포집관',trough:'수조',hotbath:'온수 중탕',icebath:'얼음물 수조',cup:'스타이로폼 컵',spectro:'분광기',wire:'니크롬선',tubes:'시험관과 시험관대',stopwatch:'초시계',crosscard:'X 표시 종이',cuvette:'분광 광도계',model:'3D 분자 모델링 프로그램'};
+const WASTE={acid:['산·염기 폐액 통','중화 후 지정 용기에 모아요'],metal:['중금속 폐액 통','구리·은·망가니즈 같은 금속 이온이 든 용액'],org:['유기 폐액 통','유기 용매나 염료가 든 용액'],solid:['고체 폐기물 통','남은 고체 시약, 거름종이'],drain:['희석해서 배출','설탕물·묽은 소금물처럼 해가 없는 수용액 (학교 지침 확인)'],none:['폐액 없음','버릴 용액이 없으니 기구만 세척·정리']};
+const SUB=[
+{id:'common',n:'공통 과정'},{id:'practice',n:'혼자 연습'},{id:'concept',n:'개념 게임'},
+{id:'tong',n:'통합과학',lv:'고1 공통 과목',u:'통합과학1 (2) 물질과 규칙성 · 통합과학2 (1) 변화와 다양성',c:'#2457c5',d:'원소의 주기성과 화학 결합, 산화·환원, 산·염기와 중화 반응, 에너지의 출입을 생활 속 변화로 탐구해요.'},
+{id:'chem',n:'화학',lv:'일반 선택',u:'화학의 언어 · 물질의 구조와 성질 · 화학 평형 · 역동적인 화학 반응',c:'#0d7a7a',d:'몰과 화학 반응식, 결합의 전기적 성질, 평형 이동, 몰 농도와 중화 적정을 실험으로 확인해요.'},
+{id:'mne',n:'물질과 에너지',lv:'진로 선택',u:'물질의 세 가지 상태 · 용액의 성질 · 화학 변화의 자발성 · 반응 속도',c:'#b8501a',d:'이상 기체 방정식, 끓는점 오름과 어는점 내림, 헤스 법칙, 농도·온도·촉매와 반응 속도를 다뤄요.'},
+{id:'rxn',n:'화학 반응의 세계',lv:'진로 선택',u:'산 염기 평형 · 산화·환원 반응 · 탄소 화합물과 반응',c:'#7b37a8',d:'적정 곡선과 완충 용액, 화학 전지와 전기 도금, 작용기에 따른 반응을 탐구해요.'},
+{id:'adv',n:'고급 화학',lv:'과학 계열 진로 선택',u:'물질의 구조 · 물질의 성질 · 물질의 변화와 에너지 · 물질의 변화와 화학 평형',c:'#a8233c',d:'기체 분자 운동론, 결정의 단위세포, 적분 속도식, 아레니우스 식처럼 정량적인 화학을 다뤄요.'}];
+
+/* ---------- experiments ---------- */
+const E=[];
+const CSUB=[['염화 나트륨 (고체)',0,1],['염화 나트륨 수용액',38,0],['설탕 (고체)',0,1],['설탕 수용액',.02,0],['증류수',.1,0],['염화 칼슘 수용액',61,0]];
+E.push({id:'t1',sub:'tong',unit:'물질과 규칙성',std:'10통과1-02-04',title:'이온 결합과 공유 결합 물질의 전기 전도성',hue:'#4f8fe0',
+goal:'염화 나트륨, 설탕, 염화 칼슘을 고체와 수용액 상태로 바꿔 가며 전류가 흐르는지 비교해요.',
+vars:['시료의 종류와 상태','전류의 세기와 전구 밝기','전압, 전극 사이 거리, 용액의 양'],
+scope:'결합에 따른 성질은 전기 전도성으로 한정해요. 결합은 전자껍질 모형과 원자가 전자로 설명해요.',
+gear:['goggles','coat'],tools:['beaker','power','bulb','rod'],waste:'drain',
+ctrls:[{id:'sub',t:'s',l:'시료',o:CSUB.map(x=>x[0]),v:0},{id:'on',t:'g',l:'전원 연결',v:false}],
+init:()=>({I:0}),
+step(s,dt){s.t+=dt;s.I=s.c.on?CSUB[s.c.sub][1]*(1+.015*Math.sin(s.t*4)):0},
+read:s=>[['전류',f(s.I,1)+' mA'],['전구',s.I>20?'밝게 켜짐':s.I>1?'희미하게 켜짐':'꺼짐'],['시료 상태',CSUB[s.c.sub][2]?'고체':'액체']],
+mission:'시료를 바꿔 가며 전원을 켜고 전류를 기록하세요. 서로 다른 시료 4가지 이상이 필요해요.',
+rec:{x:'시료',y:['전류 (mA)'],uniq:1,get:s=>[CSUB[s.c.sub][0],+f(s.I,1)],ok:s=>s.c.on?'':'전원을 먼저 연결하세요.'},need:4,
+viz:s=>{const so=CSUB[s.c.sub][2];return{vessel:'beaker',liq:{c:so?'#f3f3f0':'#cfe6ff',lv:so?.12:.55,op:so?.95:.35},elec:{a:'#8d969e',b:'#8d969e'},bulb:clamp(s.I/50,0,1),meter:f(s.I,1)+' mA'}},
+quiz:[{q:'염화 나트륨 고체에 전류가 흐르지 않은 까닭은?',o:['이온이 제자리에 묶여 움직이지 못해서','염화 나트륨에는 전하를 띤 입자가 없어서','염화 나트륨이 분자로 되어 있어서','전압이 너무 낮아서'],a:0,ex:'고체 속 Na⁺와 Cl⁻은 자리에 고정돼 있어요. 물에 녹으면 이온이 자유롭게 움직이며 전하를 옮겨요.'},
+{q:'설탕 수용액에 전류가 거의 흐르지 않은 까닭은?',o:['설탕은 공유 결합 물질이라 물에 녹아도 이온이 생기지 않아서','설탕물이 너무 진해서','설탕 분자가 커서 전극에 닿지 못해서'],a:0,ex:'설탕은 분자 상태 그대로 녹아요. 전하를 옮길 이온이 거의 없어요.'}]});
+
+function t2add(s,d){s.V=Math.min(40,s.V+d);s.drip=1.2;const r=Math.min(.02,s.V*.001);s.T=20+57100*r/((20+s.V)*4.18)}
+E.push({id:'t2',sub:'tong',unit:'변화와 다양성',std:'10통과2-01-04',title:'중화 반응과 온도 변화',hue:'#2a62c9',
+goal:'1 M 염산 20 mL에 1 M 수산화 나트륨 수용액을 조금씩 넣으며 온도와 지시약 색이 어떻게 변하는지 관찰해요.',
+vars:['넣은 NaOH 수용액의 부피','용액의 온도와 지시약 색','두 용액의 농도와 처음 온도'],
+scope:'산·염기는 아레니우스 정의만 다뤄요. 중화 과정은 용액의 온도 변화와 지시약 색 변화로만 확인해요.',
+gear:['goggles','coat','gloves'],tools:['beaker','burette','stand','thermo','rod'],waste:'acid',
+ctrls:[{id:'ind',t:'s',l:'지시약',o:['BTB 용액','페놀프탈레인 용액'],v:0},{id:'a1',t:'b',l:'NaOH +1 mL'},{id:'a5',t:'b',l:'NaOH +5 mL'},{id:'rs',t:'b',l:'처음부터'}],
+init:()=>({V:0,T:20,Ts:20,pH:0,drip:0}),
+act:{a1:s=>t2add(s,1),a5:s=>t2add(s,5),rs:s=>Object.assign(s,{V:0,T:20,Ts:20,recs:[],unm:0,mixing:0})},
+step(s,dt){if(!s.unm)s.Ts+=(s.T-s.Ts)*Math.min(1,dt*1.5);s.drip=Math.max(0,s.drip-dt);const v=(20+s.V)/1000;s.pH=pHs(0,0,s.V*.001/v,.02/v)},
+read:s=>[['넣은 NaOH',f(s.V,0)+' mL'],['온도',f(s.Ts,1)+' °C'],['지시약 색',s.c.ind?(s.pH>8.2?'붉은색':'무색'):BTBn(s.pH)]],
+mission:'NaOH를 넣고 유리 막대로 저은 뒤, 온도가 멈추면 기록하세요. 20 mL 지점과 25 mL 이상을 포함해 6번 이상 기록해요.',
+rec:{x:'NaOH 부피 (mL)',y:['온도 (°C)'],uniq:1,get:s=>[s.V,+f(s.T+nz(.05),1)],ok:s=>Math.abs(s.Ts-s.T)<.15?'':'온도계 눈금이 멈출 때까지 잠시 기다리세요.'},need:6,
+done:s=>s.recs.length>=6&&s.recs.some(r=>r[0]>=25)&&s.recs.some(r=>r[0]===20),
+viz:s=>({vessel:'beaker',liq:{c:s.c.ind?(s.pH>8.2?'#ff4fa3':'#e8f3ff'):BTB(s.pH),lv:(20+s.V)/75,op:s.c.ind&&s.pH<=8.2?.3:.75},burette:(40-s.V)/40,drip:s.drip>0,thermo:s.Ts,meter:f(s.Ts,1)+' °C'}),
+quiz:[{q:'온도가 가장 높았던 NaOH 부피는?',o:['10 mL','20 mL','30 mL','40 mL'],a:1,ex:'HCl 0.02 mol과 NaOH 0.02 mol이 모두 반응한 중화점에서 열이 가장 많이 나와요.'},
+{q:'중화점을 지나 NaOH를 더 넣으면 온도가 내려가는 까닭은?',o:['반응할 H⁺가 남지 않아 열은 더 안 나오고 처음 온도의 용액만 더해져서','NaOH가 열을 흡수해서','지시약이 열을 흡수해서'],a:0,ex:'더 넣은 NaOH 수용액은 반응하지 않고 섞이기만 해요. 그래서 혼합 용액 전체 온도가 낮아져요.'}]});
+
+E.push({id:'t3',sub:'tong',unit:'변화와 다양성',std:'10통과2-01-05',title:'산화 칼슘으로 데우는 발열 도시락',hue:'#d9822b',
+goal:'가열 장치 없이 산화 칼슘과 물의 반응으로 도시락을 60~90 °C로 데우는 조건을 설계해요.',
+vars:['산화 칼슘의 질량과 물의 부피','시간에 따른 온도','용기의 종류와 처음 온도'],
+scope:'열화학 반응식과 엔탈피는 다루지 않아요. 에너지 출입은 주변 온도 변화로 해석해요.',
+gear:['goggles','coat','heat'],tools:['beaker','thermo','cyl','balance'],waste:'acid',
+ctrls:[{id:'m',t:'r',l:'산화 칼슘 질량',min:5,max:40,st:1,v:20,u:'g'},{id:'w',t:'r',l:'물의 부피',min:20,max:120,st:5,v:50,u:'mL'},{id:'pour',t:'b',l:'물 붓기'},{id:'rs',t:'b',l:'새 도시락'}],
+init:()=>({poured:false,t:0,T:20,tr:[],max:20,lt:-9}),
+on(s){Object.assign(s,{poured:false,t:0,T:20,tr:[],max:20,lt:-9,recs:[]})},
+act:{pour:s=>{if(!s.poured){s.poured=true;s.t=0;s.tr=[[0,20]];s.lt=0}},rs:s=>Object.assign(s,{poured:false,t:0,T:20,tr:[],max:20,lt:-9,recs:[]})},
+step(s,dt){if(!s.poured||s.t>=300)return;s.t+=dt*4;const eff=Math.min(1,s.c.w/(s.c.m*.33)),pk=Math.min(100,20+65200*(s.c.m/56)*eff/(s.c.w*4.18+250));s.T=20+(pk-20)*(1-Math.exp(-s.t/30))*Math.exp(-s.t/900);s.max=Math.max(s.max,s.T);if(s.t-s.lt>=5){s.tr.push([s.t,s.T]);s.lt=s.t}},
+read:s=>[['경과 시간',f(s.t,0)+' s'],['온도',f(s.T,1)+' °C'],['최고 온도',f(s.max,1)+' °C'],['도시락',s.T<40?'아직 미지근해요':s.T<60?'따뜻해요':s.T<=90?'데우기 딱 좋아요':'끓어 넘칠 수 있어요']],
+mission:s=>s.max>90?'최고 온도가 90 °C를 넘었어요. 새 도시락으로 양을 바꿔 다시 설계하세요.':'최고 온도가 60~90 °C가 되도록 산화 칼슘과 물의 양을 정하고 물을 부으세요. 시간에 따른 온도를 5번 이상 기록해요.',
+rec:{x:'시간 (s)',y:['온도 (°C)'],uniq:1,get:s=>[Math.round(s.t),+f(s.T,1)],ok:s=>s.poured?'':'먼저 물을 부으세요.'},need:5,
+done:s=>s.recs.length>=5&&s.max>=60&&s.max<=90,trace:s=>s.tr,
+viz:s=>({vessel:'beaker',liq:{c:'#ece6d6',lv:s.poured?s.c.w/140+.08:.08,op:.92},thermo:s.T,bubbles:s.T>92?.8:0,meter:f(s.T,1)+' °C'}),
+quiz:[{q:'물과 산화 칼슘이 반응할 때 주변 온도가 올라간 까닭은?',o:['반응하면서 에너지를 방출해서','반응하면서 에너지를 흡수해서','물이 증발해서'],a:0,ex:'에너지를 방출하는 반응이 일어나면 주변 온도가 높아져요. 반대로 흡수하면 주변 온도가 낮아져요.'},
+{q:'물의 양은 그대로 두고 산화 칼슘을 두 배 넣으면 최고 온도는?',o:['더 높아진다','더 낮아진다','변하지 않는다'],a:0,ex:'반응하는 양이 늘어 방출되는 에너지가 많아져요. 다만 물이 너무 적으면 일부가 반응하지 못해요.'}]});
+
+const SALTS=[{n:'염화 리튬',e:'Li',g:'1족',c:'#ff2a3d',cn:'빨간색',L:[[670.8,1],[610.4,.3]]},{n:'염화 나트륨',e:'Na',g:'1족',c:'#ffb21a',cn:'노란색',L:[[589,1],[589.6,.9]]},{n:'염화 칼륨',e:'K',g:'1족',c:'#b98cff',cn:'보라색',L:[[766.5,1],[769.9,.8],[404.4,.4]]},{n:'염화 칼슘',e:'Ca',g:'2족',c:'#ff6a2a',cn:'주황색',L:[[622,1],[554,.6],[422.7,.5]]},{n:'염화 스트론튬',e:'Sr',g:'2족',c:'#ff1f4b',cn:'진한 빨간색',L:[[650,1],[606,.6],[460.7,.7]]},{n:'염화 구리(II)',e:'Cu',g:'11족',c:'#22d6a5',cn:'청록색',L:[[510.6,.9],[515.3,1],[521.8,1]]}];
+function wl(w){let r=0,g=0,b=0;if(w<440){r=(440-w)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=(510-w)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=(645-w)/65}else r=1;const k=w<420?.3+.7*(w-380)/40:w>700?.3+.7*(780-w)/80:1;return [r,g,b].map(v=>Math.round(255*clamp(v*k,0,1)))}
+E.push({id:'t4',sub:'tong',unit:'물질과 규칙성',std:'10통과1-02-03',title:'불꽃 반응과 선 스펙트럼으로 같은 족 비교',hue:'#e8323c',
+goal:'여러 금속 염화물의 불꽃색과 선 스펙트럼을 관찰해 같은 족 원소의 공통점과 원소마다 다른 점을 찾아요.',
+vars:['금속 염화물의 종류','불꽃색과 선 스펙트럼','불꽃의 세기, 니크롬선 세척 상태'],
+scope:'주기율표 1족·17족 원소를 중심으로 다루고, 원소의 성질은 원자가 전자와 전자 배치로 설명해요.',
+gear:['goggles','coat'],tools:['burner','wire','spectro','tubes'],waste:'metal',cam:[4.4,.85],
+ctrls:[{id:'k',t:'s',l:'시료',o:SALTS.map(x=>`${x.n} (${x.e})`),v:0},{id:'dip',t:'b',l:'불꽃에 넣기'}],
+init:()=>({fl:0}),act:{dip:s=>{s.fl=4}},on(s){s.fl=0},
+step(s,dt){s.fl=Math.max(0,s.fl-dt)},
+read:s=>{const x=SALTS[s.c.k];return[['시료',x.n],['불꽃색',s.fl>0?x.cn:'불꽃에 넣기 전'],['원소',`${x.e} (${x.g})`]]},
+mission:'시료를 골라 불꽃에 넣고, 불꽃이 물든 동안 기록하세요. 4가지 이상 비교해요.',
+rec:{x:'시료',y:['불꽃색'],uniq:1,get:s=>[SALTS[s.c.k].n,SALTS[s.c.k].cn],ok:s=>s.fl>0?'':'시료를 불꽃에 넣은 뒤 색이 보일 때 기록하세요.'},need:4,
+draw(c,W,H,s,k){const x0=44,x1=W-12,X=w=>x0+(w-380)/400*(x1-x0);c.font='12px "Noto Sans KR",sans-serif';c.fillStyle=k.mut;c.fillText('연속 스펙트럼',x0,14);for(let p=x0;p<x1;p++){const w=380+(p-x0)/(x1-x0)*400,[r,g,b]=wl(w);c.fillStyle=`rgb(${r},${g},${b})`;c.fillRect(p,20,1.5,24)}
+const x=SALTS[s.c.k];c.fillStyle=k.mut;c.fillText(s.fl>0?`선 스펙트럼: ${x.n}`:'시료를 불꽃에 넣으면 선 스펙트럼이 보여요',x0,64);c.fillStyle='#05070a';c.fillRect(x0,70,x1-x0,34);if(s.fl>0)x.L.forEach(([w,i])=>{const[r,g,b]=wl(w);c.fillStyle=`rgba(${r},${g},${b},${i})`;c.fillRect(X(w)-1.5,70,3,34)});
+c.fillStyle=k.mut;c.textAlign='center';[400,500,600,700].forEach(w=>c.fillText(w+' nm',X(w),120));c.textAlign='left';
+s.recs.forEach((q,i)=>{const y=134+i*16;if(y>H-8)return;const S=SALTS.find(z=>z.n===q[0]);c.fillStyle=k.ink;c.fillText(S.e,8,y+10);c.fillStyle='#05070a';c.fillRect(x0,y,x1-x0,12);S.L.forEach(([w,ii])=>{const[r,g,b]=wl(w);c.fillStyle=`rgba(${r},${g},${b},${ii})`;c.fillRect(X(w)-1,y,2.5,12)})})},gh:236,
+viz:s=>({flame:s.fl>0?SALTS[s.c.k].c:'#4f7dff',meter:s.fl>0?SALTS[s.c.k].cn:'대기 중'}),
+quiz:[{q:'Li, Na, K의 화학적 성질이 비슷한 까닭은?',o:['원자가 전자 수가 1개로 같아서','원자 번호가 같아서','불꽃색이 같아서','원자량이 비슷해서'],a:0,ex:'같은 족 원소는 원자가 전자 수가 같아서 화학적 성질이 비슷해요.'},
+{q:'염화 리튬과 염화 스트론튬은 불꽃색이 모두 빨간색이다. 둘을 구별하는 방법은?',o:['분광기로 선 스펙트럼의 위치를 비교한다','불꽃을 더 오래 본다','물에 녹여 본다'],a:0,ex:'원소마다 선 스펙트럼의 위치가 달라요. 지문처럼 원소를 구별할 수 있어요.'}]});
+
+const MOL=[['물 (H₂O)',18.02,'#d6ebff',.4],['염화 나트륨 (NaCl)',58.44,'#f7f7f7',.95],['탄산 칼슘 (CaCO₃)',100.09,'#efece4',.95],['설탕 (C₁₂H₂₂O₁₁)',342.3,'#fbfaf5',.95],['구리 (Cu)',63.55,'#c8743e',1]];
+E.push({id:'c1',sub:'chem',unit:'화학의 언어',std:'12화학01-02',title:'몰 질량으로 0.100 mol 덜어 내기',hue:'#0d7a7a',
+goal:'물질마다 몰 질량이 다르다는 것을 이용해 정확히 0.100 mol만큼 전자저울로 덜어 내요.',
+vars:['물질의 종류','덜어 낸 질량','목표 몰수 0.100 mol, 저울 영점'],
+scope:'몰은 물질의 양을 나타내는 기본 물리량이에요. 계산보다 몰로 나타내는 편리함에 초점을 둬요.',
+gear:['goggles','coat'],tools:['balance','beaker','spatula'],waste:'solid',
+ctrls:[{id:'k',t:'s',l:'물질',o:MOL.map(x=>x[0]),v:0},{id:'p1',t:'b',l:'+1 g'},{id:'p01',t:'b',l:'+0.1 g'},{id:'m01',t:'b',l:'−0.1 g'},{id:'clr',t:'b',l:'비우기'}],
+init:()=>({m:0}),on(s){s.m=0},
+act:{p1:s=>{s.m+=1+nz(.06)},p01:s=>{s.m+=.1+nz(.015)},m01:s=>{s.m=Math.max(0,s.m-.1-nz(.015))},clr:s=>{s.m=0}},
+read:s=>{const n=s.m/MOL[s.c.k][1];return[['저울',f(s.m,2)+' g'],['몰수',f(n,3)+' mol'],['목표와의 차이',f((n-.1)/.1*100,1)+' %']]},
+mission:'물질을 골라 정확히 0.100 mol(오차 ±2%)을 덜어 기록하세요. 3가지 물질을 성공하면 돼요.',
+rec:{x:'물질',y:['0.100 mol의 질량 (g)'],uniq:1,get:s=>[MOL[s.c.k][0],+f(s.m,2)],ok:s=>Math.abs(s.m/MOL[s.c.k][1]-.1)<=.002?'':'목표 0.100 mol의 ±2% 안으로 맞춰 보세요.'},need:3,
+viz:s=>{const x=MOL[s.c.k];return{vessel:'beaker',liq:{c:x[2],lv:clamp(s.m/70,0,.9),op:x[3]},balance:f(s.m,2)+' g'}},
+quiz:[{t:'num',q:'설탕(C₁₂H₂₂O₁₁, 342 g/mol) 0.10 mol의 질량은 몇 g인가?',ans:34.2,tol:.02,u:'g',ex:'질량 = 몰수 × 몰 질량 = 0.10 mol × 342 g/mol = 34.2 g'},
+{q:'물 0.10 mol과 구리 0.10 mol에 들어 있는 입자 수를 비교하면?',o:['같다','물이 더 많다','구리가 더 많다'],a:0,ex:'몰수가 같으면 입자 수도 같아요. 둘 다 6.02×10²³ × 0.10개예요.'}]});
+
+E.push({id:'c2',sub:'chem',unit:'화학의 언어',std:'12화학01-03',title:'탄산 칼슘과 염산의 양적 관계',hue:'#1b8f7a',
+goal:'1.0 M 염산 50 mL에 넣는 탄산 칼슘의 양을 바꿔 가며 생기는 이산화 탄소의 질량을 재요. CaCO₃ + 2HCl → CaCl₂ + H₂O + CO₂',
+vars:['넣은 CaCO₃의 질량','발생한 CO₂의 질량 (줄어든 질량)','염산의 농도와 부피'],
+scope:'반응식의 계수비가 몰수비임을 이용해 몰질량으로 반응물과 생성물의 양적 관계를 해석해요.',
+gear:['goggles','coat','gloves'],tools:['flask','balance','cyl','spatula'],waste:'acid',
+ctrls:[{id:'m',t:'r',l:'CaCO₃ 질량',min:.5,max:4,st:.25,v:1,u:'g'},{id:'go',t:'b',l:'넣고 반응시키기'},{id:'rs',t:'b',l:'새 염산 50 mL'}],
+init:()=>({prog:0,go:false}),on(s){s.prog=0;s.go=false},
+act:{go:s=>{if(!s.go){s.go=true;s.prog=0}},rs:s=>{s.go=false;s.prog=0}},
+step(s,dt){if(s.go&&s.prog<1)s.prog=Math.min(1,s.prog+dt/6)},
+read:s=>{const co=44.01*Math.min(s.c.m/100.09,.025),ls=s.go?co*(1-(1-s.prog)**2):0;s.co=co;return[['넣은 CaCO₃',f(s.c.m,2)+' g'],['저울',f(152.45+(s.go?s.c.m:0)-ls,2)+' g'],['줄어든 질량 (CO₂)',f(ls,2)+' g'],['남은 고체',s.prog>=1&&s.c.m>2.5?'있음':'없음']]},
+mission:'CaCO₃의 양을 바꿔 가며 반응시키고 CO₂ 질량을 5번 이상 기록하세요. 3 g 이상도 꼭 넣어 봐요.',
+rec:{x:'CaCO₃ 질량 (g)',y:['CO₂ 질량 (g)'],uniq:1,get:s=>[s.c.m,+f(44.01*Math.min(s.c.m/100.09,.025)+nz(.01),2)],ok:s=>s.prog>=1?'':'거품이 멈출 때까지 기다린 뒤 기록하세요.'},need:5,
+done:s=>s.recs.length>=5&&s.recs.some(r=>r[0]>=3),
+viz:s=>{const co=44.01*Math.min(s.c.m/100.09,.025),ls=s.go?co*(1-(1-s.prog)**2):0;return{vessel:'flask',liq:{c:'#eef6ff',lv:.42,op:.4},bubbles:s.go&&s.prog<1?1-s.prog:0,balance:f(152.45+(s.go?s.c.m:0)-ls,2)+' g'}},
+quiz:[{q:'CaCO₃ 4.0 g을 넣었을 때 반응을 멈추게 한 물질(한계 반응물)은?',o:['염산 (HCl)','탄산 칼슘','이산화 탄소'],a:0,ex:'HCl 0.050 mol은 CaCO₃ 0.025 mol(2.5 g)까지만 반응해요. 그래서 2.5 g부터 그래프가 평평해져요.'},
+{t:'num',q:'CaCO₃ 1.00 g이 모두 반응하면 CO₂는 몇 g 생기나? (CaCO₃ 100 g/mol, CO₂ 44 g/mol)',ans:.44,tol:.05,u:'g',ex:'CaCO₃ 0.0100 mol → CO₂ 0.0100 mol → 0.0100 × 44 = 0.44 g'}]});
+
+E.push({id:'c3',sub:'chem',unit:'물질의 구조와 성질',std:'12화학02-01',title:'물의 전기 분해',hue:'#3a86c8',
+goal:'물에 전류를 흘려 (−)극과 (+)극에서 생기는 기체의 부피를 재고, 물이 전기적인 결합으로 이루어져 있음을 확인해요.',
+vars:['전압과 전해질','모인 기체의 부피','전극의 종류와 용액의 양'],
+scope:'화학 결합의 전기적 성질을 실험으로 확인하는 수준이에요. 생성된 기체의 부피비로 해석해요.',
+gear:['goggles','coat','gloves'],tools:['beaker','power','gastube'],waste:'drain',
+ctrls:[{id:'V',t:'r',l:'전압',min:0,max:12,st:.5,v:6,u:'V'},{id:'el',t:'s',l:'용액',o:['증류수','황산 나트륨 수용액'],v:1},{id:'on',t:'g',l:'전원 켜기',v:false},{id:'rs',t:'b',l:'기체 비우기'}],
+init:()=>({h:0,I:0}),act:{rs:s=>{s.h=0;s.t=0;s.recs=[]}},
+step(s,dt){const I=s.c.on?(s.c.el?Math.max(0,(s.c.V-2)/4):Math.max(0,(s.c.V-2)/400)):0;s.I=I;if(I>0&&s.h<40){s.t+=dt*30;s.h=Math.min(40,s.h+I*dt*30/(2*96485)*24500)}},
+read:s=>[['전류',f(s.I,2)+' A'],['(−)극 기체',f(s.h,1)+' mL'],['(+)극 기체',f(s.h/2,1)+' mL'],['실제 걸린 시간',f(s.t,0)+' s']],
+mission:'전원을 켜고 시간에 따라 두 극의 기체 부피를 5번 이상 기록하세요. 증류수만 쓰면 어떻게 되는지도 확인해 봐요.',
+rec:{x:'시간 (s)',y:['(−)극 기체 (mL)','(+)극 기체 (mL)'],uniq:1,get:s=>[Math.round(s.t),+f(s.h+nz(.1),1),+f(s.h/2+nz(.1),1)],ok:s=>s.h>0?'':'기체가 모이기 시작한 뒤 기록하세요.'},need:5,
+viz:s=>({vessel:'beaker',liq:{c:'#dcefff',lv:.62,op:.35},elec:{a:'#9aa3ab',b:'#9aa3ab'},collect:[s.h/40,s.h/80],bubbles:s.I>.02?Math.min(1,s.I):0,meter:f(s.I,2)+' A'}),
+quiz:[{q:'(−)극과 (+)극에 모인 기체의 부피비는?',o:['2 : 1','1 : 1','1 : 2'],a:0,ex:'2H₂O → 2H₂ + O₂. (−)극에 수소, (+)극에 산소가 2 : 1로 모여요.'},
+{q:'증류수 대신 황산 나트륨 수용액을 쓰는 까닭은?',o:['이온이 많아 전류가 잘 흐르게 하려고','물을 빨리 끓이려고','산소를 더 많이 만들려고'],a:0,ex:'증류수에는 이온이 거의 없어요. 반응에 참여하지 않는 전해질을 넣어 전류가 잘 흐르게 해요.'}]});
+
+const N0=.0012;
+const no2=(T,Vm)=>{const V=Vm/1000,K=217*Math.exp(57200/8.314*(1/(T+273.15)-1/298.15));return(-(V/2)+Math.sqrt(V*V/4+4*K*N0*V))/(2*K)};
+E.push({id:'c4',sub:'chem',unit:'화학 평형',std:'12화학03-04',title:'온도와 압력에 따른 평형 이동 (NO₂ ⇌ N₂O₄)',hue:'#a0522d',
+goal:'적갈색 NO₂와 무색 N₂O₄가 평형을 이룬 주사기를 데우고 식히고 눌러 보며 평형이 어느 쪽으로 이동하는지 관찰해요. 2NO₂ ⇌ N₂O₄',
+vars:['온도, 주사기 부피','기체의 색 (NO₂ 농도)','기체의 전체 양'],
+scope:'몰 농도는 평형 상수를 이해할 만큼만 다뤄요. 압력 평형 상수는 다루지 않아요.',
+gear:['goggles','coat','gloves','hood'],tools:['syringe','hotbath','icebath','thermo'],waste:'none',
+ctrls:[{id:'T',t:'r',l:'물중탕 온도',min:0,max:80,st:5,v:25,u:'°C'},{id:'Vm',t:'r',l:'주사기 부피',min:20,max:60,st:5,v:40,u:'mL'}],
+init:()=>({x:no2(25,40),xe:no2(25,40)}),
+step(s,dt){s.xe=no2(s.c.T,s.c.Vm);s.x+=(s.xe-s.x)*Math.min(1,dt*1.2)},
+read:s=>{const V=s.c.Vm/1000,n2=N0-s.x/2,d=Math.abs(s.x-s.xe)/s.xe;return[['[NO₂]',f(s.x/V,4)+' M'],['[N₂O₄]',f(n2/V,4)+' M'],['NO₂ 몰 분율',f(100*s.x/(s.x+n2),0)+' %'],['반응 방향',d<.02?'평형 상태':s.x>s.xe?'정반응 쪽 (N₂O₄ 생성)':'역반응 쪽 (NO₂ 생성)']]},
+mission:'주사기를 40 mL로 두고 온도를 바꿔 4번 이상 기록하세요(15 °C 이하, 55 °C 이상 포함). 그다음 부피를 바꿔 색이 어떻게 변하는지도 관찰해요.',
+rec:{x:'온도 (°C)',y:['NO₂ 몰 분율 (%)'],uniq:1,get:s=>[s.c.T,+f(100*s.x/(s.x+N0-s.x/2),1)],ok:s=>Math.abs(s.x-s.xe)/s.xe<.03?'':'색이 더 변하지 않을 때까지 기다리세요.'},need:4,
+done:s=>s.recs.length>=4&&Math.min(...s.recs.map(r=>r[0]))<=15&&Math.max(...s.recs.map(r=>r[0]))>=55,
+viz:s=>({vessel:'beaker',liq:{c:s.c.T<12?'#cfe9ff':s.c.T>50?'#ffd9c9':'#e7f2ff',lv:.62,op:.45},gas:{op:clamp(s.x/(s.c.Vm/1000)*30,.05,.95),h:s.c.Vm/60},thermo:s.c.T,meter:f(s.c.T,0)+' °C'}),
+quiz:[{q:'온도를 높였더니 기체 색이 진해졌다. 2NO₂ → N₂O₄ 정반응은?',o:['발열 반응','흡열 반응','열 출입이 없다'],a:0,ex:'온도를 높이면 흡열 쪽(역반응, NO₂ 생성)으로 평형이 이동해 색이 진해져요. 그러니 정반응은 발열 반응이에요.'},
+{q:'주사기를 눌러 부피를 줄이면 평형은 어느 쪽으로 이동하나?',o:['기체 분자 수가 적은 N₂O₄ 쪽','기체 분자 수가 많은 NO₂ 쪽','이동하지 않는다'],a:0,ex:'압력이 커지면 기체 분자 수를 줄이는 쪽으로 이동해요. 누른 직후엔 진해졌다가 점점 옅어져요.'}]});
+
+const kpH=(V,p)=>{const v=30+V;return pHs(p/6/v,1.8e-5,.1*V/v,0)};
+function c5add(s,d){s.V=+(s.V+d).toFixed(2);s.drip=1}
+E.push({id:'c5',sub:'chem',unit:'역동적인 화학 반응',std:'12화학04-04',title:'식초 속 아세트산 함량 구하기 (중화 적정)',hue:'#d6408a',
+goal:'10배로 묽힌 식초 10.0 mL를 0.100 M NaOH로 적정해 종말점을 찾고, 식초의 아세트산 질량 백분율을 구해요.',
+vars:['넣은 NaOH의 부피','지시약(페놀프탈레인) 색','시료의 부피, NaOH 농도'],
+scope:'중화 반응의 양적 관계를 다뤄요. 이 과목에서는 중화 적정 곡선을 다루지 않아요.',
+gear:['goggles','coat','gloves'],tools:['burette','flask','pipette','stand'],waste:'acid',
+ctrls:[{id:'a1',t:'b',l:'+1 mL'},{id:'a01',t:'b',l:'+0.1 mL'},{id:'ad',t:'b',l:'+1방울 (0.05 mL)'},{id:'nw',t:'b',l:'새 시료'}],
+init:()=>({p:4.2+Math.random()*2,V:0,trial:1,fl:0,drip:0}),
+act:{a1:s=>c5add(s,1),a01:s=>c5add(s,.1),ad:s=>c5add(s,.05),nw:s=>{s.V=0;s.unm=0;s.mixing=0}},
+step(s,dt){s.fl=Math.max(0,s.fl-dt);s.drip=Math.max(0,s.drip-dt)},
+read:s=>{const p=kpH(s.V,s.p);return[['뷰렛 눈금',f(s.V,2)+' mL'],['용액 색',s.unm?(s.V>s.p/.6-1.2?'떨어진 곳만 분홍색 (흔들어 보세요)':'아직 섞지 않음'):p>8.2?(p>10.6?'진한 분홍색 (지나침)':'연분홍색 유지'):'무색'],['시행',s.trial+'회째']]},
+mission:'NaOH를 넣을 때마다 플라스크를 흔들어 섞어요. 흔들어도 연분홍색이 사라지지 않는 종말점에서 기록하세요. 시료를 바꿔 2번 측정해 평균을 내요.',
+rec:{x:'시행',y:['종말점 부피 (mL)'],get:s=>[s.trial,s.V],ok:s=>kpH(s.V,s.p)>8.2?'':'연분홍색이 유지될 때 기록하세요.',after:s=>{s.trial++;s.V=0;s.fl=0}},need:2,
+viz:s=>{const p=kpH(s.V,s.p);return{vessel:'flask',liq:{c:p>8.2?mix('#ffd6ea','#ff2f8f',(p-8.2)/2.5):'#f4f9ff',lv:(30+s.V)/110,op:p>8.2||s.unm?.8:.3},burette:(25-s.V)/25,drip:s.drip>0}},
+quiz:[{t:'num',q:'내 평균 종말점 부피로 식초의 아세트산 질량 백분율(%)을 구하세요. (식초 10배 희석, 10.0 mL 적정, NaOH 0.100 M, CH₃COOH 60 g/mol, 식초 밀도 1.0 g/mL)',ans:s=>.6*avg(s.recs.map(r=>r[1])),tol:.04,u:'%',ex:s=>`묽힌 식초의 농도 = 0.100 × V ÷ 10.0, 원래 식초는 그 10배예요. 1 L에 들어 있는 아세트산 질량 = 농도 × 60 g이고, 이를 1000 g으로 나누면 백분율이에요. 정리하면 0.6 × V(mL)이에요. 이 시료의 실제 함량은 ${f(s.p,2)}%였어요.`},
+{q:'NaOH를 넣을수록 플라스크 속 H⁺의 수는?',o:['줄어든다','늘어난다','변하지 않는다'],a:0,ex:'H⁺ + OH⁻ → H₂O 반응으로 H⁺가 계속 줄어들어요.'}]});
+
+E.push({id:'m1',sub:'mne',unit:'물질의 세 가지 상태',std:'12물에01-01',title:'이상 기체 방정식으로 라이터 기체 알아내기',hue:'#c2551b',
+goal:'라이터 기체를 수상 치환으로 모아 부피와 줄어든 질량을 재고, 이상 기체 방정식으로 몰 질량을 구해 기체의 종류를 밝혀요.',
+vars:['모은 기체의 부피','라이터의 질량 감소','물의 온도, 대기압'],
+scope:'이상 기체 방정식을 근사적으로 활용하는 수준이에요. 수증기압은 보정해서 써요.',
+gear:['goggles','coat'],tools:['trough','cyl','balance','thermo'],waste:'none',
+ctrls:[{id:'T',t:'r',l:'물 온도',min:10,max:30,st:1,v:20,u:'°C'},{id:'hold',t:'g',l:'라이터 버튼 누르기',v:false},{id:'rs',t:'b',l:'실린더 비우기'}],
+init:()=>{const b=Math.random()<.5;return{gm:b?58.12:44.1,gi:b?0:1,V:0,dm:0}},
+act:{rs:s=>{s.V=0;s.dm=0;s.recs=[]}},
+step(s,dt){if(s.c.hold&&s.V<100){const d=6*dt,Tk=s.c.T+273.15,P=1-Math.exp(20.386-5132/Tk)/760;s.V+=d;s.dm+=P*(d/1000)/(.08206*Tk)*s.gm}if(s.V>=100&&s.c.hold){s.c.hold=false;s.sync=1}},
+read:s=>{const vp=Math.exp(20.386-5132/(s.c.T+273.15));return[['모은 기체',f(s.V,1)+' mL'],['라이터 질량 감소',f(s.dm,3)+' g'],['수증기압',f(vp,1)+' mmHg'],['기체 압력',f(1-vp/760,3)+' atm']]},
+mission:'버튼을 눌러 기체를 모았다 떼기를 반복하며 부피와 질량 감소를 3번 이상 기록하세요. 기록은 버튼을 뗀 상태에서 해요.',
+rec:{x:'기체 부피 (mL)',y:['질량 감소 (g)'],uniq:1,fit:1,get:s=>[+f(s.V,1),+f(s.dm+nz(.0012),3)],ok:s=>s.c.hold?'버튼을 떼고 기록하세요.':s.V>5?'':'기체를 조금 모은 뒤 기록하세요.'},need:3,
+viz:s=>({balance:f(21.5-s.dm,3)+' g',lighter:1,syringe:s.V/100,meter:f(s.V,0)+' mL'}),
+quiz:[{t:'num',q:'그래프의 기울기(g/mL)로 이 기체의 몰 질량을 구하세요. M = 기울기 × 1000 × RT ÷ P (R = 0.082 atm·L/(mol·K), P는 대기압에서 수증기압을 뺀 값)',ans:s=>s.gm,tol:.08,u:'g/mol',ex:s=>`이 라이터의 기체는 ${s.gi?'프로페인 (44 g/mol)':'부테인 (58 g/mol)'}이었어요.`},
+{q:'측정한 몰 질량으로 볼 때 라이터 기체는?',o:['부테인 (C₄H₁₀, 58 g/mol)','프로페인 (C₃H₈, 44 g/mol)'],a:s=>s.gi,ex:'두 기체는 몰 질량 차이가 커서 측정값으로 구별할 수 있어요.'}]});
+
+E.push({id:'m2',sub:'mne',unit:'용액의 성질',std:'12물에02-02',title:'설탕물의 끓는점 오름과 어는점 내림',hue:'#2f86c4',
+goal:'설탕물의 몰랄 농도를 바꿔 가며 끓는점과 어는점을 재고, 농도와 온도 변화의 관계를 찾아요.',
+vars:['설탕물의 몰랄 농도','끓는점 오름, 어는점 내림','용매의 양, 대기압'],
+scope:'끓는점 오름과 어는점 내림은 몰랄 농도(또는 몰 분율)를 도입해 다뤄요.',
+gear:['goggles','coat','heat'],tools:['beaker','burner','thermo','icebath'],waste:'drain',
+ctrls:[{id:'m',t:'r',l:'설탕 몰랄 농도',min:0,max:2,st:.25,v:.5,u:'m'},{id:'mode',t:'s',l:'측정',o:['가열해서 끓는점 재기','냉각해서 어는점 재기'],v:0},{id:'go',t:'b',l:'측정 시작'}],
+init:()=>({T:20,run:false,hold:0,res:null,sc:0}),on(s){Object.assign(s,{T:20,run:false,hold:0,res:null,sc:0})},
+act:{go:s=>Object.assign(s,{T:20,run:true,hold:0,res:null,sc:0})},
+step(s,dt){if(!s.run)return;const m=s.c.m;if(!s.c.mode){const tb=100+.512*m;if(s.T<tb)s.T=Math.min(tb,s.T+dt*12);else{s.hold+=dt;if(s.hold>2.5){s.res=tb+nz(.02);s.run=false}}}else{const tf=-1.86*m;if(!s.sc){if(s.T>tf-.8)s.T-=dt*8;else s.sc=1}else{s.T+=(tf-s.T)*Math.min(1,dt*3);s.hold+=dt;if(s.hold>2.5){s.res=tf+nz(.02);s.run=false}}}},
+read:s=>[['온도',f(s.T,2)+' °C'],[s.c.mode?'측정한 어는점':'측정한 끓는점',s.res!=null?f(s.res,2)+' °C':'측정 중이 아님'],['순수한 물',s.c.mode?'0.00 °C':'100.00 °C']],
+mission:'같은 농도에서 끓는점과 어는점을 둘 다 재서 기록하세요. 농도 3가지 이상이 필요해요.',
+rec:{x:'몰랄 농도 (m)',y:['끓는점 오름 (°C)','어는점 내림 (°C)'],merge:1,fit:1,get:s=>[s.c.m,s.c.mode?null:+f(s.res-100,2),s.c.mode?+f(-s.res,2):null],ok:s=>s.res!=null?'':'측정을 끝낸 뒤 기록하세요.'},need:3,
+done:s=>s.recs.filter(r=>r[1]!=null&&r[2]!=null).length>=3,
+viz:s=>{const fz=s.c.mode&&s.sc;return{vessel:'beaker',liq:{c:fz?'#f4fbff':'#e3f2ff',lv:.5,op:fz?.9:.35},thermo:s.T,flame:!s.c.mode&&s.run?'#4f7dff':null,bubbles:!s.c.mode&&s.run&&s.T>=99?1:0,meter:f(s.T,2)+' °C'}},
+quiz:[{t:'num',q:'어는점 내림 그래프의 기울기로 구한 물의 몰랄 내림 상수 Kf는 약 몇 °C/m인가?',ans:1.86,tol:.06,u:'°C/m',ex:'ΔTf = Kf × m 이므로 기울기가 Kf예요. 물은 약 1.86 °C/m이에요.'},
+{q:'같은 몰랄 농도의 염화 나트륨 수용액은 설탕물보다 어는점이?',o:['더 많이 내려간다','덜 내려간다','같다'],a:0,ex:'NaCl은 Na⁺와 Cl⁻로 나뉘어 용질 입자 수가 약 2배가 되기 때문이에요.'}]});
+
+const HESS=[{n:'① NaOH(s) 2.0 g + 물 100 mL',k:'①',dH:-44.5,m:102},{n:'② NaOH(s) 2.0 g + 0.5 M HCl 100 mL',k:'②',dH:-101.5,m:102},{n:'③ 1.0 M NaOH 50 mL + 1.0 M HCl 50 mL',k:'③',dH:-57,m:100}];
+E.push({id:'m3',sub:'mne',unit:'화학 변화의 자발성',std:'12물에03-02',title:'헤스 법칙 확인하기',hue:'#d1782a',
+goal:'고체 NaOH의 용해, 고체 NaOH와 염산의 반응, NaOH 수용액과 염산의 중화 반응에서 출입하는 열을 재고 헤스 법칙이 성립하는지 확인해요.',
+vars:['반응의 경로','최고 온도 변화','NaOH의 양 (0.050 mol), 용액의 질량'],
+scope:'엔탈피는 반응에서 열의 출입을 나타내는 수준으로 다뤄요. 열역학 함수로서의 엔탈피는 다루지 않아요.',
+gear:['goggles','coat','gloves'],tools:['cup','thermo','cyl','balance','rod'],waste:'acid',
+ctrls:[{id:'r',t:'s',l:'반응',o:HESS.map(x=>x.n),v:0},{id:'mix',t:'b',l:'시약 넣기'},{id:'rs',t:'b',l:'컵 비우기'}],
+init:()=>({mixed:false,t:0,T:20,max:20}),on(s){Object.assign(s,{mixed:false,t:0,T:20,max:20})},
+act:{mix:s=>{if(!s.mixed){s.mixed=true;s.t=0}},rs:s=>Object.assign(s,{mixed:false,t:0,T:20,max:20,unm:0,mixing:0})},
+step(s,dt){if(!s.mixed||s.unm)return;s.t+=dt;const R0=HESS[s.c.r],d=-R0.dH*1000*.05/(R0.m*4.18)*.96;s.T=20+d*(1-Math.exp(-s.t/2.5))-.03*s.t;s.max=Math.max(s.max,s.T)},
+read:s=>[['온도',f(s.T,1)+' °C'],['최고 온도',f(s.max,1)+' °C'],['ΔT',f(s.max-20,1)+' °C']],
+mission:'시약을 넣고 유리 막대로 저은 뒤, 최고 온도에 이르면 기록하세요. 세 반응 모두 필요해요.',
+rec:{x:'반응',y:['최고 온도 변화 ΔT (°C)'],uniq:1,get:s=>[HESS[s.c.r].k,+f(s.max-20+nz(.05),2)],ok:s=>s.mixed&&s.t>8?'':'시약을 넣고 저은 뒤 최고 온도가 나올 때까지 기다리세요.'},need:3,
+viz:s=>({vessel:'cup',liq:{c:'#eef6ff',lv:s.mixed?.6:.3,op:.5},thermo:s.T,meter:f(s.T,1)+' °C'}),
+quiz:[{t:'num',q:'반응 ①의 ΔT로 NaOH 1 mol이 녹을 때의 엔탈피 변화를 구하세요. (q = m·c·ΔT, m = 102 g, c = 4.18 J/(g·°C), NaOH 0.050 mol, 부호 포함)',ans:s=>{const r=s.recs.find(q=>q[0]==='①');return-(102*4.18*(r?r[1]:5.1))/.05/1000},tol:.06,u:'kJ/mol',ex:'열을 방출했으니 ΔH는 음수예요. 이론값은 약 −44.5 kJ/mol인데, 컵 밖으로 열이 빠져나가서 조금 작게 나와요.'},
+{q:'세 측정값 사이에 성립하는 관계는?',o:['ΔH② ≈ ΔH① + ΔH③','ΔH① ≈ ΔH② + ΔH③','ΔH③ ≈ ΔH① + ΔH②'],a:0,ex:'고체 NaOH를 녹인 뒤 중화하는 경로(① + ③)와 한 번에 반응하는 경로(②)의 열 출입이 같아요. 이것이 헤스 법칙이에요.'}]});
+
+const CAT=[['없음',4e-4,75,'없음'],['이산화 망가니즈 (MnO₂)',.05,58,'MnO₂'],['아이오딘화 칼륨 (KI)',.02,56,'KI'],['감자즙 (카탈레이스)',.08,23,'감자즙']];
+const hk=s=>{const c=CAT[s.c.cat];return c[1]*Math.exp(-c[2]*1000/8.314*(1/(s.c.T+273.15)-1/298.15))};
+E.push({id:'m4',sub:'mne',unit:'반응 속도',std:'12물에04-04',title:'과산화 수소 분해 속도와 촉매',hue:'#b2442a',
+goal:'과산화 수소 수용액 5 mL가 분해될 때 생기는 산소의 부피를 시간에 따라 재며 농도, 온도, 촉매가 반응 속도에 미치는 영향을 비교해요. 2H₂O₂ → 2H₂O + O₂',
+vars:['농도, 온도, 촉매의 종류 (한 번에 하나만 바꾸기)','발생한 산소의 부피와 초기 속도','용액의 부피와 나머지 조건'],
+scope:'반응 속도식은 자료 해석으로 구하고, 적분 속도식 유도는 다루지 않아요.',
+gear:['goggles','coat','gloves'],tools:['flask','syringe','stopwatch','thermo'],waste:'metal',
+ctrls:[{id:'c',t:'r',l:'H₂O₂ 농도',min:1,max:6,st:1,v:3,u:'%'},{id:'T',t:'r',l:'온도',min:10,max:50,st:5,v:25,u:'°C'},{id:'cat',t:'s',l:'촉매',o:CAT.map(x=>x[0]),v:1},{id:'go',t:'b',l:'반응 시작'},{id:'rs',t:'b',l:'새 용액'}],
+init:()=>({run:false,t:0,V:0,tr:[],runs:[],lt:0}),on(s){s.run=false},
+act:{go:s=>{if(s.run)return;if(s.tr.length>1)s.runs=[...s.runs,s.tr].slice(-3);Object.assign(s,{run:true,t:0,V:0,tr:[[0,0]],lt:0})},rs:s=>Object.assign(s,{run:false,t:0,V:0})},
+step(s,dt){if(!s.run)return;s.t+=dt;const k=hk(s),V0=s.c.c*18;s.V=V0*(1-Math.exp(-k*s.t));if(s.t-s.lt>=.5){s.tr.push([s.t,s.V]);s.lt=s.t}if(s.t>40)s.run=false},
+read:s=>{const k=hk(s);return[['발생한 O₂',f(s.V,1)+' mL'],['경과 시간',f(s.t,1)+' s'],['초기 속도',f(k*s.c.c*18,2)+' mL/s']]},
+mission:'조건을 하나씩 바꿔 반응을 시작하고, 3초 이상 지켜본 뒤 초기 속도를 기록하세요. 서로 다른 조건 4가지가 필요해요.',
+rec:{x:'조건',y:['초기 속도 (mL/s)'],uniq:1,get:s=>[`${s.c.c}% · ${s.c.T}°C · ${CAT[s.c.cat][3]}`,+f(hk(s)*s.c.c*18*(1+nz(.03)),3)],ok:s=>s.t>=3?'':'반응을 시작하고 3초 이상 지켜본 뒤 기록하세요.'},need:4,
+draw(c,W,H,s,k){const{X,Y}=axes(c,W,H,0,40,0,110,'시간 (s)','O₂ 부피 (mL)',k);const ln=(p,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();p.forEach((q,i)=>i?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.stroke()};s.runs.forEach(r=>ln(r,k.line,2));if(s.tr.length>1)ln(s.tr,k.acc,3);c.fillStyle=k.mut;c.fillText('회색: 이전 실험 · 파란색: 지금 실험',54,26)},
+viz:s=>({vessel:'flask',liq:{c:'#f2f7ff',lv:.3,op:.35},bubbles:s.run?clamp(hk(s)*s.c.c*18*Math.exp(-hk(s)*s.t)/3,0,1):0,syringe:s.V/110,thermo:s.c.T,meter:f(s.V,1)+' mL'}),
+quiz:[{q:'촉매를 넣으면 반응이 빨라지는 까닭은?',o:['활성화 에너지가 더 낮은 반응 경로를 제공해서','반응 엔탈피를 크게 만들어서','생성물의 양을 늘려서'],a:0,ex:'촉매는 활성화 에너지를 낮춰 유효 충돌의 비율을 높여요. 생성물의 양은 그대로예요.'},
+{q:'H₂O₂ 농도를 2배로 하면 초기 속도는? (1차 반응)',o:['약 2배','약 4배','변하지 않는다'],a:0,ex:'1차 반응의 속도는 반응물 농도에 비례해요.'},
+{q:'1차 반응의 반감기는 처음 농도와 어떤 관계인가?',o:['처음 농도와 관계없이 일정하다','처음 농도에 비례한다','처음 농도에 반비례한다'],a:0,ex:'그래프에서 부피가 절반에 이르는 시간은 농도를 바꿔도 같아요.'}]});
+
+const r1pH=s=>{const v=(25+s.V)/1000,b=.1*s.V/1000/v;return s.c.acid?pHs(.0025/v,1.8e-5,b,0):pHs(0,0,b,.0025/v)};
+const r1c=(p,i)=>i===0?(p<8.2?'#eef6ff':mix('#ffc2df','#ff2f8f',(p-8.2)/2)):i===1?MO(p):BTB(p);
+function r1add(s,d){if(s.V>=50)return;s.V=+(s.V+d).toFixed(1);s.drip=1}
+E.push({id:'r1',sub:'rxn',unit:'산 염기 평형',std:'12반응01-03',title:'강산과 약산의 적정 곡선',hue:'#7b37a8',
+goal:'0.100 M 아세트산과 염산 25.0 mL를 0.100 M NaOH로 적정하며 pH 변화를 기록하고, 적정 곡선을 비교해요.',
+vars:['넣은 NaOH 부피, 산의 종류','pH','산과 염기의 농도, 시료 부피'],
+scope:'브뢴스테드-라우리 정의와 이온화 상수로 약산의 pH를 다루고, 적정 실험의 pH 자료를 해석해요.',
+gear:['goggles','coat','gloves'],tools:['burette','flask','phmeter','stand'],waste:'acid',
+ctrls:[{id:'acid',t:'s',l:'산',o:['염산 (강산)','아세트산 (약산)'],v:1},{id:'ind',t:'s',l:'지시약',o:['페놀프탈레인','메틸 오렌지','BTB'],v:0},{id:'a02',t:'b',l:'+0.2 mL'},{id:'a1',t:'b',l:'+1 mL'},{id:'a5',t:'b',l:'+5 mL'},{id:'rs',t:'b',l:'처음부터'}],
+init:()=>({V:0,ghost:null,drip:0}),
+on(s,id){if(id==='acid'){if(s.recs.length>1)s.ghost=s.recs.map(r=>[r[0],r[1]]);s.recs=[];s.V=0;s.unm=0;s.mixing=0}},
+act:{a02:(s,a)=>r1add(s,.2,a),a1:(s,a)=>r1add(s,1,a),a5:(s,a)=>r1add(s,5,a),rs:s=>{s.V=0;s.recs=[];s.unm=0;s.mixing=0}},
+step(s,dt){s.drip=Math.max(0,s.drip-dt)},
+read:s=>{const p=r1pH(s);return[['NaOH 부피',f(s.V,1)+' mL'],['pH',f(p,2)],['지시약 색',s.c.ind===0?(p<8.2?'무색':'분홍색'):s.c.ind===1?(p<3.1?'빨간색':p<4.4?'주황색':'노란색'):BTBn(p)]]},
+mission:'먼저 기록하기로 처음 pH를 남기세요. NaOH를 넣고 플라스크를 흔들면 pH가 자동 기록돼요. 25 mL 근처는 0.2 mL씩, 30 mL 이상까지 12점 이상 모아요. 염산으로 바꾸면 지금 곡선이 회색으로 남아 비교할 수 있어요. 마무리는 아세트산으로 해요.',
+rec:{x:'NaOH 부피 (mL)',y:['pH'],uniq:1,auto:1,get:s=>[s.V,+f(r1pH(s),2)]},need:12,
+done:s=>s.c.acid===1&&s.recs.length>=12&&Math.max(...s.recs.map(r=>r[0]))>=30,trace:s=>s.ghost,
+viz:s=>{const p=r1pH(s);return{vessel:'flask',liq:{c:r1c(p,s.c.ind),lv:(25+s.V)/100,op:s.c.ind===0&&p<8.2?.3:.75},burette:(50-s.V)/50,drip:s.drip>0,meter:'pH '+f(p,2)}},
+quiz:[{t:'num',q:'아세트산 적정 곡선에서 NaOH 12.5 mL(반중화점)일 때의 pH를 읽으세요.',ans:4.74,tol:.03,u:'',ex:'반중화점에서는 [CH₃COOH] = [CH₃COO⁻]라서 pH = pKa ≈ 4.74예요.'},
+{q:'아세트산 적정에 알맞은 지시약은?',o:['페놀프탈레인 (변색 pH 8.2~10)','메틸 오렌지 (변색 pH 3.1~4.4)','어느 것이나 똑같이 알맞다'],a:0,ex:'아세트산의 중화점 pH는 약 8.7이라 염기성 쪽에서 색이 바뀌는 지시약이 알맞아요.'},
+{q:'중화점에서 아세트산 용액이 염기성인 까닭은?',o:['CH₃COO⁻이 물과 반응(가수 분해)해 OH⁻를 만들어서','NaOH가 남아서','Na⁺가 물과 반응해서'],a:0,ex:'약산의 짝염기인 CH₃COO⁻이 물에서 H⁺를 받아 OH⁻가 생겨요.'}]});
+
+const r2=s=>{const v=(50+s.ha+s.hb)/1000,a=s.ha*1e-4,b=s.hb*1e-4;return[pHs(0,0,b/v,a/v),pHs(.01/v,1.8e-5,(.005+b)/v,a/v)]};
+E.push({id:'r2',sub:'rxn',unit:'산 염기 평형',std:'12반응01-05',title:'완충 용액과 물의 pH 변화 비교',hue:'#5b4bc4',
+goal:'왼쪽 증류수와 오른쪽 아세트산 완충 용액(각 50 mL)에 산과 염기를 똑같이 넣으며 pH가 얼마나 변하는지 비교해요.',
+vars:['넣은 0.1 M HCl과 NaOH의 양','두 용액의 pH','처음 부피와 온도'],
+scope:'생명체 속 완충 작용을 화학 평형으로 설명해요.',
+gear:['goggles','coat','gloves'],tools:['beaker','phmeter','pipette'],waste:'acid',cam:[5.4,.9],
+ctrls:[{id:'hcl',t:'b',l:'HCl 1 mL 넣기 (양쪽)'},{id:'naoh',t:'b',l:'NaOH 1 mL 넣기 (양쪽)'},{id:'rs',t:'b',l:'처음부터'}],
+init:()=>({ha:0,hb:0}),
+act:{hcl:(s,a)=>{s.ha++;a.rec()},naoh:(s,a)=>{s.hb++;a.rec()},rs:s=>{s.ha=0;s.hb=0;s.recs=[]}},
+read:s=>{const[w,b]=r2(s);return[['물 pH',f(w,2)],['완충 용액 pH',f(b,2)],['넣은 HCl',s.ha+' mL'],['넣은 NaOH',s.hb+' mL']]},
+mission:'산과 염기를 넣으며 pH를 비교하세요(넣을 때마다 자동 기록). 산 쪽으로 +3 mL 이상, 염기 쪽으로 −3 mL 이상 가 봐요. 처음부터를 누르면 다시 0에서 시작해요.',
+rec:{x:'HCl − NaOH (mL)',y:['물 pH','완충 용액 pH'],uniq:1,get:s=>{const[w,b]=r2(s);return[s.ha-s.hb,+f(w,2),+f(b,2)]}},need:6,
+done:s=>s.recs.length>=6&&s.recs.some(r=>r[0]>=3)&&s.recs.some(r=>r[0]<=-3),
+viz:s=>{const[w,b]=r2(s);return{cell:{l:UI(w),r:UI(b),bridge:false},meter:`물 ${f(w,1)} · 완충 ${f(b,1)}`}},
+quiz:[{q:'산을 넣어도 완충 용액의 pH가 거의 변하지 않는 까닭은?',o:['CH₃COO⁻이 넣어 준 H⁺와 반응해 CH₃COOH가 되어서','완충 용액에는 물이 적어서','H⁺가 기체로 날아가서'],a:0,ex:'짝염기가 H⁺를, 약산이 OH⁻를 받아들여 평형이 이동하면서 pH 변화를 줄여요.'},
+{q:'사람 혈액의 pH를 약 7.4로 유지하는 주된 완충 쌍은?',o:['H₂CO₃ / HCO₃⁻','HCl / Cl⁻','NaOH / Na⁺'],a:0,ex:'탄산과 탄산수소 이온이 혈액의 대표적인 완충 쌍이에요.'}]});
+
+const MET=[{n:'마그네슘',s:'Mg',E:-2.37,q:2,c:'#c9ccd1',sol:'#f2f6fa'},{n:'아연',s:'Zn',E:-.76,q:2,c:'#a9b3bd',sol:'#eef3f7'},{n:'철',s:'Fe',E:-.44,q:2,c:'#6f6a66',sol:'#e4efd6'},{n:'납',s:'Pb',E:-.13,q:2,c:'#7d8796',sol:'#eef1f4'},{n:'구리',s:'Cu',E:.34,q:2,c:'#c8743e',sol:'#7fb7e8'},{n:'은',s:'Ag',E:.8,q:1,c:'#e4e6ea',sol:'#f3f5f7'}];
+const cellV=s=>s.c.br&&s.c.a!==s.c.b?Math.abs(MET[s.c.b].E-MET[s.c.a].E)-.04:0;
+E.push({id:'r3',sub:'rxn',unit:'산화·환원 반응',std:'12반응02-03',title:'금속판으로 화학 전지 만들기',hue:'#3b6fb6',
+goal:'두 금속과 각 금속 이온의 수용액을 염다리로 이어 전지를 만들고, 금속 조합에 따른 전압을 측정해요.',
+vars:['두 금속의 조합','전지의 전압','용액의 농도 (1 M), 온도'],
+scope:'전지의 작동을 산화·환원 반응으로 설명하고, 표준 환원 전위로 전지 전위를 계산해요.',
+gear:['goggles','coat','gloves'],tools:['beaker','voltmeter','saltbridge','sandpaper'],waste:'metal',cam:[5.4,.9],
+ctrls:[{id:'a',t:'s',l:'왼쪽 금속',o:MET.map(x=>`${x.n} (${x.s})`),v:1},{id:'b',t:'s',l:'오른쪽 금속',o:MET.map(x=>`${x.n} (${x.s})`),v:4},{id:'br',t:'g',l:'염다리 연결',v:false}],
+init:()=>({Vd:0}),
+step(s,dt){s.Vd+=(cellV(s)-s.Vd)*Math.min(1,dt*3)},
+read:s=>{const A=MET[s.c.a],B=MET[s.c.b],ng=A.E<B.E?A:B,ps=A.E<B.E?B:A;return[['전압',f(s.Vd,2)+' V'],['(−)극',ng.n],['(+)극',ps.n],['(−)극 반응',`${ng.s} → ${ng.s}${sup[ng.q]} + ${ng.q}e⁻`]]},
+mission:'서로 다른 금속을 고르고 염다리를 연결해 전압을 기록하세요. 4가지 조합이 필요해요. 염다리를 빼면 어떻게 되는지도 확인해 봐요.',
+rec:{x:'전극 조합',y:['전압 (V)'],uniq:1,get:s=>[[MET[s.c.a].s,MET[s.c.b].s].sort().join('–'),+f(cellV(s)+nz(.01),2)],ok:s=>!s.c.br?'염다리를 먼저 연결하세요.':s.c.a===s.c.b?'서로 다른 금속을 고르세요.':''},need:4,
+viz:s=>({cell:{l:MET[s.c.a].sol,r:MET[s.c.b].sol,a:MET[s.c.a].c,b:MET[s.c.b].c,bridge:!!s.c.br},meter:f(s.Vd,2)+' V'}),
+quiz:[{t:'num',q:'표준 환원 전위로 계산한 아연–구리 전지의 표준 전지 전위는 몇 V인가? (Zn²⁺/Zn −0.76 V, Cu²⁺/Cu +0.34 V)',ans:1.1,tol:.02,u:'V',ex:'E° = (+)극 − (−)극 = 0.34 − (−0.76) = 1.10 V'},
+{q:'염다리를 빼면 전압이 0이 되는 까닭은?',o:['이온이 이동하지 못해 회로가 끊겨서','전자가 너무 많이 흘러서','금속이 다 녹아서'],a:0,ex:'염다리는 이온이 이동하는 길이에요. 두 용액의 전하 균형을 맞춰 회로를 완성해요.'},
+{q:'두 금속 가운데 (−)극이 되는 쪽은?',o:['표준 환원 전위가 더 작은 (반응성이 큰) 금속','표준 환원 전위가 더 큰 금속','더 무거운 금속'],a:0,ex:'환원 전위가 작은 금속이 전자를 내놓으며 산화돼요.'}]});
+
+const cuMg=s=>s.q*63.55/(2*96485)*1000*.97;
+E.push({id:'r4',sub:'rxn',unit:'산화·환원 반응',std:'12반응02-04',title:'열쇠에 구리 전기 도금하기',hue:'#c8743e',
+goal:'황산 구리(II) 수용액에서 열쇠를 (−)극, 구리판을 (+)극으로 연결해 도금하고, 흐른 전하량과 석출된 구리의 질량 관계를 찾아요.',
+vars:['흐른 전하량 (전류 × 시간)','석출된 구리의 질량','용액의 농도, 전극의 넓이'],
+scope:'전기 분해를 산화·환원 반응으로 설명하고 산업 속 이용 사례와 연결해요.',
+gear:['goggles','coat','gloves'],tools:['beaker','power','sandpaper','balance'],waste:'metal',
+ctrls:[{id:'I',t:'r',l:'전류',min:.1,max:1,st:.1,v:.5,u:'A'},{id:'on',t:'g',l:'전류 흘리기',v:false},{id:'rs',t:'b',l:'새 열쇠로 바꾸기'}],
+init:()=>({q:0}),act:{rs:s=>{s.q=0;s.recs=[]}},
+step(s,dt){if(s.c.on)s.q+=s.c.I*dt*60},
+read:s=>{const m=cuMg(s);return[['전하량',f(s.q,0)+' C'],['석출된 구리',f(m,1)+' mg'],['열쇠 색',m<5?'은회색':m<40?'구릿빛이 돌기 시작':'구릿빛']]},
+mission:'전류를 흘렸다 멈추기를 반복하며 전하량과 석출된 구리의 질량을 4번 이상 기록하세요.',
+rec:{x:'전하량 (C)',y:['석출된 구리 (mg)'],uniq:1,fit:1,get:s=>[Math.round(s.q),+f(cuMg(s)*(1+nz(.02)),1)],ok:s=>s.q>20?'':'전류를 조금 흘린 뒤 기록하세요.'},need:4,
+viz:s=>({vessel:'beaker',liq:{c:'#5aa6ea',lv:.6,op:.7},elec:{a:mix('#a6adb4','#c8743e',cuMg(s)/60),b:'#c8743e'},meter:f(s.c.on?s.c.I:0,1)+' A'}),
+quiz:[{q:'(−)극인 열쇠 표면에서 일어나는 반응은?',o:['Cu²⁺ + 2e⁻ → Cu (환원)','Cu → Cu²⁺ + 2e⁻ (산화)','2H₂O → O₂ + 4H⁺ + 4e⁻'],a:0,ex:'(−)극에서는 전자를 받는 환원 반응이 일어나 구리가 쌓여요.'},
+{t:'num',q:'그래프 기울기로 보면 전하량 1000 C당 석출되는 구리는 약 몇 mg인가?',ans:s=>{const L=lin(s.recs);return L?L.a*1000:309},tol:.1,u:'mg',ex:'이론값은 1000 × 63.5 ÷ (2 × 96500) × 1000 ≈ 329 mg이에요. 실제로는 효율이 조금 낮아요.'}]});
+
+const TUB=[['포도당',1],['아세트알데하이드',1],['아세톤',0],['에탄올',0]];
+E.push({id:'r5',sub:'rxn',unit:'탄소 화합물과 반응',std:'12반응03-02',title:'은거울 반응으로 알데하이드 찾기',hue:'#8a96a8',
+goal:'네 가지 탄소 화합물에 톨렌스 시약을 넣고 물중탕으로 데워, 어떤 물질에서 은거울이 생기는지 확인해요.',
+vars:['탄소 화합물의 종류 (작용기)','은거울 생성 여부','시약의 양, 물중탕 온도와 시간'],
+scope:'간단한 알코올, 알데하이드, 카복실산을 표현하고 작용기의 변화로 반응을 설명해요.',
+gear:['goggles','coat','gloves'],tools:['tubes','hotbath','pipette'],waste:'metal',
+ctrls:[{id:'sel',t:'s',l:'시험관',o:TUB.map(x=>x[0]),v:0},{id:'add',t:'b',l:'톨렌스 시약 넣기'},{id:'heat',t:'b',l:'물중탕 가열 (60 °C)'}],
+init:()=>({st:[0,0,0,0],ht:[0,0,0,0]}),
+act:{add:s=>{if(!s.st[s.c.sel])s.st[s.c.sel]=1},heat:(s,a)=>{const i=s.c.sel;if(s.st[i]===1){s.st[i]=2;s.ht[i]=0}else if(!s.st[i])a.toast('먼저 톨렌스 시약을 넣으세요.')}},
+step(s,dt){s.st.forEach((v,i)=>{if(v===2){s.ht[i]+=dt;if(s.ht[i]>4)s.st[i]=3}})},
+read:s=>{const i=s.c.sel,v=s.st[i];return[['시료',TUB[i][0]],['상태',['시료만 있음','시약 넣음','가열 중','가열 끝'][v]],['결과',v===3?(TUB[i][1]?'은거울이 생겼어요':'변화 없음'):'—']]},
+mission:'시험관마다 시약을 넣고 가열한 뒤 결과를 기록하세요. 네 시험관을 모두 확인해요.',
+rec:{x:'시료',y:['결과'],uniq:1,get:s=>[TUB[s.c.sel][0],TUB[s.c.sel][1]?'은거울 생김':'변화 없음'],ok:s=>s.st[s.c.sel]===3?'':'가열을 마친 뒤 기록하세요.'},need:4,
+viz:s=>({tubes:{list:TUB.map((t,i)=>{const v=s.st[i],k=clamp(s.ht[i]/4,0,1);return!v?{c:'#eef6ff',op:.3}:t[1]&&v>=2?{c:mix('#d9d9d9','#5c5c5c',k),op:.6+.4*k,mirror:k>=1}:{c:'#f4f4f4',op:.35}}),sel:s.c.sel},meter:TUB[s.c.sel][0]}),
+quiz:[{q:'은거울이 생긴 시료에 공통으로 들어 있는 작용기는?',o:['알데하이드기 (−CHO)','하이드록시기 (−OH)','케톤의 카보닐기 (−CO−)'],a:0,ex:'포도당과 아세트알데하이드에는 −CHO가 있어요. 알데하이드는 쉽게 산화돼요.'},
+{q:'은거울 반응에서 Ag⁺은 어떻게 되나?',o:['전자를 얻어 환원되어 Ag가 된다','전자를 잃어 산화된다','변하지 않는다'],a:0,ex:'알데하이드가 산화되며 내놓은 전자를 Ag⁺이 받아 은 금속이 되어 유리벽에 붙어요.'}]});
+
+const GAS=[['헬륨 (He)',4,'#ffd166'],['질소 (N₂)',28,'#5aa2ff'],['이산화 탄소 (CO₂)',44,'#9aa5b1'],['제논 (Xe)',131.3,'#b98cff']];
+const vmp=(T,M)=>Math.sqrt(2*8.314*T/(M/1000));
+const mb=(v,T,M)=>{const a=M/1000/(2*8.314*T);return 4/Math.sqrt(Math.PI)*a**1.5*v*v*Math.exp(-a*v*v)};
+E.push({id:'a1',sub:'adv',unit:'물질의 성질',std:'12고화02-01',title:'기체 분자의 속력 분포',hue:'#e0a21a',
+goal:'온도와 기체의 종류를 바꿔 가며 분자들이 움직이는 모습과 속력 분포 곡선이 어떻게 달라지는지 관찰해요.',
+vars:['온도, 기체의 몰 질량','속력 분포와 최빈 속력','분자 수, 용기 부피'],
+scope:'기체의 온도·압력·부피 관계를 기체 분자 운동론으로 이해하고 속력 분포 변화를 예측해요.',
+gear:[],tools:['model'],waste:'none',cam:[5.4,1.2],
+ctrls:[{id:'T',t:'r',l:'온도',min:100,max:1000,st:50,v:300,u:'K'},{id:'g',t:'s',l:'기체',o:GAS.map(x=>x[0]),v:1}],
+init:()=>({cv:[]}),
+read:s=>{const v=vmp(s.c.T,GAS[s.c.g][1]);return[['최빈 속력',f(v,0)+' m/s'],['평균 속력',f(v*1.128,0)+' m/s'],['분자 1개의 평균 운동 에너지',f(1.5*1.380649e-23*s.c.T*1e21,2)+' ×10⁻²¹ J']]},
+mission:'온도와 기체를 바꿔 가며 4가지 조건의 분포를 기록하세요. 기록한 곡선은 회색으로 남아요.',
+rec:{x:'조건',y:['최빈 속력 (m/s)'],uniq:1,get:s=>[`${GAS[s.c.g][0]} ${s.c.T} K`,Math.round(vmp(s.c.T,GAS[s.c.g][1]))],after:s=>{s.cv.push([s.c.T,GAS[s.c.g][1]])}},need:4,
+draw(c,W,H,s,k){const M=GAS[s.c.g][1],cur=[];for(let v=0;v<=3000;v+=20)cur.push([v,mb(v,s.c.T,M)]);let ym=Math.max(...cur.map(p=>p[1]));const gs=s.cv.map(([T,m])=>{const p=[];for(let v=0;v<=3000;v+=20)p.push([v,mb(v,T,m)]);ym=Math.max(ym,...p.map(q=>q[1]));return p});
+const{X,Y}=axes(c,W,H,0,3000,0,ym*1.08*1e3,'속력 (m/s)','분자 비율 (×10⁻³)',k);const ln=(p,col,w)=>{c.strokeStyle=col;c.lineWidth=w;c.beginPath();p.forEach((q,i)=>i?c.lineTo(X(q[0]),Y(q[1]*1e3)):c.moveTo(X(q[0]),Y(q[1]*1e3)));c.stroke()};gs.forEach(p=>ln(p,k.line,2));ln(cur,k.acc,3);
+const v=vmp(s.c.T,M);c.setLineDash([4,4]);c.strokeStyle=k.hot;c.beginPath();c.moveTo(X(v),Y(0));c.lineTo(X(v),Y(mb(v,s.c.T,M)*1e3));c.stroke();c.setLineDash([]);c.fillStyle=k.hot;c.fillText('최빈 속력',X(v)+4,Y(mb(v,s.c.T,M)*1e3)+14)},
+viz:s=>({particles:{speed:vmp(s.c.T,GAS[s.c.g][1])/700,color:GAS[s.c.g][2]},meter:f(vmp(s.c.T,GAS[s.c.g][1]),0)+' m/s'}),
+quiz:[{q:'온도를 높이면 속력 분포 곡선은 어떻게 바뀌나?',o:['봉우리가 낮아지고 빠른 쪽으로 넓게 퍼진다','봉우리가 높아지고 좁아진다','변하지 않는다'],a:0,ex:'빠른 분자의 비율이 늘어 분포가 오른쪽으로 넓어져요. 곡선 아래 넓이(전체 분자 수)는 같아요.'},
+{t:'num',q:'300 K에서 N₂의 최빈 속력은 약 몇 m/s인가? (v = √(2RT/M), R = 8.314, M = 0.028 kg/mol)',ans:422,tol:.03,u:'m/s',ex:'√(2 × 8.314 × 300 ÷ 0.028) ≈ 422 m/s'},
+{q:'같은 온도에서 He 분자와 Xe 분자의 평균 운동 에너지는?',o:['같다','He가 더 크다','Xe가 더 크다'],a:0,ex:'평균 운동 에너지는 절대 온도에만 비례해요. 대신 가벼운 He가 훨씬 빠르게 움직여요.'}]});
+
+const STR=[{n:'단순 입방',k:'sc',N:'1개',cn:6,pf:52,ex:'폴로늄 (Po)'},{n:'체심 입방',k:'bcc',N:'2개',cn:8,pf:68,ex:'나트륨, 상온의 철'},{n:'면심 입방',k:'fcc',N:'4개',cn:12,pf:74,ex:'구리, 알루미늄, 금'},{n:'염화 나트륨형',k:'nacl',N:'Na⁺ 4개, Cl⁻ 4개',cn:6,pf:67,ex:'염화 나트륨, 산화 마그네슘'}];
+E.push({id:'a2',sub:'adv',unit:'물질의 성질',std:'12고화02-05',title:'결정 구조와 단위세포 3D 탐험',hue:'#d08a4f',
+goal:'단순 입방, 체심 입방, 면심 입방, 염화 나트륨형 결정을 3D로 돌려 보며 단위세포 속 입자 수, 배위수, 공간 채움률을 비교해요.',
+vars:['결정 구조의 종류','입자 수, 배위수, 채움률','입자를 같은 크기의 공으로 보는 가정'],
+scope:'고체의 단위세포 개념을 이해하고, 3D 모델링으로 결정 구조를 파악하며 고체의 특성과 연결해요.',
+gear:[],tools:['model'],waste:'none',cam:[4.6,1.2],
+ctrls:[{id:'k',t:'s',l:'결정 구조',o:STR.map(x=>x.n),v:0},{id:'big',t:'g',l:'2×2×2로 확장',v:false}],
+read:s=>{const x=STR[s.c.k];return[['단위세포 속 입자',x.N],['배위수',x.cn+''],['공간 채움률',x.pf+' %'],['예',x.ex]]},
+mission:'구조를 바꿔 가며 돌려 보고 3가지 이상 기록하세요. 꼭짓점 입자는 1/8, 면 입자는 1/2만 단위세포에 속한다는 점을 생각하며 세어 봐요.',
+rec:{x:'구조',y:['채움률 (%)'],uniq:1,get:s=>[STR[s.c.k].n,STR[s.c.k].pf]},need:3,
+viz:s=>({crystal:{k:STR[s.c.k].k,big:!!s.c.big},meter:STR[s.c.k].n}),
+quiz:[{t:'num',q:'면심 입방 단위세포에 들어 있는 원자 수는? (꼭짓점 1/8개, 면 중심 1/2개)',ans:4,tol:0,u:'개',ex:'8 × 1/8 + 6 × 1/2 = 1 + 3 = 4개'},
+{q:'배위수가 가장 큰 구조는?',o:['면심 입방','체심 입방','단순 입방'],a:0,ex:'면심 입방은 한 원자를 12개가 둘러싸서 가장 빽빽해요 (채움률 74%).'}]});
+
+const cvk=s=>.6*s.c.C;
+const fitk=tr=>{const L=lin(tr.filter(p=>p[1]>.02).map(p=>[p[0],Math.log(p[1])]));return L?-L.a:0};
+E.push({id:'a3',sub:'adv',unit:'물질의 변화와 화학 평형',std:'12고화04-08',title:'크리스탈 바이올렛 탈색과 반응 차수',hue:'#6a2bb8',
+goal:'보라색 크리스탈 바이올렛이 NaOH와 반응해 탈색되는 동안 흡광도를 재고, A–t, ln A–t, 1/A–t 그래프 중 직선이 되는 것을 찾아 반응 차수를 정해요.',
+vars:['NaOH 농도','시간에 따른 흡광도','처음 염료 농도, 온도'],
+scope:'0차·1차·2차 반응의 적분 속도식을 그래프로 판별해요. 사전 평형이나 정류 상태 근사는 다루지 않아요.',
+gear:['goggles','coat','gloves'],tools:['cuvette','pipette','stopwatch'],waste:'org',
+ctrls:[{id:'C',t:'r',l:'NaOH 농도',min:.02,max:.1,st:.01,v:.05,u:'M'},{id:'pl',t:'s',l:'그래프',o:['A–t','ln A–t','1/A–t'],v:0},{id:'go',t:'b',l:'섞고 측정 시작'},{id:'rs',t:'b',l:'새 시료'}],
+init:()=>({run:false,t:0,A:1,tr:[],lt:0}),on(s,id){if(id==='C')Object.assign(s,{run:false,t:0,A:1,tr:[]})},
+act:{go:s=>{if(!s.run)Object.assign(s,{run:true,t:0,A:1,tr:[[0,1]],lt:0})},rs:s=>Object.assign(s,{run:false,t:0,A:1,tr:[]})},
+step(s,dt){if(!s.run)return;s.t+=dt*4;s.A=Math.max(.003,Math.exp(-cvk(s)*s.t)+nz(.004));if(s.t-s.lt>=2){s.tr.push([s.t,s.A]);s.lt=s.t}if(s.t>=90)s.run=false},
+read:s=>[['흡광도 A',f(s.A,3)],['경과 시간',f(s.t,0)+' s'],['측정',s.run?'측정 중':s.tr.length>10?'측정 끝':'대기']],
+mission:'측정을 시작해 90초 동안 흡광도를 모으고, 그래프 종류를 바꿔 직선이 되는 것을 찾으세요. NaOH 농도를 바꿔 2번 기록하면 돼요.',
+rec:{x:'NaOH 농도 (M)',y:['k′ (s⁻¹)'],uniq:1,get:s=>[s.c.C,+f(fitk(s.tr),4)],ok:s=>!s.run&&s.tr.length>10?'':'측정이 끝난 뒤 기록하세요.'},need:2,
+draw(c,W,H,s,k){const tf=[a=>a,a=>Math.log(a),a=>1/a][s.c.pl],nm=['흡광도 A','ln A','1/A'][s.c.pl];const p=s.tr.filter(q=>q[1]>.02).map(q=>[q[0],tf(q[1])]);if(p.length<2){c.fillStyle=k.mut;c.fillText('측정을 시작하면 그래프가 그려져요.',14,H/2);return}const ys=p.map(q=>q[1]);let y0=Math.min(...ys),y1=Math.max(...ys);const pd=(y1-y0)*.08||1;const{X,Y}=axes(c,W,H,0,90,y0-pd,y1+pd,'시간 (s)',nm,k);c.fillStyle=k.acc;p.forEach(q=>{c.beginPath();c.arc(X(q[0]),Y(q[1]),3,0,7);c.fill()});const L=lin(p);if(L){c.setLineDash([5,4]);c.strokeStyle=k.hot;c.lineWidth=2;c.beginPath();c.moveTo(X(0),Y(L.b));c.lineTo(X(90),Y(L.b+L.a*90));c.stroke();c.setLineDash([]);c.fillStyle=k.ink;c.font='700 13px "Noto Sans KR",sans-serif';c.fillText(`직선에 가까운 정도 R² = ${f(L.r2,3)}`,54,26)}},
+viz:s=>({vessel:'beaker',liq:{c:mix('#f6f2ff','#6a2bb8',s.A),lv:.45,op:.35+.55*s.A},meter:'A = '+f(s.A,3)}),
+quiz:[{q:'세 그래프 가운데 직선이 된 것은?',o:['ln A–t','A–t','1/A–t'],a:0,ex:'ln[A]가 시간에 대해 직선이면 1차 반응이에요. 기울기는 −k′예요.'},
+{q:'NaOH 농도를 2배로 하면 k′는 어떻게 되나?',o:['약 2배가 된다','변하지 않는다','약 4배가 된다'],a:0,ex:'k′ = k[OH⁻]라서 OH⁻ 농도에 비례해요. 염료에 대해서만 1차처럼 보이는 유사 1차 반응이에요.'}]});
+
+const Ea=60000;
+E.push({id:'a4',sub:'adv',unit:'물질의 변화와 화학 평형',std:'12고화04-07',title:'아레니우스 식으로 활성화 에너지 구하기',hue:'#c79a2a',
+goal:'싸이오황산 나트륨과 염산이 반응해 생긴 황 때문에 비커 아래 X 표시가 사라지는 시간을 온도별로 재고, ln(1/t)–1/T 그래프로 활성화 에너지를 구해요.',
+vars:['반응 온도','X가 사라지는 데 걸린 시간','두 용액의 농도와 부피'],
+scope:'반응 속도에 영향을 주는 요인을 이해하고 아레니우스 식으로 온도에 따른 속도 변화를 설명해요.',
+gear:['goggles','coat','gloves','hood'],tools:['beaker','thermo','stopwatch','crosscard'],waste:'acid',
+ctrls:[{id:'T',t:'r',l:'온도',min:10,max:60,st:5,v:25,u:'°C'},{id:'go',t:'b',l:'염산 넣고 시작'},{id:'rs',t:'b',l:'새 용액'}],
+init:()=>({run:false,t:0,to:0,tur:0,res:null}),on(s){Object.assign(s,{run:false,t:0,tur:0,res:null})},
+act:{go:s=>{if(s.run)return;Object.assign(s,{run:true,t:0,tur:0,res:null,to:60*Math.exp(Ea/8.314*(1/(s.c.T+273.15)-1/298.15))*(1+nz(.03))})},rs:s=>Object.assign(s,{run:false,t:0,tur:0,res:null})},
+step(s,dt){if(!s.run)return;s.t+=dt*8;s.tur=Math.min(1,(s.t/s.to)**2);if(s.t>=s.to){s.res=s.to;s.run=false}},
+read:s=>[['경과 시간',f(s.t,0)+' s'],['X 표시',s.tur>=1?'사라짐':'보임'],['걸린 시간',s.res?f(s.res,0)+' s':'—']],
+mission:'온도를 바꿔 가며 X가 사라지는 시간을 재고 4번 이상 기록하세요. 시간은 8배 빠르게 흘러요.',
+rec:{x:'1000/T (K⁻¹)',y:['ln(1/t)'],uniq:1,fit:1,get:s=>[+f(1000/(s.c.T+273.15),3),+f(Math.log(1/s.res),3)],ok:s=>s.res?'':'X가 사라질 때까지 기다린 뒤 기록하세요.'},need:4,
+viz:s=>({vessel:'beaker',liq:{c:'#f4efd2',lv:.5,op:.12+.86*s.tur},cross:1-s.tur*.98,thermo:s.c.T,meter:f(s.t,0)+' s'}),
+quiz:[{t:'num',q:'그래프의 기울기로 활성화 에너지를 구하면 약 몇 kJ/mol인가? (Ea = −기울기 × R, R = 8.314 J/(mol·K), 가로축이 1000/T이므로 kJ 단위로 바로 나와요)',ans:s=>{const L=lin(s.recs);return L?-L.a*8.314:60},tol:.1,u:'kJ/mol',ex:'ln k = ln A − Ea/(RT)라서 ln(1/t)–1/T 그래프의 기울기가 −Ea/R이에요. 이 시뮬레이션의 설정값은 60 kJ/mol이에요.'},
+{q:'온도가 10 °C 오를 때 반응이 크게 빨라지는 주된 까닭은?',o:['활성화 에너지 이상을 가진 분자의 비율이 크게 늘어서','활성화 에너지가 작아져서','충돌 횟수가 2배가 되어서'],a:0,ex:'온도가 조금만 올라도 분포의 꼬리, 즉 활성화 에너지를 넘는 분자 비율이 크게 늘어요.'}]});
+
+
+/* ---------- detailed procedures, 3D labels, mixing ---------- */
+const D={
+t1:{mat:[['비커 속 시료','염화 나트륨 고체와 1 M 수용액, 설탕 고체와 1 M 수용액, 증류수, 1 M 염화 칼슘 수용액 (각 50 mL)'],['장치','탄소 전극 2개, 전구, 직류 전원 장치 (6 V), 집게 전선']],
+proc:['비커에 시료를 넣어요. 고체는 바닥이 덮일 만큼 넣어요.','두 전극이 서로 닿지 않게 시료에 꽂아요.','전원을 연결하고 전구 밝기와 전류를 읽어 기록해요.','전원을 끄고 전극을 증류수로 씻어 닦아요.','다른 시료로 바꿔 같은 과정을 되풀이해요.'],
+cur:s=>s.c.on?2:s.recs.length?4:1,lab:s=>[['vessel',CSUB[s.c.sub][0]],['power','직류 전원 6 V']]},
+t2:{mat:[['비커 속 용액','1 M 염산 (HCl) 20.0 mL + 지시약 2~3방울'],['뷰렛 속 시약','1 M 수산화 나트륨 (NaOH) 수용액 40 mL'],['지시약','BTB 용액 또는 페놀프탈레인 용액'],['기구','온도계, 유리 막대, 뷰렛과 스탠드']],
+proc:['비커에 1 M 염산 20.0 mL를 넣고 지시약을 2~3방울 떨어뜨려요.','처음 온도(20 °C)를 기록해요.','뷰렛 꼭지를 열어 NaOH 수용액을 넣어요 (1 mL 또는 5 mL).','유리 막대로 저어 고르게 섞어요.','온도계 눈금이 멈추면 온도와 지시약 색을 기록해요.','NaOH가 40 mL가 될 때까지 3~5단계를 되풀이해요.'],
+cur:s=>!s.recs.length?1:s.unm?3:!s.recs.some(r=>r[0]===s.V)?4:2,
+lab:s=>[['vessel','1 M HCl 20 mL + '+(s.c.ind?'페놀프탈레인':'BTB')],['burette','1 M NaOH']],mixer:{k:'rod',adds:['a1','a5'],hide:['지시약 색']}},
+t3:{mat:[['비커 속 물질','산화 칼슘 (CaO) 가루 5~40 g'],['넣는 물','증류수 20~120 mL (20 °C)'],['기구','온도계, 눈금 실린더, 전자저울, 내열 장갑']],
+proc:['전자저울로 산화 칼슘의 질량을 재어 비커에 넣어요.','눈금 실린더로 물의 부피를 재요.','물을 붓고 바로 온도계를 꽂아요.','5~10초 간격으로 온도를 기록해요.','최고 온도가 60~90 °C인지 확인하고, 아니면 양을 바꿔 다시 설계해요.'],
+cur:s=>!s.poured?2:s.recs.length<5?3:4,lab:s=>[['vessel',`CaO ${s.c.m} g + 물 ${s.c.w} mL`]]},
+t4:{mat:[['시료','염화 리튬, 염화 나트륨, 염화 칼륨, 염화 칼슘, 염화 스트론튬, 염화 구리(II) 수용액 (각 시험관)'],['세척용','묽은 염산, 증류수'],['기구','가스 버너, 니크롬선, 분광기']],
+proc:['니크롬선을 묽은 염산에 담갔다가 불꽃 색이 없어질 때까지 달궈요.','니크롬선 끝에 시료를 묻혀요.','겉불꽃에 넣어 불꽃색을 관찰해요.','분광기로 선 스펙트럼을 보고 기록해요.','니크롬선을 다시 씻고 다른 시료로 되풀이해요.'],
+cur:s=>s.fl>0?3:s.recs.length?4:1,lab:s=>[['flame',SALTS[s.c.k].n]]},
+c1:{mat:[['시료','물, 염화 나트륨, 탄산 칼슘, 설탕, 구리 가루'],['기구','전자저울, 비커, 약숟가락']],
+proc:['화학식으로 몰 질량을 구해요 (예: NaCl = 23.0 + 35.5 = 58.5 g/mol).','0.100 mol의 질량을 계산해요 (몰수 × 몰 질량).','빈 비커를 저울에 올리고 영점을 맞춰요.','약숟가락으로 시료를 조금씩 덜어 목표 질량에 맞춰요.','질량을 기록하고 다른 물질로 되풀이해요.'],
+cur:s=>s.m<.01?2:s.recs.some(r=>r[0]===MOL[s.c.k][0])?4:3,lab:s=>[['balance',MOL[s.c.k][0]]]},
+c2:{mat:[['플라스크 속 용액','1.0 M 염산 (HCl) 50.0 mL'],['넣는 시약','탄산 칼슘 (CaCO₃) 0.50~4.00 g'],['기구','전자저울, 약숟가락, 눈금 실린더']],
+proc:['눈금 실린더로 염산 50.0 mL를 재어 플라스크에 넣어요.','탄산 칼슘의 질량을 재어 플라스크와 함께 저울에 올려요.','탄산 칼슘을 플라스크에 넣어요.','거품이 멈출 때까지 기다린 뒤 전체 질량을 다시 읽어요.','줄어든 질량 (빠져나간 CO₂)을 기록해요.','새 염산으로 탄산 칼슘의 양을 바꿔 되풀이해요.'],
+cur:s=>!s.go?2:s.prog<1?3:s.recs.some(r=>r[0]===s.c.m)?5:4,lab:()=>[['balance','1.0 M HCl 50 mL']]},
+c3:{mat:[['비커 속 용액','0.5 M 황산 나트륨 (Na₂SO₄) 수용액 (비교용: 증류수)'],['기구','전극 2개, 용액을 가득 채워 거꾸로 세운 기체 포집관 2개, 직류 전원 장치']],
+proc:['비커에 용액을 넣고, 용액을 가득 채운 기체 포집관을 전극 위에 거꾸로 세워요.','전극을 전원의 (+)극과 (−)극에 연결해요.','전압을 맞추고 전원을 켜요.','일정 시간마다 두 포집관의 기체 부피를 읽어 기록해요.','전원을 끄고 (−)극 기체에 불씨를 대어 퍽 소리가 나는지, (+)극 기체에 꺼져 가는 불씨를 대어 다시 타는지 확인해요.'],
+cur:s=>!s.c.on||s.h===0?2:s.recs.length<5?3:4,lab:s=>[['vessel',s.c.el?'0.5 M Na₂SO₄ 수용액':'증류수'],['collL','(−)극 수소'],['collR','(+)극 산소']]},
+c4:{mat:[['주사기 속 기체','NO₂와 N₂O₄ 혼합 기체 (흄 후드 안에서 밀봉)'],['물중탕','얼음물 (0 °C), 실온 물, 온수 (80 °C)'],['기구','온도계']],
+proc:['밀봉한 주사기를 실온 물에 담그고 색을 관찰해요.','얼음물에 옮겨 색 변화를 관찰해요.','온수에 옮겨 색 변화를 관찰해요.','색이 더 변하지 않으면 (평형) 온도와 NO₂ 몰 분율을 기록해요.','온도를 그대로 두고 피스톤을 눌러 부피를 줄였을 때 색이 어떻게 변하는지 봐요.'],
+cur:s=>{const T=s.recs.map(r=>r[0]);return!T.length?0:Math.min(...T)>15?1:Math.max(...T)<55?2:T.length<4?3:4},lab:s=>[['vessel',`물중탕 ${s.c.T} °C`],['gas','NO₂ ⇌ N₂O₄']]},
+c5:{mat:[['플라스크 속 용액','10배 묽힌 식초 10.0 mL + 증류수 20 mL + 페놀프탈레인 2~3방울'],['묽힌 식초','시판 식초 10.0 mL를 100 mL 부피 플라스크에 넣고 증류수로 표선까지 채운 용액'],['뷰렛 속 시약','0.100 M 수산화 나트륨 (NaOH) 표준 용액 25 mL'],['기구','피펫, 삼각 플라스크, 뷰렛, 스탠드']],
+proc:['뷰렛을 증류수로 씻고 NaOH 표준 용액으로 2~3번 헹군 뒤 채워요. 꼭지 아래 기포를 빼고 처음 눈금 (0.00 mL)을 읽어요.','피펫으로 묽힌 식초 10.0 mL를 플라스크에 넣고, 증류수 20 mL와 페놀프탈레인 2~3방울을 넣어요.','NaOH를 1 mL씩 넣어요.','넣을 때마다 플라스크를 흔들어 섞어요.','분홍색이 생겼다 사라지는 시간이 길어지면 0.1 mL, 한 방울씩 넣으며 흔들어요.','흔들어도 연분홍색이 30초 동안 사라지지 않으면 종말점이에요. 눈금을 읽어 기록해요.','새 시료로 같은 과정을 되풀이해 평균을 내요.'],
+cur:s=>s.V===0?(s.recs.length?6:2):s.unm?3:kpH(s.V,s.p)>8.2?5:s.V>s.p/.6-1.5?4:2,
+lab:()=>[['vessel','묽힌 식초 + 페놀프탈레인'],['burette','0.100 M NaOH']],mixer:{k:'swirl',adds:['a1','a01','ad'],hide:[]},
+blob:s=>s.V>s.p/.6-1.2||kpH(s.V,s.p)>8.2?'#ff5fae':'#f4f9ff'},
+m1:{mat:[['라이터','시판 가스라이터 (기체 종류 모름)'],['기체 포집','물을 채운 수조, 물을 가득 채워 거꾸로 세운 100 mL 눈금 실린더'],['기구','전자저울, 온도계, 기압계 (1 atm)']],
+proc:['라이터의 처음 질량을 재요.','물속에서 라이터 버튼을 눌러 기체를 눈금 실린더에 모아요.','버튼을 떼고 실린더 안팎의 수면 높이를 맞춘 뒤 부피를 읽어요.','라이터의 물기를 닦고 질량을 다시 재서 질량 감소를 기록해요.','물의 온도를 재고 수증기압을 빼서 기체의 압력을 구해요.','기체를 더 모아 되풀이해요.'],
+cur:s=>s.c.hold?1:s.V<5?0:s.recs.some(r=>r[0]===+f(s.V,1))?5:3,lab:()=>[['balance','라이터'],['syringe','모은 기체']]},
+m2:{mat:[['비커 속 용액','설탕물 (물 100 g + 설탕, 0~2.0 m)'],['가열','가스 버너, 삼발이와 쇠그물'],['냉각','얼음과 소금을 섞은 한제'],['기구','0.1 °C 눈금 온도계']],
+proc:['몰랄 농도에 맞춰 설탕을 재어 물 100 g에 녹여요 (0.50 m = 설탕 17.1 g).','가열하며 온도를 재고, 끓기 시작해 온도가 일정해지면 끓는점을 기록해요.','같은 농도의 새 용액을 한제에 담그고 저으며 온도를 재요.','과냉각 뒤 온도가 올라가 일정해지면 어는점을 기록해요.','농도를 바꿔 되풀이해요.'],
+cur:s=>s.run||s.res!=null?(s.c.mode?3:1):s.recs.length?4:0,lab:s=>[['vessel',`설탕물 ${s.c.m} m`]]},
+m3:{mat:[['반응 ①','고체 NaOH 2.0 g + 증류수 100 mL'],['반응 ②','고체 NaOH 2.0 g + 0.5 M 염산 100 mL'],['반응 ③','1.0 M NaOH 수용액 50 mL + 1.0 M 염산 50 mL'],['기구','스타이로폼 컵 (간이 열량계), 온도계, 유리 막대, 전자저울']],
+proc:['컵에 먼저 넣을 액체를 담고 처음 온도 (20 °C)를 재요.','나머지 시약 (고체 NaOH 또는 NaOH 수용액)을 재빨리 넣어요.','유리 막대로 저어 고르게 섞어요.','온도가 가장 높아질 때 최고 온도를 기록해요.','컵을 씻고 다른 반응으로 되풀이해요.'],
+cur:s=>!s.mixed?1:s.unm?2:s.recs.some(r=>r[0]===HESS[s.c.r].k)?4:3,lab:s=>[['vessel',HESS[s.c.r].n.slice(2)]],mixer:{k:'rod',adds:['mix'],hide:[]}},
+m4:{mat:[['플라스크 속 용액','과산화 수소 (H₂O₂) 수용액 1~6% 5.0 mL'],['촉매','이산화 망가니즈 가루 0.1 g, 아이오딘화 칼륨 수용액 1 mL, 감자즙 1 mL 중 하나'],['기구','기체 주사기, 온도계, 초시계, 온수 중탕']],
+proc:['플라스크에 과산화 수소 수용액 5.0 mL를 넣고 중탕으로 온도를 맞춰요.','플라스크를 기체 주사기와 연결하고 새는 곳이 없는지 확인해요.','촉매를 넣고 곧바로 마개를 닫으며 초시계를 눌러요.','처음 몇 초 동안 모인 산소의 부피로 초기 속도를 구해 기록해요.','조건을 하나만 바꿔 되풀이해요 (농도, 온도, 촉매).'],
+cur:s=>!s.run&&!s.tr.length?2:s.t<3?3:4,lab:s=>[['vessel',`H₂O₂ ${s.c.c}% + ${CAT[s.c.cat][3]}`],['syringe','모인 산소']]},
+r1:{mat:[['플라스크 속 용액','0.100 M 아세트산 (CH₃COOH) 또는 0.100 M 염산 (HCl) 25.0 mL + 지시약 2~3방울'],['뷰렛 속 시약','0.100 M 수산화 나트륨 (NaOH) 표준 용액 50 mL'],['측정','pH 4, 7, 10 완충 용액으로 보정한 pH 미터']],
+proc:['pH 미터를 완충 용액으로 보정해요.','피펫으로 산 25.0 mL를 플라스크에 넣고 지시약과 pH 전극을 넣어요.','처음 pH를 기록해요.','NaOH를 넣어요. 중화점 근처에서는 0.2 mL씩 넣어요.','플라스크를 흔들어 섞으면 안정된 pH가 기록돼요.','30 mL를 넘을 때까지 4~5단계를 되풀이하고 적정 곡선을 그려요.'],
+cur:s=>!s.recs.length?2:s.unm?4:3,lab:s=>[['vessel',`0.100 M ${s.c.acid?'CH₃COOH':'HCl'} 25 mL`],['burette','0.100 M NaOH']],mixer:{k:'swirl',adds:['a02','a1','a5'],hide:['pH','지시약 색']}},
+r2:{mat:[['왼쪽 비커','증류수 50 mL'],['오른쪽 비커','완충 용액 50 mL (0.1 M 아세트산 + 0.1 M 아세트산 나트륨)'],['넣는 시약','0.1 M 염산, 0.1 M 수산화 나트륨 (피펫으로 1 mL씩)'],['측정','pH 미터, 만능 지시약']],
+proc:['두 비커의 처음 pH를 재어 기록해요.','두 비커에 0.1 M 염산을 1 mL씩 똑같이 넣고 저은 뒤 pH를 재요.','3 mL가 될 때까지 되풀이해요.','처음부터 다시 시작해 0.1 M NaOH로 같은 과정을 해요.','두 용액의 pH 변화 폭을 비교해요.'],
+cur:s=>!s.recs.length?0:s.hb?3:s.ha<3?1:3,lab:()=>[['cellL','증류수'],['cellR','완충 용액']]},
+r3:{mat:[['왼쪽 비커','왼쪽 금속 이온의 1 M 수용액 + 같은 금속판 (예: 황산 아연 + 아연판)'],['오른쪽 비커','오른쪽 금속 이온의 1 M 수용액 + 같은 금속판 (예: 황산 구리(II) + 구리판)'],['염다리','포화 질산 칼륨 수용액에 적신 거름종이 또는 U자관'],['기구','전압계, 집게 전선, 사포']],
+proc:['금속판을 사포로 문질러 겉면의 산화막을 벗겨요.','두 비커에 금속 이온 수용액을 넣고 같은 종류의 금속판을 꽂아요.','두 금속판을 전압계에 연결해요.','염다리로 두 용액을 잇고 전압을 읽어 기록해요.','염다리를 빼면 전압이 어떻게 되는지 확인해요.','금속 조합을 바꿔 되풀이해요.'],
+cur:s=>s.c.br?(s.recs.some(r=>r[0]===[MET[s.c.a].s,MET[s.c.b].s].sort().join('–'))?4:3):s.recs.length?5:2,
+lab:s=>{const A=MET[s.c.a],B=MET[s.c.b];return[['cellL',`${A.s}${sup[A.q]} 용액 + ${A.s}판`],['cellR',`${B.s}${sup[B.q]} 용액 + ${B.s}판`]]}},
+r4:{mat:[['비커 속 용액','1 M 황산 구리(II) (CuSO₄) 수용액 + 묽은 황산 몇 방울'],['(−)극','사포로 닦고 질량을 잰 쇠 열쇠'],['(+)극','구리판'],['기구','직류 전원 장치, 전류계, 전자저울']],
+proc:['열쇠를 사포로 닦고 질량을 재요.','열쇠는 (−)극, 구리판은 (+)극에 연결해 용액에 담가요.','전류를 맞추고 시간을 재며 전류를 흘려요.','전류를 멈추고 열쇠를 꺼내 씻어 말린 뒤 질량을 재서 석출된 구리를 기록해요.','다시 담가 전류를 더 흘리며 되풀이해요.'],
+cur:s=>s.c.on?2:s.q<20?1:3,lab:()=>[['vessel','CuSO₄ 수용액'],['elecA','(−)극 쇠 열쇠'],['elecB','(+)극 구리판']]},
+r5:{mat:[['시험관 속 시료','포도당 수용액, 아세트알데하이드 수용액, 아세톤, 에탄올 (각 2 mL)'],['톨렌스 시약','질산 은 수용액에 암모니아수를 넣어 생긴 앙금이 다시 녹을 때까지 만든 용액 (실험 직전에 만들어요)'],['기구','60 °C 물중탕, 스포이트']],
+proc:['깨끗이 씻은 시험관에 시료를 2 mL씩 넣어요.','각 시험관에 톨렌스 시약 2 mL를 넣어요.','60 °C 물중탕에 넣고 흔들지 않은 채 몇 분 둬요.','시험관 벽에 은거울이 생기는지 관찰해 기록해요.','남은 톨렌스 시약은 오래 두면 위험한 물질이 생기므로 바로 중금속 폐액 통에 버려요.'],
+cur:s=>[1,2,2,3][s.st[s.c.sel]],lab:s=>[['tube',TUB[s.c.sel][0]]]},
+a1:{mat:[['모형','상자 속 기체 분자 160개 (3D 시뮬레이션)'],['조절','온도 100~1000 K, 기체 He, N₂, CO₂, Xe']],
+proc:['질소, 300 K에서 분자의 움직임과 분포 곡선을 관찰해요.','기체는 그대로 두고 온도만 높여 곡선을 비교해요.','온도는 그대로 두고 기체만 바꿔 비교해요.','조건마다 최빈 속력을 기록해요.'],cur:s=>Math.min(3,s.recs.length)},
+a2:{mat:[['모형','단순 입방, 체심 입방, 면심 입방, 염화 나트륨형 결정의 3D 모형'],['조절','단위세포 1개 또는 2×2×2 확장']],
+proc:['단위세포를 돌려 보며 꼭짓점, 면 중심, 몸 중심 입자를 찾아요.','입자가 단위세포에 속하는 비율 (1/8, 1/2, 1)로 입자 수를 세요.','2×2×2로 넓혀 한 입자를 둘러싼 이웃 수 (배위수)를 세요.','채움률을 기록하고 구조를 바꿔 비교해요.'],cur:s=>s.c.big?2:s.recs.length?3:0},
+a3:{mat:[['비커 속 용액','크리스탈 바이올렛 수용액 (약 2.5×10⁻⁵ M) 10 mL'],['넣는 시약','수산화 나트륨 수용액 0.02~0.10 M 10 mL'],['측정','분광 광도계 (590 nm), 초시계']],
+proc:['분광 광도계를 590 nm에 맞추고 증류수로 영점을 잡아요.','크리스탈 바이올렛 용액과 NaOH 용액을 섞으며 초시계를 눌러요.','일정 시간마다 흡광도를 재요 (자동 측정).','A–t, ln A–t, 1/A–t 그래프를 그려 직선인 것을 찾아요.','k′를 기록하고 NaOH 농도를 바꿔 되풀이해요.'],
+cur:s=>s.run?2:s.tr.length>10?(s.recs.some(r=>r[0]===s.c.C)?4:3):1,lab:s=>[['vessel',`크리스탈 바이올렛 + ${s.c.C} M NaOH`]]},
+a4:{mat:[['비커 속 용액','0.15 M 싸이오황산 나트륨 (Na₂S₂O₃) 수용액 50 mL'],['넣는 시약','2 M 염산 (HCl) 5 mL'],['기구','X 표시 종이, 온수 중탕, 온도계, 초시계 (흄 후드 안에서)']],
+proc:['X 표시 종이 위에 비커를 놓고 싸이오황산 나트륨 수용액을 넣어요.','중탕으로 정한 온도에 맞춰요.','염산을 넣으면서 초시계를 누르고 한 번 저어요.','위에서 내려다볼 때 X가 보이지 않게 되면 시간을 기록해요.','온도를 바꿔 되풀이하고 ln(1/t)–1/T 그래프를 그려요.'],
+cur:s=>s.run?3:s.res?4:1,lab:s=>[['vessel',`Na₂S₂O₃ + HCl, ${s.c.T} °C`]]}};
+E.forEach(e=>Object.assign(e,D[e.id]||{}));
+/* ---------- save ---------- */
+let save={xp:0,best:{}};
+try{save=Object.assign(save,JSON.parse(localStorage.getItem('chemlab1')||'{}'))}catch(e){}
+const persist=()=>{try{localStorage.setItem('chemlab1',JSON.stringify(save))}catch(e){}};
+const hdr=()=>{$('#xpv').textContent=save.xp;$('#stv').textContent=Object.values(save.best).reduce((a,b)=>a+b,0)};
+hdr();
+
+const toastEl=$('#toast');let tT;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('on'),2600)};
+const probe=$('#probe');
+const colr=n=>{probe.style.color=`var(--${n})`;probe.hidden=false;const c=getComputedStyle(probe).color;probe.hidden=true;return c};
+
+/* ---------- tabs & lists ---------- */
+const tabs=$('#tabs');
+tabs.innerHTML=SUB.map(x=>`<button role="tab" data-t="${x.id}">${x.n}</button>`).join('');
+const icon=h=>`<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M14 46h32l4 6a3 3 0 0 1-3 4H13a3 3 0 0 1-3-4z" fill="${h}"/><path d="M22 6h16M24 6v18L9 50a4 4 0 0 0 4 6h34a4 4 0 0 0 4-6L36 24V6" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>`;
+let curTab='common';
+function showTab(id){if(!SUB.some(x=>x.id===id))id='common';curTab=id;if(typeof closeGame==='function')closeGame();$('#jb').hidden=true;
+for(const b of tabs.children)b.setAttribute('aria-selected',b.dataset.t===id);
+closeLab();$('#common').hidden=id!=='common';$('#cls').hidden=id!=='class';$('#prac').hidden=id!=='practice';$('#concept').hidden=id!=='concept';const el=$('#subj');
+if(['common','class','practice','concept'].includes(id)){el.innerHTML='';if(id==='class')renderCls();if(id==='practice')renderPrac();if(id==='concept')renderConcept();return}
+const S=SUB.find(x=>x.id===id),ex=E.filter(e=>e.sub===id),dn=ex.filter(e=>save.best[e.id]).length,st=ex.reduce((a,e)=>a+(save.best[e.id]||0),0);
+el.innerHTML=`<div class="band" style="background:${S.c}"><div class="wrap"><h2>${S.n}</h2><p>${S.d}</p><div class="meta"><span>${S.lv}</span><span>실험 ${ex.length}개</span><span>완료 ${dn} / ${ex.length}</span><span>별 ${st} / ${ex.length*3}</span></div><p style="font-size:14px">${S.u}</p></div></div>
+<div class="wrap"><div class="grid">${ex.map(e=>{const b=save.best[e.id]||0;return`<button class="card" data-e="${e.id}">${icon(e.hue)}<span class="u">${e.unit} · ${e.std}</span><b>${e.title}</b><span class="st${b?'':' no'}" aria-label="별 ${b}개">${'★'.repeat(b)}${'☆'.repeat(3-b)}</span></button>`}).join('')}</div></div>`}
+tabs.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b){if(location.hash==='#'+b.dataset.t)showTab(b.dataset.t);else location.hash=b.dataset.t}});
+addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
+$('#subj').addEventListener('click',e=>{const c=e.target.closest('[data-e]');if(c)openLab(c.dataset.e)});
+
+
+const matH=e=>e.mat?`<div class="mat">${e.mat.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`:'';
+const procH=(e,c)=>`<ol class="proc">${(e.proc||[]).map((x,i)=>`<li class="${i===c?'on':c>=0&&i<c?'dn':''}">${x}</li>`).join('')}</ol>`;
+function rdv(exp,s){let r=exp.read?exp.read(s):[];const m=exp.mixer;if(m){r=r.map(([a,b])=>[a,s.unm&&m.hide.includes(a)?'섞은 뒤 확인':b]);r.push(['섞임 상태',s.mixing>0?'섞는 중…':s.unm?'아직 안 섞임':'고르게 섞임'])}return r}
+function vz(exp,s){const v=exp.viz(s);if(!v)return v;if(exp.lab)v.lab=exp.lab(s);const m=exp.mixer;if(m){v.mixk=m.k;v.mixa=s.mixing>0;if(s.unm&&v.liq){const nc=v.liq.c,b0=s.base||nc,p=s.mixing>0?1-s.mixing/1.2:0;v.liq=Object.assign({},v.liq,{c:mix(b0,nc,p)});const bc=exp.blob?exp.blob(s):nc;if(bc!==b0)v.blob={c:bc,k:1-p}}}return v}
+const SZ=[['30svh','실험대 보통'],['42svh','실험대 크게'],['60svh','실험대 작게']];let szi=1;try{const q=localStorage.getItem('chemlab-sz');if(q!==null)szi=+q%3}catch(e){}
+const setSz=()=>{['#lab','#gv'].forEach(q=>$(q).style.setProperty('--sh',SZ[szi][0]));$('#szb').textContent=$('#gsz').textContent=SZ[szi][1]};
+const szc=()=>{szi=(szi+1)%3;setSz();try{localStorage.setItem('chemlab-sz',szi)}catch(e){}};
+/* ---------- lab ---------- */
+const PH=['탐구 계획','안전 점검','기구 준비','시약 확인','실험 과정','실험·측정','결과 분석','정리·폐기'];
+let L={open:false};
+const api={rec:()=>doRec(true),toast};
+function newS(exp){const s=Object.assign({t:0,recs:[],c:{}},exp.init?exp.init():{});(exp.ctrls||[]).forEach(c=>{if(c.v!==undefined)s.c[c.id]=c.v});return s}
+function seedPick(id,n){const pool=Object.keys(TOOLS).filter(k=>!E.find(e=>e.id===id).tools.includes(k));let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%9973;const out=[];while(out.length<n){h=(h*73+17)%9973;const k=pool[h%pool.length];if(!out.includes(k))out.push(k)}return out}
+const RGX=['기구','장치','측정','모형','조절','세척용','가열','냉각','기체 포집'];
+function rgQs(exp){const rows=(exp.mat||[]).filter(r=>!RGX.includes(r[0]));const pool=[...new Set(E.flatMap(e=>e.id===exp.id?[]:(e.mat||[]).filter(r=>!RGX.includes(r[0])).map(r=>r[1])))];let h=0;for(const ch of exp.id)h=(h*31+ch.charCodeAt(0))%9973;
+return rows.map(([lb,val],i)=>{const ds=[];while(ds.length<2){h=(h*73+17+i)%9973;const c=pool[h%pool.length];if(c!==val&&!ds.includes(c))ds.push(c)}const o=[val,...ds],a=(h+i)%3;[o[0],o[a]]=[o[a],o[0]];return{lb,o,a}})}
+function openLab(id,cls){const exp=E.find(e=>e.id===id);if(!exp)return;
+const tl=[...exp.tools,...seedPick(id,exp.tools.length>2?3:2)].sort((a,b)=>TOOLS[a].localeCompare(TOOLS[b],'ko'));
+L={open:true,exp,s:newS(exp),p:0,score:100,sel:new Set(),tl,ans:{},ansv:{},fin:false,ci:-2,cls:!!cls,dn:{},rg:rgQs(exp),rgOk:[],rgBad:[],ak:-1,k:0};document.body.classList.add('inlab');$('#hudr').innerHTML='';
+$('#home').hidden=true;$('#lab').hidden=false;$('#aiout').textContent='';init3d();if(R3)R3.cam(exp.cam);renderPanel();scrollTo(0,0)}
+function closeLab(){if(!L.open)return;if(L.cls){joined=false;pubClear()}L.open=false;document.body.classList.remove('inlab');$('#lab').hidden=true;$('#home').hidden=false}
+$('#back').addEventListener('click',()=>{const c=L.cls;closeLab();showTab(c?'class':location.hash.slice(1)||'common')});
+const setScore=d=>{L.score=Math.max(0,L.score+d);$('#scv').textContent='점수 '+L.score};
+
+function ctrlHTML(exp,s){const cs=exp.ctrls||[];const rs=cs.filter(c=>c.t==='r'||c.t==='s'),bs=cs.filter(c=>c.t==='b'||c.t==='g');
+return rs.map(c=>c.t==='r'?`<label>${c.l} <b id="v_${c.id}">${s.c[c.id]} ${c.u}</b><input type="range" data-c="${c.id}" min="${c.min}" max="${c.max}" step="${c.st}" value="${s.c[c.id]}"></label>`:`<label>${c.l}<select data-c="${c.id}">${c.o.map((o,i)=>`<option value="${i}"${i===s.c[c.id]?' selected':''}>${o}</option>`).join('')}</select></label>`).join('')
++(bs.length||exp.mixer?`<div class="btns">${exp.mixer?`<button class="b" data-act="_mix" id="mixb">${exp.mixer.k==='swirl'?'플라스크 흔들기':'유리 막대로 젓기'}</button>`:''}${bs.map(c=>c.t==='b'?`<button class="b" data-act="${c.id}">${c.l}</button>`:`<button class="b" data-tog="${c.id}" aria-pressed="${!!s.c[c.id]}">${c.l}</button>`).join('')}</div>`:'')}
+
+const stageDone=()=>L.p===4&&L.cls?L.ak===L.k:!!L.dn[L.p];
+function markDone(p){if(L.cls&&!L.dn[p]){L.dn[p]=true;renderPanel()}}
+function renderPanel(){const{exp,s,p}=L,C=L.cls;L.ci=-2;
+$('#phs').innerHTML=PH.map((n,i)=>`<span class="ph${i===p?' on':i<p?' dn':''}">${n}</span>`).join('');
+$('#scv').textContent='점수 '+L.score;$('#idle').hidden=p>=3;$('#back').textContent=C?'← 수업 나가기':'← 실험 목록';
+const B=$('#pbody'),nx=t=>C?'':`<button class="b go" data-next>${t}</button>`;
+let h=C?`<p class="clsbar">수업 참여 중 · ${esc(nick)}</p>`:'';
+if(C&&stageDone()&&p!==7)h+=`<div class="wait">완료했어요. 선생님이 다음 단계로 넘어갈 때까지 기다려요.</div>`;
+if(p===0)h+=`<p class="tag">${exp.unit} · ${exp.std}</p><h2>${exp.title}</h2><p>${exp.goal}</p><div class="vars"><div><b>조작 변인</b>${exp.vars[0]}</div><div><b>종속 변인</b>${exp.vars[1]}</div><div><b>통제 변인</b>${exp.vars[2]}</div></div><p class="scope"><b>교육과정 범위</b> ${exp.scope}</p>${C?(L.dn[0]?'':'<button class="b go" id="ack0">설명을 잘 들었어요</button>'):`<h3 style="margin-top:18px">준비물</h3>${matH(exp)}<h3>실험 과정</h3>${procH(exp,-1)}${nx('안전 점검으로')}`}`;
+else if(p===1)h+=`<h3>무엇을 갖추고 실험할까요?</h3>`+(C&&L.dn[1]?`<p class="okl">통과! ${exp.gear.map(k=>GEAR[k]).join(', ')||'보호 장비 없이 모형으로 탐구'}</p>`:`<p class="mut">${exp.gear.length?'이 실험에 꼭 필요한 보호 장비를 모두 고르세요. 위험한 선택은 감점이에요.':'이 활동은 컴퓨터 모형 탐구라 보호 장비가 없어도 돼요. 위험한 선택만 피하고 확인을 누르세요.'}</p><div class="chips">${Object.keys(GEAR).map(k=>`<button class="chip" data-g="${k}" aria-pressed="${L.sel.has(k)}">${GEAR[k]}</button>`).join('')}</div><button class="b go" id="gchk">확인</button>`);
+else if(p===2)h+=`<h3>필요한 기구만 고르세요</h3>`+(C&&L.dn[2]?`<p class="okl">통과! ${exp.tools.map(k=>TOOLS[k]).join(', ')}</p>`:`<p class="mut">이 실험에 쓰이는 기구를 모두 고르고, 필요 없는 기구는 빼요.</p><div class="chips">${L.tl.map(k=>`<button class="chip" data-tl="${k}" aria-pressed="${L.sel.has(k)}">${TOOLS[k]}</button>`).join('')}</div><button class="b go" id="tchk">확인</button>`);
+else if(p===3){const Q=L.rg;h+=`<h3>필요한 시약과 재료를 맞혀요</h3>`;
+if(!Q.length)h+=`<p>이 활동은 시약 없이 컴퓨터 모형으로 탐구해요.</p>${C?(L.dn[3]?'':'<button class="b go" id="ack3">확인했어요</button>'):nx('실험 과정으로')}`;
+else{h+=`<p class="mut">각 칸에 들어갈 알맞은 시약이나 재료를 고르세요. 틀리면 −5점이에요.</p>`+Q.map((q,i)=>`<div class="q"><p class="qq">${q.lb}에 알맞은 것은?</p><div class="opts">${q.o.map((o,j)=>{const ok=L.rgOk[i]&&j===q.a,bad=(L.rgBad[i]||[]).includes(j);return`<button class="opt rgo${ok?' ok':bad?' bad':''}" data-i="${i}" data-j="${j}"${ok||bad||L.rgOk[i]?' disabled':''}>${o}</button>`}).join('')}</div></div>`).join('');if(L.rgOk.filter(Boolean).length===Q.length)h+=nx('실험 과정으로')}}
+else if(p===4){if(C){const k=clamp(L.k||0,0,exp.proc.length-1);h+=`<h3>실험 과정 ${k+1} / ${exp.proc.length}</h3><p class="mut">선생님 설명을 들으며 한 단계씩 확인해요.</p><ol class="proc">${exp.proc.slice(0,k+1).map((x,i)=>`<li class="${i===k?'on':'dn'}">${x}</li>`).join('')}</ol>${L.ak===k?'':'<button class="b go" id="ackk">이해했어요</button>'}`}
+else h+=`<h3>실험 과정</h3><p class="mut">아래 순서대로 실험해요. 실험 화면에서도 지금 할 일을 알려 줘요.</p>${matH(exp)}${procH(exp,-1)}${nx('실험 시작')}`}
+else if(p===5)h+=`<div class="now" id="now"></div><div class="ctrls" id="ctrls">${ctrlHTML(exp,s)}</div><div class="recrow"><button class="b go" id="recb">기록하기</button><span id="recn" class="mut"></span></div><div class="mis" id="mis"></div><div class="reads" id="reads"></div><details class="more" open><summary>실험 과정과 준비물</summary>${matH(exp)}<div id="proc">${procH(exp,-1)}</div></details><canvas id="gr" style="height:${exp.gh||230}px"></canvas><div class="scroll"><table id="rt"></table></div>${C?'':'<button class="b go" id="nextb" data-next disabled>결과 분석으로</button>'}`;
+else if(p===6)h+=`<h3>내 데이터로 분석해요</h3><div class="scroll"><table id="rt"></table></div>`+exp.quiz.map((q,i)=>`<div class="q"><p class="qq">${i+1}. ${q.q}</p>${q.t==='num'?`<form class="numf" data-i="${i}"><input id="n${i}" inputmode="decimal" placeholder="숫자 입력" aria-label="답"><span>${q.u||''}</span><button class="b go">확인</button></form>`:`<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>`}<p class="ex" id="ex${i}" hidden></p></div>`).join('')+(C?'':`<button class="b go" id="nextb" data-next hidden>정리·폐기로</button>`);
+else if(!L.fin)h+=`<h3>남은 용액은 어디로 보낼까요?</h3><p class="mut">실험이 끝나면 폐액을 종류별로 나눠 버리고 기구를 씻어 정리해요.</p><div class="waste">${Object.keys(WASTE).map(k=>`<button data-w="${k}">${WASTE[k][0]}<span>${WASTE[k][1]}</span></button>`).join('')}</div>`;
+else{const st=L.score>=90?3:L.score>=70?2:1;h+=`<div class="res"><p class="mut">${exp.title}</p><div class="big">${L.score}점</div><div class="stars" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>XP +${L.score} · 최고 기록 별 ${save.best[exp.id]}개</p>${C?'<p class="mut">수고했어요! 선생님이 수업을 마칠 때까지 기다려요.</p>':'<div class="btns"><button class="b go" id="again">다시 하기</button><button class="b" id="tolist">다른 실험 고르기</button></div>'}</div>`}
+B.innerHTML=h;
+if(p===5){tick();renderTable()}if(p===6){renderTable();restoreQuiz()}if(C)pubP()}
+function restoreQuiz(){const{exp,s}=L;Object.keys(L.ans).forEach(k=>{const i=+k,q=exp.quiz[i],ok=L.ans[i];if(q.t==='num'){const inp=$('#n'+i);if(inp){inp.value=L.ansv[i];inp.closest('form').querySelectorAll('input,button').forEach(x=>x.disabled=true)}const tg=typeof q.ans==='function'?q.ans(s):q.ans;showEx(i,ok,`기준값: ${nf(tg)} ${q.u||''} · `)}
+else{const a=typeof q.a==='function'?q.a(s):q.a;$('#pbody').querySelectorAll(`.opt[data-i="${i}"]`).forEach((b,j)=>{b.disabled=true;if(j===a)b.classList.add('ok');else if(j===L.ansv[i])b.classList.add('bad')});showEx(i,ok)}})}
+
+function renderTable(){const t=$('#rt');if(!t)return;const r=L.exp.rec;if(!L.s.recs.length){t.innerHTML='';return}
+const fm=v=>v==null?'—':typeof v==='number'?(Number.isInteger(v)?v:+v.toFixed(4)):esc(v);
+t.innerHTML=`<thead><tr><th>${r.x}</th>${r.y.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>${L.s.recs.map(q=>`<tr>${q.map(fm).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody>`}
+
+const isDone=()=>L.exp.done?L.exp.done(L.s):L.s.recs.length>=L.exp.need;
+function tick(){const{exp,s}=L;const rd=$('#reads');if(!rd)return;
+const R0=rdv(exp,s);rd.innerHTML=R0.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
+$('#hudr').innerHTML=R0.slice(0,2).map(([a,b])=>`<span>${a}<b>${esc(b)}</b></span>`).join('')+`<span>기록<b>${s.recs.length}/${exp.need}</b></span>`;
+const ci=exp.cur?clamp(exp.cur(s),0,exp.proc.length-1):-1;if(ci>=0){$('#now').innerHTML=`<span>지금 할 일 · ${ci+1}/${exp.proc.length}단계</span><b>${exp.proc[ci]}</b>`;if(L.ci!==ci){L.ci=ci;$('#proc').innerHTML=procH(exp,ci)}}
+const mb=$('#mixb');if(mb)mb.classList.toggle('hot',!!s.unm&&!(s.mixing>0));
+const ok=isDone(),m=$('#mis');m.textContent=ok?'목표를 달성했어요. 더 기록해도 되고, 결과 분석으로 넘어가도 돼요.':(typeof exp.mission==='function'?exp.mission(s):exp.mission);m.classList.toggle('ok',ok);
+$('#recn').textContent=`기록 ${s.recs.length}개 · 필요 ${exp.need}개`;const nb=$('#nextb');if(nb)nb.disabled=!ok;if(L.cls){if(ok&&!L.dn[5]){L.dn[5]=true;renderPanel();return}pubP()}
+if(s.sync){s.sync=0;document.querySelectorAll('[data-tog]').forEach(b=>b.setAttribute('aria-pressed',!!s.c[b.dataset.tog]))}
+graph()}
+
+function doRec(auto){const{exp,s}=L,r=exp.rec;const err=exp.mixer&&s.unm?'용액을 먼저 섞으세요.':r.ok?r.ok(s):'';if(err){if(!auto)toast(err);return}
+const row=r.get(s);
+if(r.merge){const e=s.recs.find(q=>q[0]===row[0]);if(e)row.forEach((v,i)=>{if(v!=null)e[i]=v});else s.recs.push(row)}
+else if(r.uniq){const i=s.recs.findIndex(q=>q[0]===row[0]);if(i>=0)s.recs[i]=row;else s.recs.push(row)}else s.recs.push(row);
+if(typeof row[0]==='number')s.recs.sort((a,b)=>a[0]-b[0]);
+if(r.after)r.after(s);if(!auto)toast('기록했어요.');renderTable();tick()}
+
+/* ---------- graph ---------- */
+const nf=v=>{const a=Math.abs(v);return a>=1000?v.toFixed(0):a>=10?String(+v.toFixed(1)):a>=.1||!v?String(+v.toFixed(2)):String(+v.toPrecision(2))};
+const rng=a=>{let lo=Math.min(...a),hi=Math.max(...a);if(!isFinite(lo))return[0,1];if(lo===hi){lo-=1;hi+=1}const p=(hi-lo)*.08;return[lo-p,hi+p]};
+function axes(c,W,H,x0,x1,y0,y1,xl,yl,k){const Lm=52,Rm=12,T=12,Bm=36;const X=x=>Lm+(x-x0)/(x1-x0||1)*(W-Lm-Rm),Y=y=>H-Bm-(y-y0)/(y1-y0||1)*(H-T-Bm);
+c.lineWidth=1;c.strokeStyle=k.line;c.fillStyle=k.mut;c.font='11px "Noto Sans KR",sans-serif';
+for(let i=0;i<=4;i++){const xv=x0+(x1-x0)*i/4,yv=y0+(y1-y0)*i/4;c.beginPath();c.moveTo(Lm,Y(yv));c.lineTo(W-Rm,Y(yv));c.stroke();c.textAlign='right';c.fillText(nf(yv),Lm-5,Y(yv)+4);c.textAlign='center';c.fillText(nf(xv),X(xv),H-Bm+15)}
+c.fillText(xl,(Lm+W-Rm)/2,H-5);c.save();c.translate(12,(T+H-Bm)/2);c.rotate(-Math.PI/2);c.fillText(yl,0,0);c.restore();c.textAlign='left';c.font='12px "Noto Sans KR",sans-serif';return{X,Y}}
+function graph(){const cv=$('#gr');if(!cv)return;const{exp,s}=L,dpr=devicePixelRatio||1;
+let W=cv.clientWidth,H=cv.clientHeight;const r=exp.rec,rows=s.recs;const cat=rows.length&&typeof rows[0][0]==='string';
+if(!exp.draw&&cat&&typeof rows[0][1]==='number'){const h=Math.max(150,rows.length*30+24);if(Math.abs(H-h)>1){cv.style.height=h+'px';H=h}}
+if(!W)return;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+const k={ink:colr('ink'),mut:colr('mut'),acc:colr('acc'),line:colr('line'),hot:'#ff6a1a'};c.font='12px "Noto Sans KR",sans-serif';
+if(exp.draw){exp.draw(c,W,H,s,k);return}
+const tr=(exp.trace&&exp.trace(s))||[];
+if(!rows.length&&!tr.length){c.fillStyle=k.mut;c.fillText('기록하면 여기에 그래프가 그려져요.',14,H/2);return}
+if(cat){if(typeof rows[0][1]!=='number'){c.fillStyle=k.mut;c.fillText('결과는 아래 표에서 확인하세요.',14,H/2);return}
+const mx=Math.max(...rows.map(q=>q[1]),1e-9),lw=Math.min(W*.42,170);rows.forEach((q,i)=>{const y=14+i*30,w=(W-lw-70)*q[1]/mx;c.fillStyle=k.ink;c.textAlign='right';let t=q[0];while(c.measureText(t).width>lw-8&&t.length>3)t=t.slice(0,-2);c.fillText(t===q[0]?t:t+'…',lw-8,y+14);c.textAlign='left';c.fillStyle=k.acc;c.fillRect(lw,y+2,Math.max(2,w),18);c.fillStyle=k.ink;c.fillText(nf(q[1]),lw+Math.max(2,w)+6,y+15)});c.fillStyle=k.mut;c.fillText(r.y[0],lw,H-4);return}
+const ny=r.y.length,xs=[],ys=[];rows.forEach(q=>{xs.push(q[0]);for(let i=1;i<=ny;i++)if(typeof q[i]==='number')ys.push(q[i])});tr.forEach(p=>{xs.push(p[0]);ys.push(p[1])});
+const[x0,x1]=rng(xs),[y0,y1]=rng(ys);const{X,Y}=axes(c,W,H,x0,x1,y0,y1,r.x,ny>1?'값':r.y[0],k);
+if(tr.length>1){c.strokeStyle=k.mut;c.globalAlpha=.55;c.lineWidth=2;c.beginPath();tr.forEach((p,i)=>i?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke();c.globalAlpha=1}
+const cols=[k.acc,k.hot];let ty=26;
+for(let i=1;i<=ny;i++){const pts=rows.filter(q=>typeof q[i]==='number').map(q=>[q[0],q[i]]);c.strokeStyle=c.fillStyle=cols[i-1];c.lineWidth=2;
+if(!r.fit&&pts.length>1){c.beginPath();pts.forEach((p,j)=>j?c.lineTo(X(p[0]),Y(p[1])):c.moveTo(X(p[0]),Y(p[1])));c.stroke()}
+pts.forEach(p=>{c.beginPath();c.arc(X(p[0]),Y(p[1]),4,0,7);c.fill()});
+if(r.fit&&pts.length>1){const F=lin(pts);if(F){c.setLineDash([6,4]);c.beginPath();c.moveTo(X(x0),Y(F.b+F.a*x0));c.lineTo(X(x1),Y(F.b+F.a*x1));c.stroke();c.setLineDash([]);c.font='700 12px "Noto Sans KR",sans-serif';c.fillText(`${ny>1?r.y[i-1]+' ':''}기울기 ${nf(F.a)}`,60,ty);ty+=16}}
+else if(ny>1){c.font='700 12px "Noto Sans KR",sans-serif';c.fillText('● '+r.y[i-1],60,ty);ty+=16}}}
+
+/* ---------- panel events ---------- */
+const pb=$('#pbody');
+pb.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!L.open)return;const{exp,s}=L,C=L.cls;
+if(t.hasAttribute('data-next')){if(C)return;L.p++;L.sel=new Set();renderPanel();scrollTo(0,0);return}
+if(t.id==='ack0'){markDone(0);return}
+if(t.id==='ack3'){markDone(3);return}
+if(t.id==='ackk'){L.ak=L.k;renderPanel();return}
+if(t.dataset.g||t.dataset.tl){const k=t.dataset.g||t.dataset.tl;L.sel.has(k)?L.sel.delete(k):L.sel.add(k);t.setAttribute('aria-pressed',L.sel.has(k));return}
+if(t.id==='gchk'){const miss=exp.gear.filter(k=>!L.sel.has(k)),bad=UNSAFE.filter(k=>L.sel.has(k));if(miss.length||bad.length){setScore(-10);toast([miss.length?'빠진 보호 장비가 있어요: '+miss.map(k=>GEAR[k]).join(', '):'',bad.length?'위험한 선택: '+bad.map(k=>GEAR[k]).join(', '):''].filter(Boolean).join(' / ')+' (−10)');if(C)pubP()}else{toast('안전 점검 통과!');L.sel=new Set();if(C)markDone(1);else{L.p=2;renderPanel()}}return}
+if(t.id==='tchk'){const miss=exp.tools.filter(k=>!L.sel.has(k)),ext=[...L.sel].filter(k=>!exp.tools.includes(k));if(miss.length||ext.length){setScore(-5);toast(`${miss.length?`빠진 기구 ${miss.length}개`:''}${miss.length&&ext.length?', ':''}${ext.length?`필요 없는 기구 ${ext.length}개`:''}가 있어요. (−5)`);if(C)pubP()}else{toast('실험대가 차려졌어요. 3D 화면을 돌려 보세요.');L.sel=new Set();if(C)markDone(2);else{L.p=3;renderPanel()}}return}
+if(t.classList.contains('rgo')){const i=+t.dataset.i,j=+t.dataset.j,q=L.rg[i];if(L.rgOk[i])return;if(j===q.a){L.rgOk[i]=true;toast('정답이에요!')}else{(L.rgBad[i]=L.rgBad[i]||[]).push(j);setScore(-5);toast('다시 생각해 보세요. (−5)')}if(C&&L.rgOk.filter(Boolean).length===L.rg.length)L.dn[3]=true;renderPanel();return}
+if(t.dataset.act){const id=t.dataset.act;if(id==='_mix'){if(!s.unm)toast('이미 고르게 섞여 있어요.');else if(!(s.mixing>0))s.mixing=1.2;tick();return}
+const fn=exp.act&&exp.act[id],mx=exp.mixer&&exp.mixer.adds.includes(id),before=mx&&!s.unm?exp.viz(s).liq.c:null,snap=JSON.stringify([s.V,s.mixed]);if(fn)fn(s,api);
+if(mx&&JSON.stringify([s.V,s.mixed])!==snap){if(!s.unm)s.base=before;s.unm=1;s.mixing=0}tick();return}
+if(t.dataset.tog){const k=t.dataset.tog;s.c[k]=!s.c[k];t.setAttribute('aria-pressed',s.c[k]);if(exp.on)exp.on(s,k);tick();return}
+if(t.id==='recb'){doRec(false);return}
+if(t.classList.contains('opt')){const i=+t.dataset.i;if(L.ans[i]!==undefined)return;const q=exp.quiz[i],a=typeof q.a==='function'?q.a(s):q.a,j=+t.dataset.j,ok=j===a;L.ans[i]=ok;L.ansv[i]=j;if(!ok)setScore(-15);
+t.parentElement.querySelectorAll('.opt').forEach((b,jj)=>{b.disabled=true;if(jj===a)b.classList.add('ok');else if(b===t)b.classList.add('bad')});showEx(i,ok);return}
+if(t.dataset.w){const k=t.dataset.w;if(k===exp.waste){L.fin=true;if(C)L.dn[7]=true;const st=L.score>=90?3:L.score>=70?2:1;save.xp+=L.score;save.best[exp.id]=Math.max(save.best[exp.id]||0,st);persist();hdr();renderPanel()}else{setScore(-15);t.disabled=true;toast(`${WASTE[k][0]}은(는) 알맞지 않아요. (−15)`);if(C)pubP()}return}
+if(t.id==='again'){openLab(exp.id);return}
+if(t.id==='tolist'){closeLab();showTab(location.hash.slice(1)||exp.sub)}});
+pb.addEventListener('input',e=>{const t=e.target;if(!t.dataset.c||!L.open)return;const{exp,s}=L,id=t.dataset.c;s.c[id]=Number(t.value);const c=exp.ctrls.find(x=>x.id===id);if(c.t==='r')$('#v_'+id).textContent=`${s.c[id]} ${c.u}`;if(exp.on)exp.on(s,id);tick()});
+pb.addEventListener('submit',e=>{e.preventDefault();const fm=e.target;if(!fm.classList.contains('numf'))return;const i=+fm.dataset.i;if(L.ans[i]!==undefined)return;const{exp,s}=L,q=exp.quiz[i];
+const v=parseFloat(String($('#n'+i).value).replace(',','.').replace('−','-'));if(!Number.isFinite(v)){toast('숫자를 입력하세요.');return}
+const tg=typeof q.ans==='function'?q.ans(s):q.ans,ok=q.tol?Math.abs(v-tg)<=Math.abs(tg)*q.tol:Math.round(v)===tg;L.ans[i]=ok;L.ansv[i]=v;if(!ok)setScore(-15);
+fm.querySelectorAll('input,button').forEach(x=>x.disabled=true);showEx(i,ok,`기준값: ${nf(tg)} ${q.u||''} · `);});
+function showEx(i,ok,pre=''){const q=L.exp.quiz[i],ex=$('#ex'+i);if(!ex)return;ex.hidden=false;ex.textContent=(ok?'정답이에요. ':'아쉬워요. ')+pre+(typeof q.ex==='function'?q.ex(L.s):q.ex);
+if(Object.keys(L.ans).length===L.exp.quiz.length){if(L.cls){if(!L.dn[6]){L.dn[6]=true;setTimeout(renderPanel,0)}}else{const nb=$('#nextb');if(nb)nb.hidden=false}}else if(L.cls)pubP()}
+
+/* ---------- AI assistant ---------- */
+let sample=null;const aiB=$('#aibox'),aiO=$('#aiout');
+(async()=>{try{if(window.claude&&window.claude.use){sample=await window.claude.use('sample');if(sample)aiB.hidden=false}}catch(e){}})();
+let aiBusy=false;
+async function ask(q){if(!sample||aiBusy||!L.open)return;const{exp,s}=L,S=SUB.find(x=>x.id===exp.sub);aiBusy=true;aiO.textContent='생각하는 중…';
+const info={과목:S.n,실험:exp.title,성취기준:exp.std,목표:exp.goal,교육과정_범위:exp.scope,현재_단계:PH[L.p],현재_측정값:L.p>=5?Object.fromEntries(rdv(exp,s)):{},실험_과정:exp.proc,준비물:exp.mat,기록표:{열:[exp.rec.x,...exp.rec.y],행:s.recs.slice(-15)},점수:L.score};
+const prompt=`당신은 한국 고등학교 가상 화학 실험실의 AI 조교입니다. 아래 실험 정보와 학생의 현재 데이터를 보고 학생의 질문에 답하세요.
+규칙:
+- 2022 개정 교육과정 '${S.n}' 과목 수준과 '교육과정_범위' 안에서만 설명합니다. 상위 과목의 개념은 쓰지 않습니다.
+- 분석 문제의 정답이나 최종 계산값을 그대로 알려 주지 말고, 스스로 답을 찾도록 단서와 되묻는 질문을 줍니다.
+- 안전에 관한 질문에는 분명하고 정확하게 답합니다.
+- 학생 데이터에 이상한 점이 있으면 가능한 오차 원인을 짚어 줍니다.
+- 3~5문장의 친근한 존댓말, 마크다운 없이 씁니다.
+실험 정보: ${JSON.stringify(info)}
+학생 질문: ${q}`;
+try{await sample(prompt,{modelTier:'quick',cache:false,onText:({text})=>{aiO.textContent=text}})}
+catch(e){if(e&&e.code==='not_granted'){aiB.hidden=true}else aiO.textContent=e&&e.code==='rate_limited'?'질문이 너무 많아요. 잠시 뒤에 다시 물어봐 주세요.':'지금은 답할 수 없어요. 잠시 뒤에 다시 시도해 주세요.'}
+aiBusy=false}
+aiB.addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b)ask(b.dataset.q)});
+$('#aif').addEventListener('submit',e=>{e.preventDefault();const v=$('#aiin').value.trim();if(v){ask(v);$('#aiin').value=''}});
+
+/* ---------- 3D ---------- */
+let R3=null,clock=0;
+function init3d(){if(R3)return;if(!window.THREE){$('#idle').hidden=false;$('#idle').textContent='3D 엔진을 불러오지 못했어요. 실험과 기록은 패널에서 그대로 할 수 있어요.';return}
+const T=THREE,cv=$('#gl');let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){$('#idle').textContent='이 기기에서는 3D 화면을 켤 수 없어요. 실험은 패널에서 그대로 할 수 있어요.';return}
+r.setPixelRatio(Math.min(devicePixelRatio||1,2));
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);
+sc.add(new T.HemisphereLight(0xffffff,0x3a4652,.95));const dl=new T.DirectionalLight(0xffffff,.75);dl.position.set(3,6,5);sc.add(dl);
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.55},o||{}));
+const G=()=>new T.MeshStandardMaterial({color:0xd8ecff,transparent:true,opacity:.2,roughness:.05,side:T.DoubleSide,depthWrite:false});
+const LQ=()=>new T.MeshStandardMaterial({color:0xcfe6ff,transparent:true,opacity:.6,roughness:.25,depthWrite:false});
+const mesh=(g,m,x,y,z,p)=>{const o=new T.Mesh(g,m);o.position.set(x||0,y||0,z||0);(p||sc).add(o);return o};
+const grp=(x,y,z,p)=>{const g=new T.Group();g.position.set(x||0,y||0,z||0);(p||sc).add(g);return g};
+const line=(pts,c,p)=>{const l=new T.Line(new T.BufferGeometry().setFromPoints(pts.map(a=>new T.Vector3(...a))),new T.LineBasicMaterial({color:c}));p.add(l);return l};
+const flat=m=>{m.rotation.x=-Math.PI/2;return m};
+function lcd(w,h){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const t=new T.CanvasTexture(c);return{t,last:null,set(s){if(s===this.last)return;this.last=s;const x=c.getContext('2d');x.fillStyle='#0b1712';x.fillRect(0,0,c.width,c.height);x.strokeStyle='#33503f';x.lineWidth=10;x.strokeRect(5,5,c.width-10,c.height-10);x.fillStyle='#7dffb0';let fs=c.height*.52;const F=()=>x.font=`700 ${fs}px "Noto Sans KR",sans-serif`;F();while(x.measureText(s).width>c.width-48&&fs>18){fs-=4;F()}x.textAlign='center';x.textBaseline='middle';x.fillText(s,c.width/2,c.height/2+3);t.needsUpdate=true}}}
+mesh(new T.BoxGeometry(7,.2,3.4),M(0x26303b,{roughness:.85}),0,-.1,0);
+mesh(new T.BoxGeometry(7,.05,.1),M(0x3d4c5c),0,.005,1.66);
+const O={};
+// beaker
+const bk=grp();O.beaker=bk;mesh(new T.CylinderGeometry(.55,.55,1.2,40,1,true),G(),0,.6,0,bk);flat(mesh(new T.CircleGeometry(.55,40),G(),0,.005,0,bk));
+const lg=new T.CylinderGeometry(.52,.52,1,40);lg.translate(0,.5,0);bk.liq=mesh(lg,LQ(),0,.02,0,bk);bk.k=1.15;
+[.3,.5,.7,.9].forEach(y=>mesh(new T.BoxGeometry(.12,.012,.01),M(0xffffff,{transparent:true,opacity:.6}),-.2,y,.55,bk));
+// cup
+const cp=grp();O.cup=cp;mesh(new T.CylinderGeometry(.5,.38,1.1,32,1,true),M(0xf3f1ea,{side:T.DoubleSide}),0,.55,0,cp);flat(mesh(new T.CircleGeometry(.38,32),M(0xf3f1ea),0,.005,0,cp));
+const cg=new T.CylinderGeometry(.46,.37,1,32);cg.translate(0,.5,0);cp.liq=mesh(cg,LQ(),0,.02,0,cp);cp.k=1;
+// flask
+const fk=grp();O.flask=fk;mesh(new T.CylinderGeometry(.18,.6,1,40,1,true),G(),0,.5,0,fk);mesh(new T.CylinderGeometry(.16,.16,.45,24,1,true),G(),0,1.22,0,fk);flat(mesh(new T.CircleGeometry(.6,40),G(),0,.005,0,fk));
+fk.liq=mesh(new T.BufferGeometry(),LQ(),0,.02,0,fk);fk.lv=-1;fk.h=0;
+const setF=lv=>{lv=clamp(lv,.02,.95);if(Math.abs(lv-fk.lv)<.005)return;fk.lv=lv;const h=lv*.95,g=new T.CylinderGeometry(.57-.37*h,.57,h,40);g.translate(0,h/2,0);fk.liq.geometry.dispose();fk.liq.geometry=g;fk.h=h};
+// burette + stand
+const bu=grp();O.burette=bu;mesh(new T.CylinderGeometry(.04,.04,3.6,12),M(0x9aa6b2,{metalness:.6,roughness:.3}),-1.1,1.8,0,bu);mesh(new T.BoxGeometry(.8,.06,.6),M(0x3d4a57),-1.1,.03,0,bu);mesh(new T.BoxGeometry(1.1,.06,.06),M(0x9aa6b2,{metalness:.6}),-.55,2.8,0,bu);
+mesh(new T.CylinderGeometry(.07,.07,2,16,1,true),G(),0,2.55,0,bu);const bl=new T.CylinderGeometry(.06,.06,1,16);bl.translate(0,.5,0);bu.liq=mesh(bl,M(0xdde9ff,{transparent:true,opacity:.75}),0,1.56,0,bu);
+mesh(new T.BoxGeometry(.2,.07,.07),M(0x2f6fd6),0,1.5,0,bu);mesh(new T.ConeGeometry(.04,.18,12),G(),0,1.38,0,bu).rotation.x=Math.PI;
+bu.drop=mesh(new T.SphereGeometry(.035,10,8),M(0xdde9ff,{transparent:true,opacity:.85}),0,1.3,0,bu);
+// thermometer
+const th=grp(.32,0,.12);O.thermo=th;th.rotation.z=-.1;mesh(new T.CylinderGeometry(.035,.035,1.7,12),M(0xf2f6fa,{transparent:true,opacity:.55}),0,1.05,0,th);mesh(new T.SphereGeometry(.05,12,10),M(0xe53935),0,.2,0,th);
+const tcg=new T.CylinderGeometry(.016,.016,1,8);tcg.translate(0,.5,0);th.col=mesh(tcg,M(0xe53935),0,.22,0,th);
+// electrodes + power
+const el=grp();O.elec=el;const em=()=>M(0x8d969e,{metalness:.7,roughness:.35});el.a=mesh(new T.BoxGeometry(.08,1.1,.22),em(),-.22,.75,0,el);el.b=mesh(new T.BoxGeometry(.08,1.1,.22),em(),.22,.75,0,el);
+mesh(new T.BoxGeometry(.8,.5,.5),M(0x2b2f36),1.7,.25,0,el);mesh(new T.BoxGeometry(.5,.16,.02),M(0x16241c),1.7,.32,.26,el);
+line([[-.22,1.3,0],[-.22,1.62,0],[1.5,1.62,0],[1.5,.5,0]],0xff5544,el);line([[.22,1.3,0],[.22,1.52,0],[1.9,1.52,0],[1.9,.5,0]],0x222222,el);
+const bb=grp(1.7,.5,0);O.bulb=bb;mesh(new T.CylinderGeometry(.08,.1,.15,16),M(0x9aa6b2,{metalness:.6}),0,.08,0,bb);
+bb.g=mesh(new T.SphereGeometry(.17,24,16),new T.MeshStandardMaterial({color:0xfff3c4,emissive:0xffc430,emissiveIntensity:0,transparent:true,opacity:.85}),0,.3,0,bb);bb.pl=new T.PointLight(0xffc430,0,4);bb.pl.position.set(0,.3,0);bb.add(bb.pl);
+// gas collection tubes
+const co=grp();O.collect=co;[-.22,.22].forEach((x,i)=>{mesh(new T.CylinderGeometry(.11,.11,.95,16,1,true),G(),x,.98,0,co);mesh(new T.SphereGeometry(.11,16,8,0,Math.PI*2,0,Math.PI/2),G(),x,1.455,0,co);const gg=new T.CylinderGeometry(.1,.1,1,16);gg.translate(0,-.5,0);co['g'+i]=mesh(gg,M(0xffffff,{transparent:true,opacity:.6}),x,1.45,0,co)});
+// burner
+const fl=grp();O.flame=fl;mesh(new T.CylinderGeometry(.25,.28,.08,24),M(0x3d4a57),0,.04,0,fl);mesh(new T.CylinderGeometry(.07,.07,.55,16),M(0x9aa6b2,{metalness:.6}),0,.35,0,fl);
+const add=()=>({transparent:true,blending:T.AdditiveBlending,depthWrite:false});
+fl.f=mesh(new T.ConeGeometry(.12,.55,20),new T.MeshBasicMaterial(Object.assign({color:0x4f7dff,opacity:.85},add())),0,.9,0,fl);mesh(new T.ConeGeometry(.06,.25,16),new T.MeshBasicMaterial(Object.assign({color:0x9fd0ff,opacity:.6},add())),0,.76,0,fl);
+fl.pl=new T.PointLight(0x4f7dff,.8,3);fl.pl.position.set(0,1,0);fl.add(fl.pl);
+fl.tri=grp(0,0,0,fl);flat(mesh(new T.TorusGeometry(.45,.025,8,32),M(0x555b63,{metalness:.6}),0,.98,0,fl.tri));[0,2.1,4.2].forEach(a=>{const g=mesh(new T.CylinderGeometry(.02,.02,1,8),M(0x555b63),Math.cos(a)*.45,.49,Math.sin(a)*.45,fl.tri)});
+fl.wire=grp(0,0,0,fl);const wr=mesh(new T.CylinderGeometry(.012,.012,.9,6),M(0xb0b6bd,{metalness:.8}),.5,1.25,0,fl.wire);wr.rotation.z=1.1;mesh(new T.TorusGeometry(.045,.01,6,16),M(0xb0b6bd,{metalness:.8}),.1,1.05,0,fl.wire);mesh(new T.CylinderGeometry(.04,.04,.3,10),M(0x2b2f36),.95,1.47,0,fl.wire).rotation.z=1.1;
+// syringe
+const sy=grp(1.75,1.15,0);O.syringe=sy;mesh(new T.CylinderGeometry(.14,.14,1.4,20,1,true),G(),0,0,0,sy).rotation.z=Math.PI/2;
+const gf=new T.CylinderGeometry(.13,.13,1,20);gf.rotateZ(Math.PI/2);gf.translate(.5,0,0);sy.gas=mesh(gf,M(0xffffff,{transparent:true,opacity:.35}),-.7,0,0,sy);
+sy.pl=mesh(new T.CylinderGeometry(.13,.13,.05,20),M(0x2f3640),-.7,0,0,sy);sy.pl.rotation.z=Math.PI/2;sy.rod=mesh(new T.CylinderGeometry(.03,.03,1.4,8),M(0x2f3640),0,0,0,sy);sy.rod.rotation.z=Math.PI/2;
+mesh(new T.CylinderGeometry(.03,.03,1.15,8),M(0x9aa6b2,{metalness:.6}),0,-.58,0,sy);line([[-1.75,.3,0],[-1.2,.3,0],[-.7,0,0]],0x8fa3b5,sy);
+// balance
+const ba=grp();O.balance=ba;mesh(new T.BoxGeometry(1.5,.3,1.2),M(0xe6e9ed),0,.15,0,ba);mesh(new T.CylinderGeometry(.6,.6,.04,40),M(0xc9ced4,{metalness:.5,roughness:.3}),0,.32,0,ba);
+ba.l=lcd(.7,.22);mesh(new T.PlaneGeometry(.7,.22),new T.MeshBasicMaterial({map:ba.l.t}),0,.17,.605,ba);
+O.lighter=mesh(new T.BoxGeometry(.2,.55,.1),M(0xd84a3a),0,.615,0);
+// meter sprite
+const ml=lcd(1.6,.6),meter=new T.Sprite(new T.SpriteMaterial({map:ml.t}));meter.scale.set(1.6,.6,1);sc.add(meter);
+// two-beaker cell
+const ce=grp();O.cell=ce;[-1,1].forEach((sg,i)=>{const x=sg*.95;mesh(new T.CylinderGeometry(.45,.45,1,32,1,true),G(),x,.5,0,ce);flat(mesh(new T.CircleGeometry(.45,32),G(),x,.005,0,ce));const lq=new T.CylinderGeometry(.42,.42,.62,32);lq.translate(0,.31,0);ce['l'+i]=mesh(lq,LQ(),x,.02,0,ce);ce['e'+i]=mesh(new T.BoxGeometry(.08,1.05,.24),M(0x999999,{metalness:.7,roughness:.35}),sg*1.12,.62,0,ce)});
+ce.br=mesh(new T.TorusGeometry(.8,.055,10,32,Math.PI),M(0xf4f4f0,{roughness:.8}),0,.42,0,ce);ce.w=grp(0,0,0,ce);line([[-1.12,1.15,0],[-1.12,1.75,0],[-.3,1.75,0]],0xff5544,ce.w);line([[1.12,1.15,0],[1.12,1.75,0],[.3,1.75,0]],0x222222,ce.w);
+// test tubes
+const tu=grp();O.tubes=tu;mesh(new T.BoxGeometry(2.6,.08,.5),M(0x8a6a4a),0,.04,0,tu);mesh(new T.BoxGeometry(2.6,.06,.5),M(0x8a6a4a),0,.75,0,tu);[-1.25,1.25].forEach(x=>mesh(new T.BoxGeometry(.08,.75,.5),M(0x8a6a4a),x,.4,0,tu));
+tu.t=[-.9,-.3,.3,.9].map(x=>{const g=grp(x,0,0,tu);mesh(new T.CylinderGeometry(.11,.11,.85,16,1,true),G(),0,.72,0,g);mesh(new T.SphereGeometry(.11,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),G(),0,.295,0,g);const m=LQ();g.liq=mesh(new T.CylinderGeometry(.1,.1,.35,16),m,0,.47,0,g);mesh(new T.SphereGeometry(.1,16,8,0,Math.PI*2,Math.PI/2,Math.PI/2),m,0,.295,0,g);return g});
+// NO2 tube
+const gt=grp();O.gas=gt;mesh(new T.CylinderGeometry(.22,.22,1.4,24,1,true),G(),0,.95,0,gt);flat(mesh(new T.CircleGeometry(.22,24),G(),0,.25,0,gt));
+const gg2=new T.CylinderGeometry(.205,.205,1,24);gg2.translate(0,.5,0);gt.g=mesh(gg2,new T.MeshStandardMaterial({color:0x9a4a1a,transparent:true,opacity:.5,depthWrite:false}),0,.26,0,gt);
+gt.p=mesh(new T.CylinderGeometry(.21,.21,.06,24),M(0x2f3640),0,1,0,gt);gt.rod=mesh(new T.CylinderGeometry(.03,.03,.8,8),M(0x2f3640),0,1.4,0,gt);
+// particles
+const pa=grp(0,1.2,0);O.particles=pa;pa.add(new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(1.9,1.9,1.9)),new T.LineBasicMaterial({color:0x8fb4d9})));
+const NP=160,pm=M(0x5aa2ff);pa.im=new T.InstancedMesh(new T.SphereGeometry(.035,8,6),pm,NP);pa.add(pa.im);const dm=new T.Object3D();
+const gs=()=>Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.random());
+pa.P=Array.from({length:NP},()=>({p:[nz(.88),nz(.88),nz(.88)],v:[gs()/1.414,gs()/1.414,gs()/1.414]}));
+// crystal
+const cr=grp(0,1.2,0);O.crystal=cr;cr.key='';
+function buildCr(k,big){cr.clear();cr.key=k+big;const n=big?2:1,a=.9,S={},corner=[];for(const x of[0,1])for(const y of[0,1])for(const z of[0,1])corner.push([x,y,z]);
+const face=[[.5,.5,0],[.5,0,.5],[0,.5,.5],[.5,.5,1],[.5,1,.5],[1,.5,.5]],edge=[];for(const i of[0,1,2])for(const u of[0,1])for(const v of[0,1]){const p=[u,v];p.splice(i,0,.5);edge.push(p)}
+const T1={sc:[[corner,.26,0x9aa5b1]],bcc:[[corner.concat([[.5,.5,.5]]),.22,0x7f9cc9]],fcc:[[corner.concat(face),.19,0xd08a4f]],nacl:[[corner.concat(face),.24,0x4fbf6e],[edge.concat([[.5,.5,.5]]),.14,0x8e7cff]]}[k];
+const off=-n*a/2,eg=new T.EdgesGeometry(new T.BoxGeometry(a,a,a)),lm=new T.LineBasicMaterial({color:0xb9c6d4});
+for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let l=0;l<n;l++){const e=new T.LineSegments(eg,lm);e.position.set(off+(i+.5)*a,off+(j+.5)*a,off+(l+.5)*a);cr.add(e);
+T1.forEach(([sites,rad,col])=>{const g=new T.SphereGeometry(rad,20,14),m=M(col,{roughness:.35});sites.forEach(p=>{const q=[p[0]+i,p[1]+j,p[2]+l],key=q.join(',')+col;if(S[key])return;S[key]=1;mesh(g,m,off+q[0]*a,off+q[1]*a,off+q[2]*a,cr)})})}}
+// bubbles
+const bub=[],bm=M(0xffffff,{transparent:true,opacity:.7}),bg=new T.SphereGeometry(.03,8,6);for(let i=0;i<40;i++)bub.push({m:mesh(bg,bm),x:0,z:0,y:-1,s:.4+Math.random()*.6});
+// cross mark
+const xc=document.createElement('canvas');xc.width=xc.height=128;const xx=xc.getContext('2d');xx.fillStyle='#fff';xx.fillRect(0,0,128,128);xx.strokeStyle='#111';xx.lineWidth=16;xx.beginPath();xx.moveTo(24,24);xx.lineTo(104,104);xx.moveTo(104,24);xx.lineTo(24,104);xx.stroke();
+const cross=flat(mesh(new T.PlaneGeometry(.75,.75),new T.MeshBasicMaterial({map:new T.CanvasTexture(xc),transparent:true}),0,.004,0));
+
+// glass rod, unmixed drop cloud, labels
+const rod=mesh(new T.CylinderGeometry(.02,.02,1.5,8),M(0xeef6ff,{transparent:true,opacity:.8}));O.rod=rod;
+const blob=mesh(new T.SphereGeometry(.2,20,12),new T.MeshStandardMaterial({color:0xff5fae,transparent:true,opacity:.85,depthWrite:false}));O.blob=blob;
+function tag(){const c=document.createElement('canvas');c.width=768;c.height=96;const t=new T.CanvasTexture(c),sp=new T.Sprite(new T.SpriteMaterial({map:t,depthTest:false,transparent:true}));sp.renderOrder=10;sp.scale.set(2.4,.3,1);sc.add(sp);sp.last=null;
+sp.set=s=>{if(s===sp.last)return;sp.last=s;const x=c.getContext('2d');x.clearRect(0,0,768,96);x.font='700 40px "Noto Sans KR",sans-serif';let w=x.measureText(s).width;const fs=w>700?40*700/w:40;x.font=`700 ${fs}px "Noto Sans KR",sans-serif`;w=Math.min(x.measureText(s).width,700);const x0=(768-w)/2-20;x.fillStyle='rgba(10,16,24,.86)';x.beginPath();if(x.roundRect)x.roundRect(x0,10,w+40,76,20);else x.rect(x0,10,w+40,76);x.fill();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.fillText(s,384,50);t.needsUpdate=true};return sp}
+const tags=[tag(),tag(),tag(),tag()];
+const AN={vessel:vy=>[0,vy+.22,.9],burette:()=>[.7,3.25,0],power:()=>[1.7,1.3,.3],syringe:()=>[1.75,1.62,0],balance:()=>[0,.62,.95],cellL:()=>[-.95,1.45,.4],cellR:()=>[.95,1.45,.4],collL:()=>[-.78,1.75,0],collR:()=>[.78,1.95,0],flame:()=>[.75,1.8,0],gas:()=>[-.95,1.6,.3],tube:(vy,v)=>[[-.9,-.3,.3,.9][v.tubes?v.tubes.sel:0],1.5,.35],elecA:()=>[-.85,1.5,.4],elecB:()=>[.85,1.85,.4]};
+function apply(v,dt){for(const k in O)O[k].visible=false;bub.forEach(b=>b.m.visible=false);meter.visible=false;cross.visible=false;tags.forEach(t=>t.visible=false);if(!v)return;
+let vy=0,top=0,V=null;
+if(v.flame!=null){fl.visible=true;fl.f.material.color.set(v.flame);fl.pl.color.set(v.flame);fl.f.scale.set(1,1+.08*Math.sin(clock*23)+.05*Math.sin(clock*37),1);fl.tri.visible=!!v.vessel;fl.wire.visible=!v.vessel}
+if(v.vessel){V=O[v.vessel];V.visible=true;vy=v.balance!=null?.34:v.flame?1:0;V.position.y=vy;const q=v.liq;
+if(v.vessel==='flask'){setF(q.lv);top=vy+.02+fk.h}else{V.liq.scale.y=Math.max(.001,q.lv*V.k);top=vy+.02+V.liq.scale.y}
+V.liq.material.color.set(q.c);V.liq.material.opacity=q.op;V.liq.visible=q.lv>.005}
+if(v.thermo!=null){th.visible=true;th.position.set(v.vessel==='flask'?.05:.32,vy,.12);th.col.scale.y=clamp((v.thermo+20)/130,.01,1)*1.5}
+if(V){V.rotation.set(0,0,0);if(v.mixk==='swirl'&&v.mixa){V.rotation.z=Math.sin(clock*12)*.1;V.rotation.x=Math.cos(clock*12)*.1}}
+if(v.mixk==='rod'&&V){rod.visible=true;if(v.mixa){const a=clock*10;rod.position.set(Math.cos(a)*.2,vy+.82,Math.sin(a)*.2);rod.rotation.set(Math.sin(a)*.12,0,-Math.cos(a)*.12)}else{rod.position.set(-.3,vy+.82,-.12);rod.rotation.set(0,0,-.22)}}
+if(v.blob&&V&&v.blob.k>.02){blob.visible=true;blob.material.color.set(v.blob.c);const k=v.blob.k;blob.scale.set(k,.35*k,k);blob.position.set(0,top-.07,0)}
+if(v.lab)v.lab.forEach(([a,s],i)=>{const P=AN[a];if(i>3||!P||!s)return;const q=P(vy,v),t=tags[i];t.visible=true;t.set(s);t.position.set(q[0],q[1],q[2])});
+if(v.burette!=null){bu.visible=true;bu.liq.scale.y=Math.max(.001,v.burette*1.9);bu.drop.visible=!!v.drip;bu.drop.position.y=1.3-((clock*2.5)%1)*(1.3-top)}
+if(v.elec){el.visible=true;el.a.material.color.set(v.elec.a);el.b.material.color.set(v.elec.b)}
+if(v.bulb!=null){bb.visible=true;bb.g.material.emissiveIntensity=v.bulb*2.2;bb.pl.intensity=v.bulb*1.6}
+if(v.collect){co.visible=true;co.g0.scale.y=Math.max(.001,v.collect[0]*.9);co.g1.scale.y=Math.max(.001,v.collect[1]*.9)}
+if(v.syringe!=null){sy.visible=true;const f=clamp(v.syringe,0,1);sy.gas.scale.x=Math.max(.001,f*1.3);sy.pl.position.x=-.7+f*1.3;sy.rod.position.x=sy.pl.position.x+.7}
+if(v.balance!=null){ba.visible=true;ba.l.set(v.balance)}
+if(v.lighter)O.lighter.visible=true;
+if(v.meter!=null){meter.visible=true;ml.set(v.meter);if(v.cell)meter.position.set(0,2.05,0);else meter.position.set(-1.9,1.95,0)}
+if(v.cell){ce.visible=true;const c=v.cell;ce.l0.material.color.set(c.l);ce.l1.material.color.set(c.r);ce.e0.visible=ce.e1.visible=ce.w.visible=!!c.a;if(c.a){ce.e0.material.color.set(c.a);ce.e1.material.color.set(c.b)}ce.br.visible=!!c.bridge}
+if(v.tubes){tu.visible=true;tu.t.forEach((g,i)=>{const q=v.tubes.list[i];g.position.y=i===v.tubes.sel?.15:0;const m=g.liq.material;m.color.set(q.c);m.opacity=q.op;m.metalness=q.mirror?1:0;m.roughness=q.mirror?.15:.25})}
+if(v.gas){gt.visible=true;const gh=v.gas.h*1.25;gt.g.scale.y=gh;gt.g.material.opacity=v.gas.op;gt.p.position.y=.26+gh+.03;gt.rod.position.y=gt.p.position.y+.4}
+if(v.particles){pa.visible=true;pm.color.set(v.particles.color);const sp=v.particles.speed*.6;pa.P.forEach((q,i)=>{for(let a=0;a<3;a++){q.p[a]+=q.v[a]*sp*dt;if(q.p[a]>.9){q.p[a]=.9;q.v[a]=-Math.abs(q.v[a])}if(q.p[a]<-.9){q.p[a]=-.9;q.v[a]=Math.abs(q.v[a])}}dm.position.set(q.p[0],q.p[1],q.p[2]);dm.updateMatrix();pa.im.setMatrixAt(i,dm.matrix)});pa.im.instanceMatrix.needsUpdate=true}
+if(v.crystal){cr.visible=true;if(cr.key!==v.crystal.k+v.crystal.big)buildCr(v.crystal.k,v.crystal.big);cr.rotation.y+=dt*.25;cr.rotation.x=.35}
+if(v.cross!=null){cross.visible=true;cross.material.opacity=v.cross}
+if(v.bubbles>0&&V){const n=Math.round(v.bubbles*40);bub.forEach((b,i)=>{if(i>=n)return;if(b.y<vy||b.y>top){b.y=vy+.05+Math.random()*(top-vy)*.3;if(v.elec){b.x=(i%2?.22:-.22)+nz(.05);b.z=nz(.1)}else{const a=Math.random()*6.28,r=Math.random()*.32;b.x=Math.cos(a)*r;b.z=Math.sin(a)*r}}b.y+=b.s*dt;b.m.position.set(b.x,b.y,b.z);b.m.visible=b.y<top})}}
+
+let th0=.45,ph0=1.12,rad=5.2,ty=.9;
+const place=()=>{cam.position.set(rad*Math.sin(ph0)*Math.sin(th0),ty+rad*Math.cos(ph0),rad*Math.sin(ph0)*Math.cos(th0));cam.lookAt(0,ty,0)};
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};
+const ro=new ResizeObserver(size);ro.observe(cv);
+const pts=new Map();let pd=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY])});
+cv.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const[px,py]=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+if(pts.size===1){th0-=(e.clientX-px)*.008;ph0=clamp(ph0-(e.clientY-py)*.006,.35,1.45)}else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)rad=clamp(rad*pd/d,2.6,10);pd=d}place()});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pd=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();rad=clamp(rad*(1+e.deltaY*.001),2.6,10);place()},{passive:false});
+R3={apply,render:()=>r.render(sc,cam),cam:c=>{rad=c?c[0]:5.2;ty=c?c[1]:.9;th0=.45;ph0=1.12;place();size()}};
+place();size()}
+
+/* ---------- practice tab ---------- */
+let pf='all';
+function renderPrac(){const el=$('#prac');if(el.hidden)return;const subs=SUB.filter(x=>x.lv),list=E.filter(e=>pf==='all'||e.sub===pf);
+const done=E.filter(e=>save.best[e.id]).length,stars=E.reduce((a,e)=>a+(save.best[e.id]||0),0),next=E.find(e=>!save.best[e.id])||E.find(e=>(save.best[e.id]||0)<3);
+el.innerHTML=`<div class="band" style="background:#1f5fd6"><div class="wrap"><h2>혼자 연습</h2><p>선생님 없이 내 속도로 실험해요. 탐구 계획부터 정리·폐기까지 8단계를 혼자 진행하고, 막히면 AI 조교에게 힌트를 물어볼 수 있어요. 기록은 이 기기에 저장돼요.</p>
+<div class="meta"><span>완료 ${done} / ${E.length}</span><span>별 ${stars} / ${E.length*3}</span><span>XP ${save.xp}</span></div>
+<div class="pbar" aria-hidden="true"><i style="width:${done/E.length*100}%"></i></div>
+${next?`<button class="b pgo" data-e="${next.id}">${save.best[next.id]?'별 3개 도전':done?'이어서 하기':'첫 실험 시작'}: ${next.title}</button>`:''}</div></div>
+<div class="wrap"><div class="pf scroll">${[['all','전체'],...subs.map(s=>[s.id,s.n])].map(([k,n])=>`<button class="chip" data-pf="${k}" aria-pressed="${pf===k}">${n}</button>`).join('')}</div>
+${subs.filter(s=>pf==='all'||s.id===pf).map(s=>{const ex=list.filter(e=>e.sub===s.id);return`<h3 class="psub" style="border-color:${s.c}">${s.n} <span class="mut">${s.lv}</span></h3><div class="grid pg">${ex.map(e=>{const b=save.best[e.id]||0;return`<button class="card" data-e="${e.id}">${icon(e.hue)}<span class="u">${e.unit} · ${e.std}</span><b>${e.title}</b><span class="st${b?'':' no'}" aria-label="별 ${b}개">${'★'.repeat(b)}${'☆'.repeat(3-b)}</span></button>`}).join('')}</div>`}).join('')}</div>`}
+$('#prac').addEventListener('click',e=>{const f=e.target.closest('[data-pf]');if(f){pf=f.dataset.pf;renderPrac();return}const c=e.target.closest('[data-e]');if(c)openLab(c.dataset.e)});
+/* ---------- classroom ---------- */
+const APP='https://claude.ai/artifact/4WozBRviTtTRJvwXxRxKHw#class';
+let room=null,canEd=false,lesson=null,joined=false,nick='',lastP='',roomTried=false;
+let sid='',snm='';try{sid=localStorage.getItem('chemlab-sid')||'';snm=localStorage.getItem('chemlab-snm')||''}catch(e){}
+const setNick=()=>{nick=`${sid} ${snm}`.trim()};setNick();
+const T={on:false,exp:'c5',st:0,k:0,ep:'',rev:false};
+(async()=>{
+if(window.claude&&window.claude.use){try{const u=await window.claude.use('user');canEd=u?!!(await u.canEdit()):false}catch(e){}
+try{room=await window.claude.use('room')}catch(e){room=null}
+if(room){room.on('lesson',onLesson,()=>{});room.onPeers(ch=>{if(T.on){if(ch.joined.some(p=>!p.sameTab))emitL();renderRoster()}},()=>{room=null;renderCls()})}}
+roomTried=true;renderCls()})();
+setInterval(()=>{if(T.on)emitL();if(joined)pubP(true)},3000);
+function emitL(end){if(!room)return;room.emit('lesson',{exp:T.exp,st:T.st,k:T.k,ep:T.ep,end:!!end,t:Date.now()}).catch(()=>{})}
+function onLesson(m){if(m.sameTab)return;const d=m.data;if(!d||typeof d!=='object'||!E.find(e=>e.id===d.exp)||!Number.isInteger(d.st)||d.st<0||d.st>7)return;
+const ep=String(d.ep||'').slice(0,40);if(lesson&&lesson.ep===ep&&(+d.t||0)<lesson.t)return;
+lesson={exp:d.exp,st:d.st,k:Number.isInteger(d.k)?d.k:0,ep,end:!!d.end,t:+d.t||0};
+if(joined)applyL();else{if(curTab==='class'&&!$('#cls').hidden)renderCls();$('#jb').hidden=!(!canEd&&!lesson.end&&curTab!=='class'&&!L.open)}}
+function applyL(){const d=lesson;if(!d)return;
+if(d.end){joined=false;pubClear();if(L.open&&L.cls){L.cls=false;toast('선생님이 수업을 마쳤어요. 이제 혼자 이어서 해 볼 수 있어요.');renderPanel()}else renderCls();return}
+if(!L.open||!L.cls||L.exp.id!==d.exp||L.ep!==d.ep){openLab(d.exp,true);L.ep=d.ep}
+if(L.p!==d.st||L.k!==d.k){const ch=L.p!==d.st;L.p=d.st;L.k=d.k;L.sel=new Set();renderPanel();if(ch)scrollTo(0,0)}}
+function pubP(force){if(!room||!joined)return;const o={r:'S',nm:snm.slice(0,12),id:sid,ep:lesson?lesson.ep:'',exp:L.open?L.exp.id:'',st:L.open&&L.cls?L.p:-1,dn:L.open&&L.cls?stageDone():false,sc:L.open?L.score:0,n:L.open?L.s.recs.length:0,qa:L.open?L.exp.quiz.map((q,i)=>L.ans[i]===undefined?-1:L.ans[i]?1:0):[]};
+const j=JSON.stringify(o);if(!force&&j===lastP)return;lastP=j;room.presence(o).catch(()=>{})}
+function pubClear(){lastP='';if(room)room.presence({r:'x',nm:null,ep:null,qa:null}).catch(()=>{})}
+function renderCls(){const el=$('#cls');if(!el||el.hidden)return;const live=lesson&&!lesson.end?E.find(e=>e.id===lesson.exp):null;
+let h=`<div class="band" style="background:#10161e"><div class="wrap"><h2>수업 모드</h2><p>선생님이 QR 코드를 띄우면 학생들이 휴대폰으로 들어와 같은 실험을 함께 해요. 선생님이 단계를 설명하고 넘기면 학생 화면도 함께 넘어가고, 누가 맞혔는지 실시간으로 보여요.</p></div></div><div class="wrap"><div class="two">`;
+if(!roomTried)h+=`<div class="box"><p class="mut">실시간 연결을 확인하는 중이에요…</p></div>`;
+else if(!room)h+=`<div class="box"><h3>실시간 연결을 할 수 없어요</h3><p>이 화면에서는 수업 연결이 열리지 않아요. 수업 모드는 이 버전에서 지원하지 않아요. 지금은 과목 탭에서 혼자 연습할 수 있어요.</p></div>`;
+else{if(canEd)h+=`<div class="box"><h3>선생님: 수업 열기</h3><p class="mut">실험을 고르고 수업을 시작하면 큰 화면에 QR 코드와 참여 현황이 나와요.</p><label class="fl">실험 고르기<select id="tsel">${SUB.filter(x=>x.lv).map(S=>`<optgroup label="${S.n}">${E.filter(e=>e.sub===S.id).map(e=>`<option value="${e.id}"${e.id===T.exp?' selected':''}>${e.title}</option>`).join('')}</optgroup>`).join('')}</select></label><button class="b go" id="tstart">수업 시작하고 QR 띄우기</button></div>`;
+h+=`<div class="box"><h3>학생: 수업 참여</h3>${live?`<p class="okl">지금 진행 중: ${esc(live.title)}</p>`:joined?'<p class="okl">참여했어요. 선생님이 수업을 시작하면 자동으로 실험 화면으로 넘어가요.</p>':'<p class="mut">선생님이 수업을 시작하면 여기에 표시돼요.</p>'}<form id="jf"><div class="two2"><label class="fl">학번 (5자리)<input id="sid" inputmode="numeric" maxlength="5" value="${esc(sid)}" placeholder="예: 10312" autocomplete="off"></label><label class="fl">이름<input id="snm" maxlength="12" value="${esc(snm)}" placeholder="예: 김하늘" autocomplete="off"></label></div><button class="b go">${live?'수업 참여하기':'참여하고 기다리기'}</button></form></div>`}
+h+=`</div><div class="box" style="margin-top:18px"><h3>이렇게 진행돼요</h3><div class="rows">
+<div><b>1. 수업 열기</b><span>선생님이 실험을 고르고 수업을 시작하면 QR 코드가 크게 나와요.</span></div>
+<div><b>2. 참여</b><span>학생은 QR 코드로 들어와 학번 5자리와 이름을 적고 참여해요. 선생님 명단은 학번 순으로 정렬돼요.</span></div>
+<div><b>3. 설명과 맞히기</b><span>탐구 계획, 안전 점검, 기구 준비, 시약 확인, 실험 과정, 실험·측정, 결과 분석, 정리·폐기 순서로 진행해요. 선생님이 설명하는 동안 학생들은 보호 장비, 기구, 시약을 맞히고, 완료한 인원이 선생님 화면에 바로 보여요.</span></div>
+<div><b>4. 다음 단계</b><span>선생님이 다음 단계를 누르면 모든 학생 화면이 함께 넘어가요. 정답은 선생님이 공개하기 전까지 흐리게 가려져 있어요.</span></div>
+<div><b>참여 조건</b><span>이 버전에서는 수업 모드를 지원하지 않아요.</span></div></div></div></div>`;
+el.innerHTML=h}
+$('#cls').addEventListener('click',e=>{if(e.target.closest('#tstart'))startTeach($('#tsel').value)});
+$('#cls').addEventListener('input',e=>{if(e.target.id==='sid')e.target.value=e.target.value.replace(/\D/g,'').slice(0,5)});
+$('#cls').addEventListener('submit',e=>{e.preventDefault();const a=$('#sid').value.trim(),b=$('#snm').value.trim();if(!/^\d{5}$/.test(a)){toast('학번은 숫자 5자리로 적어 주세요. (예: 10312)');$('#sid').focus();return}if(!b){toast('이름을 적어 주세요.');$('#snm').focus();return}
+sid=a;snm=b.slice(0,12);setNick();try{localStorage.setItem('chemlab-sid',sid);localStorage.setItem('chemlab-snm',snm)}catch(x){}joined=true;
+if(lesson&&!lesson.end)applyL();else{toast('참여했어요. 선생님이 수업을 시작하면 자동으로 넘어가요.');renderCls()}pubP(true)});
+$('#jbb').addEventListener('click',()=>{$('#jb').hidden=true;location.hash='class'});
+function makeQR(){const a=$('#qr'),b=$('#qr2');a.innerHTML='';b.innerHTML='';if(window.QRCode){new QRCode(a,{text:APP,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});new QRCode(b,{text:APP,width:Math.min(440,innerWidth-80),height:Math.min(440,innerWidth-80),correctLevel:QRCode.CorrectLevel.M})}else{a.textContent=APP;b.textContent=APP}}
+function startTeach(id){if(!E.find(e=>e.id===id))return;Object.assign(T,{on:true,exp:id,st:0,k:0,rev:false,ep:Math.random().toString(36).slice(2,10)});
+document.body.classList.add('inteach');$('#home').hidden=true;$('#lab').hidden=true;$('#teach').hidden=false;makeQR();renderTeach();emitL();scrollTo(0,0);$('#qrbig').hidden=false}
+function endTeach(){emitL(true);T.on=false;document.body.classList.remove('inteach');$('#teach').hidden=true;$('#home').hidden=false;showTab('class')}
+function roster(){if(!room||!T.on)return[];return room.peers().filter(p=>p.kind==='viewer'&&!p.sameTab&&p.presence&&p.presence.r==='S'&&p.presence.ep===T.ep)}
+function renderTeach(){const e=E.find(x=>x.id===T.exp),st=T.st,key=v=>T.rev?v:`<span class="blur">${v}</span>`;
+$('#ttl').textContent=e.title;$('#trev').textContent=T.rev?'정답 가리기':'정답 보기';
+$('#tph').innerHTML=PH.map((n,i)=>`<button class="tp${i===st?' on':''}" data-ts="${i}">${n}</button>`).join('');
+let h='';
+if(st===0)h=`<p class="tag">${e.unit} · ${e.std}</p><h2>탐구 계획</h2><p class="big">${e.goal}</p><h3>핵심 원리</h3><ul class="prin">${e.quiz.map(q=>typeof q.ex==='string'?`<li>${q.ex}</li>`:'').join('')}</ul><div class="vars"><div><b>조작 변인</b>${e.vars[0]}</div><div><b>종속 변인</b>${e.vars[1]}</div><div><b>통제 변인</b>${e.vars[2]}</div></div><p class="scope"><b>교육과정 범위</b> ${e.scope}</p>`;
+else if(st===1)h=`<h2>안전 점검</h2><p class="big">학생들이 이 실험에 필요한 보호 장비를 고르고 있어요. 왜 필요한지 설명한 뒤 정답을 공개하세요.</p><h3>정답</h3><p class="huge">${key(e.gear.map(k=>GEAR[k]).join(', ')||'보호 장비 없이 모형으로 탐구')}</p>`;
+else if(st===2)h=`<h2>기구 준비</h2><p class="big">학생들이 필요한 기구를 고르고 있어요. 기구의 이름과 쓰임을 설명해 주세요.</p><h3>정답</h3><p class="huge">${key(e.tools.map(k=>TOOLS[k]).join(', '))}</p>`;
+else if(st===3)h=`<h2>시약 확인</h2><p class="big">학생들이 칸마다 알맞은 시약과 재료를 고르고 있어요. 처음 들어 있는 용액과 넣는 시약을 설명해 주세요.</p>${(e.mat||[]).length?`<div class="mat">${e.mat.map(([a,b])=>`<div><b>${a}</b><span>${RGX.includes(a)?b:key(b)}</span></div>`).join('')}</div>`:''}`;
+else if(st===4){const n=e.proc.length,k=clamp(T.k,0,n-1);h=`<h2>실험 과정 ${k+1} / ${n}</h2><p class="huge">${e.proc[k]}</p><div class="btns"><button class="b" id="tkp"${k?'':' disabled'}>◀ 이전 과정</button><button class="b go" id="tkn"${k<n-1?'':' disabled'}>다음 과정 ▶</button></div><h3>전체 과정</h3>${procH(e,k)}`}
+else if(st===5)h=`<h2>실험·측정</h2><p class="big">${typeof e.mission==='string'?e.mission:'학생들이 각자 실험대에서 조작하고 측정값을 기록해요.'}</p><p class="big">학생 화면의 지금 할 일 칸이 실험 과정을 한 단계씩 안내해요. 오른쪽 명단에서 학생별 기록 수를 볼 수 있어요.</p>`;
+else if(st===6)h=`<h2>결과 분석</h2>`+e.quiz.map((q,i)=>`<div class="tq"><p class="qq">${i+1}. ${q.q}</p><p>정답: ${key(q.t==='num'?(typeof q.ans==='function'?'학생마다 자기 데이터로 계산':nf(q.ans)+' '+(q.u||'')):typeof q.a==='function'?'학생마다 다름':q.o[q.a])}</p><div id="tq${i}"></div></div>`).join('');
+else h=`<h2>정리·폐기</h2><p class="big">학생들이 남은 용액을 버릴 곳을 고르고 있어요.</p><h3>정답</h3><p class="huge">${key(WASTE[e.waste][0])}</p><p class="big" id="tavg"></p>`;
+$('#tmain').innerHTML=h;renderRoster()}
+function renderRoster(){if(!T.on)return;const R=roster(),e=E.find(x=>x.id===T.exp),dn=R.filter(p=>p.presence.st===T.st&&p.presence.dn).length;
+$('#tcnt').innerHTML=`<b>${dn}</b> / ${R.length}명 완료 <span class="mut" style="font-size:14px;display:block;margin-top:6px">지금 단계: ${PH[T.st]}</span>`;
+const nb=$('#tnext');nb.disabled=T.st>=7;nb.textContent=T.st<7?`다음 단계 ▶ (완료 ${dn}/${R.length})`:'마지막 단계예요';$('#tprev').disabled=T.st<=0;
+const rows=R.map(p=>{const q=p.presence,id=/^\d{5}$/.test(String(q.id))?String(q.id):'';return{id,nm:String(q.nm||'이름 없음').slice(0,12),dn:q.st===T.st&&!!q.dn,sc:Math.round(+q.sc||0),n:Math.round(+q.n||0)}}).sort((a,b)=>(a.id||'99999').localeCompare(b.id||'99999')||a.nm.localeCompare(b.nm,'ko'));
+$('#roster').innerHTML=rows.length?rows.map(r=>`<div class="rr${r.dn?' ok':''}"><span><b class="sid">${r.id}</b> ${esc(r.nm)}</span><em>${r.dn?'완료':T.st===5?`기록 ${r.n}개`:'진행 중'}</em><i>${r.sc}점</i></div>`).join(''):'<p class="mut">아직 참여한 학생이 없어요. QR 코드를 보여 주세요.</p>';
+if(T.st===6)e.quiz.forEach((q,i)=>{const el=$('#tq'+i);if(!el)return;let c=0,w=0;R.forEach(p=>{const v=(p.presence.qa||[])[i];if(v===1)c++;else if(v===0)w++});el.innerHTML=`<div class="bar"><i style="width:${R.length?c/R.length*100:0}%"></i></div><span class="mut">맞힘 ${c}명 · 틀림 ${w}명 · 아직 ${R.length-c-w}명</span>`});
+if(T.st===7){const el=$('#tavg');if(el)el.textContent=R.length?`참여 학생 평균 점수 ${Math.round(avg(R.map(p=>+p.presence.sc||0)))}점`:''}}
+$('#teach').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!T.on)return;
+if(t.dataset.ts){T.st=+t.dataset.ts;T.rev=false}
+else if(t.id==='tnext'&&T.st<7){T.st++;T.rev=false}
+else if(t.id==='tprev'&&T.st>0){T.st--;T.rev=false}
+else if(t.id==='tkn'){T.k++}else if(t.id==='tkp'){T.k=Math.max(0,T.k-1)}
+else if(t.id==='trev'){T.rev=!T.rev;renderTeach();return}
+else if(t.id==='tqr'){$('#qrbig').hidden=false;return}else if(t.id==='qrclose'){$('#qrbig').hidden=true;return}
+else if(t.id==='tend'){endTeach();return}else return;
+if(T.st!==4&&t.dataset.ts===undefined&&t.id!=='tkn'&&t.id!=='tkp'){}renderTeach();emitL()});
+/* ---------- concept games ---------- */
+setSz();$('#szb').addEventListener('click',szc);$('#gsz').addEventListener('click',szc);
+const GM=[
+{id:'orb',t:'오비탈 구름 탐험',sub:'고급 화학',std:'12고화01-01',hue:'#5aa2ff',d:'전자의 위치를 측정할 때마다 찍히는 점이 모여 오비탈 구름이 돼요. 파동 함수 그래프를 읽고, 구름 모양만 보고 오비탈을 맞혀요.'},
+{id:'ecfg',t:'전자 배치 퍼즐',sub:'고급 화학 · 통합과학',std:'12고화01-02',hue:'#ffb21a',d:'쌓음 원리, 파울리 배타 원리, 훈트 규칙을 지키며 오비탈 상자에 전자를 채워 원소의 바닥상태를 완성해요.'},
+{id:'vsepr',t:'분자 모양 추리',sub:'화학 · 고급 화학',std:'12화학02-03 · 12고화01-05',hue:'#3fcf82',d:'중심 원자의 전자쌍을 세어 분자 모양과 결합각을 추리하고 3D 모형으로 확인해요. 고급 단계에서는 혼성 오비탈까지 맞혀요.'},
+{id:'spec',t:'수소 스펙트럼 만들기',sub:'통합과학 · 고급 화학',std:'10통과1-02-01 · 12고화01-01',hue:'#b98cff',d:'전자를 높은 에너지 준위에서 낮은 준위로 떨어뜨려 목표 파장의 빛을 만들어요. 에너지가 띄엄띄엄(양자화) 있다는 뜻을 직접 확인해요.'}];
+save.gm=save.gm||{};
+function renderConcept(){const el=$('#concept');if(el.hidden)return;
+el.innerHTML=`<div class="band" style="background:#2a1f5c"><div class="wrap"><h2>개념 게임</h2><p>오비탈, 파동 함수, 전자 배치처럼 실험으로 직접 볼 수 없는 원자 속 세계를 게임으로 익혀요. 점수를 모으면 XP도 함께 쌓여요.</p></div></div>
+<div class="wrap"><div class="grid">${GM.map(g=>{return`<button class="card" data-g2="${g.id}">${gicon(g)}<span class="u">${g.sub} · ${g.std}</span><b>${g.t}</b><span class="u">${g.d}</span><span class="u" style="color:var(--acc);font-weight:700">최고 점수 ${DL.map(([k,n])=>`${n} ${save.gm[g.id+':'+k]??'—'}`).join(' · ')}</span></button>`}).join('')}</div></div>`}
+const gicon=g=>`<svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="5" fill="${g.hue}"/><ellipse cx="30" cy="30" rx="24" ry="9" fill="none" stroke="currentColor" stroke-width="2.5"/><ellipse cx="30" cy="30" rx="24" ry="9" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(60 30 30)"/><ellipse cx="30" cy="30" rx="24" ry="9" fill="none" stroke="currentColor" stroke-width="2.5" transform="rotate(120 30 30)"/></svg>`;
+$('#concept').addEventListener('click',e=>{const c=e.target.closest('[data-g2]');if(c)openGame(c.dataset.g2)});
+let GV={open:false};
+const gsc=d=>{GV.score=Math.max(0,GV.score+d);$('#gsc').textContent='점수 '+GV.score};
+const DL=[['ha','하'],['jung','중'],['sang','상']],dName=d=>(DL.find(x=>x[0]===d)||DL[1])[1];
+function gEnd(){const key=GV.id+':'+GV.d;const best=Math.max(save.gm[key]||0,GV.score);save.gm[key]=best;save.xp+=GV.score;persist();hdr();return best}
+function openGame(id){const g=GM.find(x=>x.id===id);if(!g)return;closeLab();GV={open:true,id,g,score:0,three:id==='orb'||id==='vsepr',d:(save.gd&&save.gd[id])||'jung'};
+document.body.classList.add('inlab');$('#home').hidden=true;$('#gv').hidden=false;$('#gsc').textContent='점수 0';$('#gc').hidden=!GV.three;$('#gh').hidden=GV.three;$('#gh').innerHTML='';
+if(GV.three){initG3();if(!G3){$('#gh').hidden=false;$('#gh').innerHTML='<p style="padding:40px 16px;text-align:center">3D 화면을 불러오지 못했어요. 문제는 아래에서 그대로 풀 수 있어요.</p>'}if(G3){G3.reset(id==='vsepr'?4.6:5.2);G3.clearCloud();G3.clearLines();G3.mol.clear();G3.ax.visible=id==='orb';G3.nuc.visible=id==='orb'}}
+({orb:orbStart,ecfg:ecStart,vsepr:vsStart,spec:spStart})[id]();scrollTo(0,0)}
+function closeGame(){if(!GV.open)return;GV.open=false;document.body.classList.remove('inlab');$('#gv').hidden=true;$('#home').hidden=false}
+$('#gback').addEventListener('click',()=>{closeGame();showTab('concept')});
+const gp=$('#gp');
+const ghead=()=>`<p class="tag">${GV.g.sub} · ${GV.g.std}</p><h2 style="font-size:clamp(26px,4vw,34px);margin:4px 0 8px">${GV.g.t}</h2>`;
+const gres=(msg)=>{const best=gEnd();return`<div class="gres"><p class="mut">${GV.g.t}</p><div class="big">${GV.score}점</div><p>난이도 ${dName(GV.d)} · 최고 점수 ${best}점 · XP +${GV.score}</p>${msg?`<p>${msg}</p>`:''}<div class="btns" style="justify-content:center"><button class="b go" data-gx="again">다시 하기</button><button class="b" data-gx="list">다른 게임 고르기</button></div></div>`};
+gp.addEventListener('click',e=>{const t=e.target.closest('[data-gx]');if(!t||!GV.open)return;const x=t.dataset.gx;if(x==='again'){openGame(GV.id);return}if(x==='list'){closeGame();showTab('concept');return}const fn=GH[x];if(fn)fn(t)});
+const GH={};
+const DD={orb:['1s, 2s, 2p 오비탈 이름 맞히기','3s, 3p까지 · 구형 마디 수 문제 추가','3d까지 전부 · 마디면, 양자수 문제와 90% 경계선 화면'],
+ecfg:['수소부터 네온까지 (2주기)','나트륨부터 칼슘까지 (3주기, 4s)','전이 원소와 4p · 예외 배치 · 전자 수 표시 없음'],
+vsepr:['기본 분자 6개 · 비공유 전자쌍과 모양','이온과 다중 결합 포함 · 결합각까지','C₂H₄, C₂H₂ 포함 · 혼성 오비탈까지'],
+spec:['가시광선(발머 계열)만 · 힌트 제공','자외선, 가시광선, 적외선 모두','파장만 보고 맞히기 · 방향 힌트 없음']};
+const dPick=go=>`<h3 style="margin-top:14px">난이도</h3><div class="dl">${DL.map(([k,n],i)=>`<button class="dbtn${GV.d===k?' on':''}" data-gx="dset" data-d="${k}"><b>${n}</b><span>${DD[GV.id][i]}</span></button>`).join('')}</div><button class="b go" data-gx="${go}">시작하기</button>`;
+GH.dset=t=>{GV.d=t.dataset.d;save.gd=save.gd||{};save.gd[GV.id]=GV.d;persist();if(GV.rr)GV.rr()};
+
+/* --- 3D for games --- */
+let G3=null;
+function initG3(){if(G3||!window.THREE)return;const T=THREE,cv=$('#gc');let r;try{r=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true})}catch(e){return}
+r.setPixelRatio(Math.min(devicePixelRatio||1,2));const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,100);
+sc.add(new T.HemisphereLight(0xffffff,0x334455,1));const dl=new T.DirectionalLight(0xffffff,.7);dl.position.set(3,5,4);sc.add(dl);
+const lbl=(s,c)=>{const cn=document.createElement('canvas');cn.width=128;cn.height=128;const x=cn.getContext('2d');x.font='700 84px "Noto Sans KR",sans-serif';x.fillStyle=c;x.textAlign='center';x.textBaseline='middle';x.fillText(s,64,68);const sp=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(cn),depthTest:false,transparent:true}));sp.scale.set(.32,.32,1);return sp};
+const ax=new T.Group();sc.add(ax);[[1,0,0,'#ff7a7a','x'],[0,1,0,'#7dff9a','z'],[0,0,1,'#7ab0ff','y']].forEach(([a,b,c,col,n])=>{ax.add(new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(-a*2.1,-b*2.1,-c*2.1),new T.Vector3(a*2.1,b*2.1,c*2.1)]),new T.LineBasicMaterial({color:col,transparent:true,opacity:.55})));const s=lbl(n,col);s.position.set(a*2.35,b*2.35,c*2.35);ax.add(s)});
+const N=4000,pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(new Float32Array(N*3),3));pg.setAttribute('color',new T.BufferAttribute(new Float32Array(N*3),3));pg.setDrawRange(0,0);
+const pts=new T.Points(pg,new T.PointsMaterial({size:.045,vertexColors:true,transparent:true,opacity:.85,depthWrite:false}));sc.add(pts);
+const nuc=new T.Mesh(new T.SphereGeometry(.06,14,10),new T.MeshStandardMaterial({color:0xffd166,emissive:0x664400}));sc.add(nuc);
+const mol=new T.Group();sc.add(mol);
+const lgeo=new T.BufferGeometry(),lines=new T.LineSegments(lgeo,new T.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.95}));lines.visible=false;sc.add(lines);
+let th=.6,ph=1.15,rad=5.2,auto=true;const place=()=>{cam.position.set(rad*Math.sin(ph)*Math.sin(th),rad*Math.cos(ph),rad*Math.sin(ph)*Math.cos(th));cam.lookAt(0,0,0)};
+const size=()=>{const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()};new ResizeObserver(size).observe(cv);
+const P=new Map();let pd=0;
+cv.addEventListener('pointerdown',e=>{auto=false;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY])});
+cv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;const[px,py]=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){th-=(e.clientX-px)*.008;ph=clamp(ph-(e.clientY-py)*.006,.2,2.9)}else if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)rad=clamp(rad*pd/d,2.5,10);pd=d}place()});
+const up=e=>{P.delete(e.pointerId);if(P.size<2)pd=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();rad=clamp(rad*(1+e.deltaY*.001),2.5,10);place()},{passive:false});
+const EL={H:[.2,0xf2f2f2],C:[.32,0x454b52],N:[.31,0x3d6ff0],O:[.31,0xe8463c],F:[.28,0x8fdc6a],Cl:[.36,0x3fbf4a],B:[.3,0xf0a26b],Be:[.28,0xc8e07a],P:[.36,0xf08a24],Si:[.36,0xc7a77f]};
+const M=(c,o)=>new T.MeshStandardMaterial(Object.assign({color:c,roughness:.45},o||{}));
+function bond(a,b,o){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),L=d.length(),mid=A.clone().add(B).multiplyScalar(.5);const q=new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());
+const perp=new T.Vector3(0,0,1).cross(d).normalize();if(perp.length()<.1)perp.set(0,1,0);const off=o===1?[0]:o===2?[-.07,.07]:[-.1,0,.1];
+off.forEach(s=>{const m=new T.Mesh(new T.CylinderGeometry(.045,.045,L,10),M(0xb9c2cc));m.quaternion.copy(q);m.position.copy(mid).add(perp.clone().multiplyScalar(s));mol.add(m)})}
+function atom(el,p){const[rr,c]=EL[el]||[.3,0x999999];const m=new T.Mesh(new T.SphereGeometry(rr,24,16),M(c));m.position.set(...p);mol.add(m);const s=lbl(el,el==='H'?'#222':'#fff');s.position.set(p[0],p[1],p[2]);s.scale.set(.26,.26,1);mol.add(s)}
+function lone(dir){const v=new T.Vector3(...dir).normalize(),m=new T.Mesh(new T.SphereGeometry(1,20,14),new T.MeshStandardMaterial({color:0xffd166,transparent:true,opacity:.35,depthWrite:false}));m.scale.set(.2,.42,.2);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),v);m.position.copy(v.clone().multiplyScalar(.62));mol.add(m);[-.06,.06].forEach(s=>{const d=new T.Mesh(new T.SphereGeometry(.04,8,6),M(0xffd166));const pp=new T.Vector3(0,0,1).cross(v);if(pp.length()<.1)pp.set(1,0,0);d.position.copy(v.clone().multiplyScalar(.72)).add(pp.normalize().multiplyScalar(s));mol.add(d)})}
+G3={r,sc,cam,ax,pts,nuc,mol,atom,bond,lone,
+reset(R){rad=R;th=.6;ph=1.15;auto=true;place();size()},
+clearCloud(){pg.setDrawRange(0,0)},
+clearLines(){lines.visible=false},
+setLines(pos,col){lgeo.setAttribute('position',new T.BufferAttribute(pos,3));lgeo.setAttribute('color',new T.BufferAttribute(col,3));lgeo.computeBoundingSphere();lines.visible=true},
+setCloud(arr,n){const pa=pg.attributes.position.array,ca=pg.attributes.color.array;const m=Math.min(n,arr.length,N);for(let i=0;i<m;i++){const q=arr[i];pa[i*3]=q[0];pa[i*3+1]=q[1];pa[i*3+2]=q[2];const c=q[3]?[.35,.64,1]:[1,.55,.24];ca[i*3]=c[0];ca[i*3+1]=c[1];ca[i*3+2]=c[2]}pg.attributes.position.needsUpdate=true;pg.attributes.color.needsUpdate=true;pg.setDrawRange(0,m)},
+frame(dt){if(auto)th+=dt*.25;place();r.render(sc,cam)}};
+place();size()}
+
+/* --- game 1: orbitals --- */
+const EXP=Math.exp;
+const ORB=[
+{k:'1s',n:1,l:0,ps:(x,y,z,r)=>EXP(-r),R:r=>EXP(-r),rm:7,sh:'공 모양'},
+{k:'2s',n:2,l:0,ps:(x,y,z,r)=>(2-r)*EXP(-r/2),R:r=>(2-r)*EXP(-r/2),rm:16,sh:'공 모양, 안쪽에 구형 마디 1개'},
+{k:'2px',n:2,l:1,ps:(x,y,z,r)=>x*EXP(-r/2),R:r=>r*EXP(-r/2),rm:14,sh:'아령 모양, x축 방향'},
+{k:'2py',n:2,l:1,ps:(x,y,z,r)=>y*EXP(-r/2),R:r=>r*EXP(-r/2),rm:14,sh:'아령 모양, y축 방향'},
+{k:'2pz',n:2,l:1,ps:(x,y,z,r)=>z*EXP(-r/2),R:r=>r*EXP(-r/2),rm:14,sh:'아령 모양, z축 방향'},
+{k:'3s',n:3,l:0,ps:(x,y,z,r)=>(27-18*r+2*r*r)*EXP(-r/3),R:r=>(27-18*r+2*r*r)*EXP(-r/3),rm:30,sh:'공 모양, 구형 마디 2개'},
+{k:'3px',n:3,l:1,ps:(x,y,z,r)=>x*(6-r)*EXP(-r/3),R:r=>r*(6-r)*EXP(-r/3),rm:28,sh:'아령 모양(x축), 구형 마디 1개'},
+{k:'3py',n:3,l:1,ps:(x,y,z,r)=>y*(6-r)*EXP(-r/3),R:r=>r*(6-r)*EXP(-r/3),rm:28,sh:'아령 모양(y축), 구형 마디 1개'},
+{k:'3pz',n:3,l:1,ps:(x,y,z,r)=>z*(6-r)*EXP(-r/3),R:r=>r*(6-r)*EXP(-r/3),rm:28,sh:'아령 모양(z축), 구형 마디 1개'},
+{k:'3dz²',n:3,l:2,ps:(x,y,z,r)=>(3*z*z-r*r)*EXP(-r/3),R:r=>r*r*EXP(-r/3),rm:26,sh:'z축 아령 + 가운데 고리'},
+{k:'3dxz',n:3,l:2,ps:(x,y,z,r)=>x*z*EXP(-r/3),R:r=>r*r*EXP(-r/3),rm:26,sh:'네잎 모양, x·z축 사이'},
+{k:'3dyz',n:3,l:2,ps:(x,y,z,r)=>y*z*EXP(-r/3),R:r=>r*r*EXP(-r/3),rm:26,sh:'네잎 모양, y·z축 사이'},
+{k:'3dxy',n:3,l:2,ps:(x,y,z,r)=>x*y*EXP(-r/3),R:r=>r*r*EXP(-r/3),rm:26,sh:'네잎 모양, x·y축 사이'},
+{k:'3dx²−y²',n:3,l:2,ps:(x,y,z,r)=>(x*x-y*y)*EXP(-r/3),R:r=>r*r*EXP(-r/3),rm:26,sh:'네잎 모양, x·y축 위'}];
+const OC={},OBC={};
+function osamp(o){if(OC[o.k])return OC[o.k];const B=o.rm*.75,P=(x,y,z)=>{const r=Math.hypot(x,y,z),v=o.ps(x,y,z,r);return v*v};let mx=0;
+for(let i=0;i<30000;i++)mx=Math.max(mx,P(nz(B),nz(B),nz(B)));for(let i=1;i<=300;i++){const r=i/300*B;[[r,0,0],[0,0,r],[r*.7,r*.7,0],[r*.7,0,r*.7],[0,r*.7,r*.7],[r*.58,r*.58,r*.58],[0,r,0]].forEach(q=>mx=Math.max(mx,P(...q)))}mx*=1.15;
+const out=[];let it=0;while(out.length<4000&&it<5e6){it++;const x=nz(B),y=nz(B),z=nz(B),r=Math.hypot(x,y,z),v=o.ps(x,y,z,r);if(v*v>Math.random()*mx)out.push([x/B*1.9,z/B*1.9,y/B*1.9,v>=0?1:0,v*v])}
+const ds=out.map(q=>q[4]).sort((a,b)=>a-b);out.t=ds[Math.floor(ds.length*.1)];out.B=B;return OC[o.k]=out}
+// 90% boundary: contour lines of |psi|^2 = t on slice planes (t chosen so 90% of samples lie inside)
+function obnd(o){if(OBC[o.k])return OBC[o.k];const S=osamp(o),B=S.B,t=S.t,n=72,pos=[],col=[],f=(x,y,z)=>o.ps(x,y,z,Math.hypot(x,y,z)),W=(x,y,z)=>[x/B*1.9,z/B*1.9,y/B*1.9];
+const slice=map=>{const F=new Float32Array((n+1)*(n+1));for(let i=0;i<=n;i++)for(let j=0;j<=n;j++){const w=f(...map(-B+2*B*i/n,-B+2*B*j/n));F[i*(n+1)+j]=w*w-t}
+for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],v=c.map(([a,b])=>F[a*(n+1)+b]),pts=[];
+for(let e=0;e<4;e++){const a=v[e],b=v[(e+1)%4];if((a>0)!==(b>0)){const s=a/(a-b),[i0,j0]=c[e],[i1,j1]=c[(e+1)%4];pts.push([i0+(i1-i0)*s,j0+(j1-j0)*s])}}
+for(let k=0;k+1<pts.length;k+=2){const P2=[pts[k],pts[k+1]].map(([a,b])=>map(-B+2*B*a/n,-B+2*B*b/n)),m=P2[0].map((q,r)=>(q+P2[1][r])/2),cl=f(...m)>=0?[.45,.72,1]:[1,.62,.3];P2.forEach(q=>{pos.push(...W(...q));col.push(...cl)})}}};
+slice((u,v)=>[u,0,v]);slice((u,v)=>[0,u,v]);slice((u,v)=>[u,v,0]);[-.6,-.4,-.2,.2,.4,.6].forEach(k=>{slice((u,v)=>[u,v,k*B]);slice((u,v)=>[k*B,u,v])});
+return OBC[o.k]={pos:new Float32Array(pos),col:new Float32Array(col)}}
+function orbStart(){Object.assign(GV,{mode:'ex',o:0,shown:0,disp:'cloud',rr:orbRender});orbRender();orbShow()}
+function orbShow(){if(!G3)return;const o=ORB[GV.o],q=GV.mode==='qz',dp=q?GV.qd:GV.disp;if(GV.mode==='qi'){G3.clearCloud();G3.clearLines();return}
+if(dp==='line')G3.clearCloud();else G3.setCloud(osamp(o),q?4000:GV.shown);if(dp==='cloud')G3.clearLines();else{const L=obnd(o);G3.setLines(L.pos,L.col)}}
+const OPOOL={ha:['1s','2s','2px','2py','2pz'],jung:['1s','2s','2px','2py','2pz','3s','3px','3py','3pz'],sang:ORB.map(o=>o.k)},OPT={ha:10,jung:12,sang:15};
+function orbRender(){const o=ORB[GV.o],m=GV.mode;
+let h=ghead()+`<div class="mode"><button class="b${m==='ex'?' go':''}" data-gx="oex">탐험하기</button><button class="b${m!=='ex'?' go':''}" data-gx="oqi">맞히기 게임 (10문제)</button></div>`;
+if(m==='ex'){h+=`<p class="mut">오비탈을 고르고 전자의 위치를 측정해 보세요. 측정할 때마다 점이 하나씩 찍히고, 많이 모이면 전자가 있을 확률이 높은 곳이 진하게 보여요. 이것이 오비탈 구름이에요.</p>
+<div class="chips">${ORB.map((x,i)=>`<button class="chip" data-gx="osel" data-i="${i}" aria-pressed="${i===GV.o}">${x.k}</button>`).join('')}</div>
+<p class="mut" style="margin:4px 0 6px;font-size:14px">보는 방법</p><div class="chips" style="margin-top:0">${[['cloud','점 구름'],['line','90% 경계선'],['both','둘 다']].map(([k,n])=>`<button class="chip" data-gx="odisp" data-k="${k}" aria-pressed="${GV.disp===k}">${n}</button>`).join('')}</div>
+${GV.disp!=='line'?`<div class="btns"><button class="b go" data-gx="om1">전자 위치 1번 측정</button><button class="b" data-gx="om100">100번 측정</button><button class="b" data-gx="omall">4000번 측정</button><button class="b" data-gx="oclr">지우기</button></div>`:''}
+${GV.disp!=='cloud'?`<p class="ginfo">선으로 그린 경계면 안쪽에서 전자를 발견할 확률이 90%예요. 경계면을 여러 높이에서 잘라 단면의 윤곽을 선으로 그렸어요. 교과서의 오비탈 그림은 보통 이 경계면을 나타낸 거예요.</p>`:''}
+<div class="reads" style="margin-top:12px">${GV.disp!=='line'?`<div><span>측정 횟수</span><b id="ocnt">${GV.shown}</b></div>`:''}<div><span>주 양자수 n · 방위 양자수 l</span><b>${o.n} · ${o.l}</b></div><div><span>모양</span><b>${o.sh}</b></div><div><span>구형 마디 / 마디면</span><b>${o.n-o.l-1}개 / ${o.l}개</b></div></div>
+<div class="leg"><span><i style="background:#5aa2ff"></i>파동 함수 ψ가 + 인 곳</span><span><i style="background:#ff8c3d"></i>ψ가 − 인 곳</span></div>
+<h3>파동 함수 그래프 읽기</h3><canvas id="ggr"></canvas><p class="ginfo">파란 선은 지름 방향 파동 함수 R(r), 주황 영역은 핵에서 거리 r인 곳에서 전자를 발견할 확률 r²R²예요. R이 0이 되는 곳(점선)이 구형 마디로, 전자가 발견되지 않아요. 파동 함수는 슈뢰딩거 방정식을 풀어 얻은 해이고, 그 제곱이 확률을 뜻해요. 고등학교에서는 식을 유도하지 않고 그래프의 의미만 해석해요.</p>`}
+else if(m==='qi')h+=`<p>구름이나 경계선 모양을 보고 오비탈을 맞혀요. 화면을 돌려 보면 축 방향을 알 수 있어요.</p>${dPick('oqz')}`;
+else if(GV.qi>=10)h+=gres(`10문제 중 ${GV.ok}문제를 맞혔어요.`);
+else{const Q=GV.Q;h+=`<p class="mut">난이도 ${dName(GV.d)} · 문제 ${GV.qi+1} / 10 · 연속 정답 ${GV.st}</p>${GV.qd==='line'?'<p class="ginfo">이번 문제는 90% 확률 경계선으로 보여 줘요.</p>':''}<div class="gq"><p class="qq">${Q.q}</p><div class="opts">${Q.o.map((x,j)=>`<button class="opt${GV.ans!=null?(j===Q.a?' ok':j===GV.ans?' bad':''):''}" data-gx="oans" data-j="${j}"${GV.ans!=null?' disabled':''}>${x}</button>`).join('')}</div>${GV.ans!=null?`<p class="ex">${GV.ans===Q.a?'정답이에요. ':'아쉬워요. '}${Q.ex}</p><button class="b go" data-gx="onext">${GV.qi<9?'다음 문제':'결과 보기'}</button>`:''}</div>`}
+gp.innerHTML=h;if(m==='ex')orbGraph()}
+function orbGraph(){const cv=$('#ggr');if(!cv)return;const o=ORB[GV.o],dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+const k={ink:colr('ink'),mut:colr('mut'),acc:colr('acc'),line:colr('line'),hot:'#ff8c3d'},n=200,rs=[],Rv=[],Pv=[];for(let i=0;i<=n;i++){const r=i/n*o.rm;rs.push(r);const v=o.R(r);Rv.push(v);Pv.push(r*r*v*v)}
+const mR=Math.max(...Rv.map(Math.abs))||1,mP=Math.max(...Pv)||1;const{X,Y}=axes(c,W,H,0,o.rm,-1,1,'핵에서의 거리 r (보어 반지름)','상대값',k);
+c.fillStyle='rgba(255,140,61,.35)';c.beginPath();c.moveTo(X(0),Y(0));rs.forEach((r,i)=>c.lineTo(X(r),Y(Pv[i]/mP)));c.lineTo(X(o.rm),Y(0));c.fill();
+c.strokeStyle=k.acc;c.lineWidth=2.5;c.beginPath();rs.forEach((r,i)=>i?c.lineTo(X(r),Y(Rv[i]/mR)):c.moveTo(X(r),Y(Rv[i]/mR)));c.stroke();
+c.setLineDash([4,4]);c.strokeStyle=k.ink;for(let i=2;i<=n;i++)if(Rv[i-1]*Rv[i]<0){const x=X(rs[i]);c.beginPath();c.moveTo(x,Y(-1));c.lineTo(x,Y(1));c.stroke();c.fillStyle=k.ink;c.fillText('마디',x+3,Y(.85))}c.setLineDash([])}
+function orbQ(){const d=GV.d,pool=ORB.filter(o=>OPOOL[d].includes(o.k)),o=pool[Math.floor(Math.random()*pool.length)],r=Math.random();let Q;
+const names=()=>{const opts=[o.k,...pool.filter(x=>x.k!==o.k).sort(()=>Math.random()-.5).slice(0,3).map(x=>x.k)].sort(()=>Math.random()-.5);return{q:'이 오비탈은 무엇일까요?',o:opts,a:opts.indexOf(o.k),ex:`${o.k} 오비탈은 ${o.sh}이에요.`}};
+const rad={q:'이 오비탈에는 구형 마디가 몇 개 있을까요?',o:['0개','1개','2개'],a:o.n-o.l-1,ex:`${o.k}의 구형 마디는 n − l − 1 = ${o.n-o.l-1}개예요. 구름 속 빈 껍질이 구형 마디예요.`};
+if(d==='ha')Q=names();else if(d==='jung')Q=r<.35?rad:names();
+else if(r<.22)Q=rad;else if(r<.42)Q={q:'이 오비탈의 마디면(각 마디)은 몇 개일까요?',o:['0개','1개','2개'],a:o.l,ex:`마디면 수는 방위 양자수 l과 같아요. ${o.k}는 l = ${o.l}이라 ${o.l}개예요.`};
+else if(r<.62){const cor=`(${o.n}, ${o.l})`,opts=[cor,...['(1, 0)','(2, 0)','(2, 1)','(3, 0)','(3, 1)','(3, 2)'].filter(x=>x!==cor).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);Q={q:'이 오비탈의 (주 양자수 n, 방위 양자수 l)은?',o:opts,a:opts.indexOf(cor),ex:`${o.k}는 n = ${o.n}, l = ${o.l}이에요. l = 0은 s, 1은 p, 2는 d 오비탈이에요.`}}else Q=names();
+GV.qd=d==='sang'&&Math.random()<.5?'line':'cloud';GV.o=ORB.indexOf(o);GV.Q=Q;GV.ans=null;orbShow()}
+Object.assign(GH,{oex:()=>{GV.mode='ex';GV.shown=0;orbRender();orbShow()},oqi:()=>{GV.mode='qi';orbRender();orbShow()},oqz:()=>{Object.assign(GV,{mode:'qz',qi:0,ok:0,st:0,score:0});gsc(0);orbQ();orbRender()},
+osel:t=>{GV.o=+t.dataset.i;GV.shown=0;orbRender();orbShow()},odisp:t=>{GV.disp=t.dataset.k;if(GV.disp!=='line'&&!GV.shown)GV.shown=4000;orbRender();orbShow()},
+om1:()=>orbAdd(1),om100:()=>orbAdd(100),omall:()=>orbAdd(4000),oclr:()=>{GV.shown=0;orbShow();const c=$('#ocnt');if(c)c.textContent=0},
+oans:t=>{if(GV.ans!=null)return;const j=+t.dataset.j;GV.ans=j;if(j===GV.Q.a){GV.ok++;GV.st++;gsc(OPT[GV.d]+(GV.st>=3?5:0))}else GV.st=0;orbRender()},
+onext:()=>{GV.qi++;if(GV.qi<10)orbQ();else if(G3){G3.clearCloud();G3.clearLines()}orbRender()}});
+function orbAdd(k){GV.shown=Math.min(4000,GV.shown+k);orbShow();const c=$('#ocnt');if(c)c.textContent=GV.shown}
+
+/* --- game 2: electron configuration --- */
+const SS=[['1s',1],['2s',1],['2p',3],['3s',1],['3p',3],['4s',1],['3d',5],['4p',3]];
+const ELV={ha:[[1,'H','수소'],[2,'He','헬륨'],[3,'Li','리튬'],[4,'Be','베릴륨'],[6,'C','탄소'],[7,'N','질소'],[8,'O','산소'],[9,'F','플루오린'],[10,'Ne','네온']],
+jung:[[11,'Na','나트륨'],[12,'Mg','마그네슘'],[13,'Al','알루미늄'],[15,'P','인'],[16,'S','황'],[17,'Cl','염소'],[18,'Ar','아르곤'],[19,'K','칼륨'],[20,'Ca','칼슘']],
+sang:[[21,'Sc','스칸듐'],[24,'Cr','크로뮴'],[25,'Mn','망가니즈'],[26,'Fe','철'],[29,'Cu','구리'],[30,'Zn','아연'],[31,'Ga','갈륨'],[33,'As','비소'],[35,'Br','브로민']]},EPT={ha:15,jung:20,sang:25};
+function gcfg(Z){const c=SS.map(()=>0);let z=Z;SS.forEach(([n,b],i)=>{const t=Math.min(z,b*2);c[i]=t;z-=t});if(Z===24){c[5]=1;c[6]=5}if(Z===29){c[5]=1;c[6]=10}return c}
+const supN=n=>String(n).split('').map(d=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('');
+const cfgS=c=>SS.map(([n],i)=>c[i]?n+supN(c[i]):'').filter(Boolean).join(' ');
+function ecStart(){Object.assign(GV,{intro:true,rr:ecIntro});ecIntro()}
+function ecIntro(){GV.bx=SS.map(([n,b])=>Array(b).fill(0));$('#gh').innerHTML=`<div class="ec">${SS.map(([n,b],i)=>`<div class="er"><b>${n}</b>${GV.bx[i].map(()=>'<span class="eb" style="display:inline-block"></span>').join('')}</div>`).join('')}</div>`;
+gp.innerHTML=ghead()+`<p>원소의 원자 번호만큼 전자를 오비탈 상자에 채워 바닥상태 전자 배치를 완성해요. 규칙을 어기면 어떤 규칙인지 알려 줘요.</p>${dPick('ecgo')}`}
+GH.ecgo=()=>{Object.assign(GV,{intro:false,lv:0,score:0,els:ELV[GV.d]});gsc(0);ecNew()};
+function ecNew(){GV.bx=SS.map(([n,b])=>Array(b).fill(0));GV.fail=0;GV.done=false;GV.msg='';ecRender()}
+function ecRender(){const gh=$('#gh');
+if(GV.lv>=GV.els.length){gh.innerHTML='';gp.innerHTML=ghead()+gres('모든 원소의 전자 배치를 완성했어요!');return}
+const[Z,sy,nm]=GV.els[GV.lv],tot=GV.bx.flat().reduce((a,v)=>a+(v===3?2:v?1:0),0);
+gh.innerHTML=`<div class="ec">${SS.map(([n,b],i)=>`<div class="er"><b>${n}</b>${GV.bx[i].map((v,j)=>`<button class="eb${v?' f':''}" data-s="${i}" data-j="${j}" aria-label="${n} 오비탈 상자 ${j+1}">${['','↑','↓','↑↓'][v]}</button>`).join('')}</div>`).join('')}</div>`;
+let h=ghead()+`<p class="mut">난이도 ${dName(GV.d)} · 단계 ${GV.lv+1} / ${GV.els.length}</p><div class="ginfo"><span class="gcfg">${nm} (${sy}) · 원자 번호 ${Z}</span><br>전자 ${Z}개를 바닥상태로 배치하세요.${GV.d==='sang'?'':` 지금 넣은 전자: <b>${tot}개</b>`}<br><span class="mut" style="font-size:14px">위 화면은 아래로 갈수록 에너지가 낮아요. 상자를 누를 때마다 빈칸 → ↑ → ↓ → ↑↓ 순서로 바뀌어요. 3d, 4p가 안 보이면 실험대 크게를 누르거나 위로 밀어 보세요.</span></div>`;
+if(!GV.done)h+=`<div class="btns"><button class="b go" data-gx="ecchk">확인</button><button class="b" data-gx="ecclr">모두 지우기</button></div>`;
+if(GV.msg)h+=`<p class="ex">${GV.msg}</p>`;
+if(GV.done)h+=`<button class="b go" data-gx="ecnext">다음 원소</button>`;
+h+=`<details class="more" style="margin-top:14px"><summary>세 가지 규칙</summary><div class="rows"><div><b>쌓음 원리</b><span>에너지가 낮은 오비탈부터 채워요. 4s가 3d보다 먼저 채워져요.</span></div><div><b>파울리 배타 원리</b><span>오비탈 하나에는 스핀이 반대인 전자가 최대 2개만 들어가요.</span></div><div><b>훈트 규칙</b><span>에너지가 같은 오비탈(p 3개, d 5개)에는 먼저 하나씩, 스핀 방향을 같게 넣은 뒤 짝을 지어요.</span></div></div></details>`;
+gp.innerHTML=h}
+$('#gh').addEventListener('click',e=>{const b=e.target.closest('.eb');if(!b||!GV.open||GV.id!=='ecfg'||GV.done||GV.intro)return;const i=+b.dataset.s,j=+b.dataset.j;GV.bx[i][j]=(GV.bx[i][j]+1)%4;GV.msg='';ecRender()});
+function ecCheck(){const[Z,sy]=GV.els[GV.lv],cnt=GV.bx.map(a=>a.reduce((s,v)=>s+(v===3?2:v?1:0),0)),tot=cnt.reduce((a,b)=>a+b,0),g=gcfg(Z);
+if(tot!==Z)return GV.d==='sang'?`전자 수가 ${Z}개인지 다시 세어 보세요.`:`전자 수가 ${Z}개여야 해요. 지금은 ${tot}개예요.`;
+for(let i=0;i<SS.length;i++){const a=GV.bx[i];if(a.length<2)continue;const sg=a.filter(v=>v===1||v===2);if(a.includes(3)&&a.includes(0))return`훈트 규칙: ${SS[i][0]} 오비탈에서 빈 상자가 있는데 짝을 먼저 지었어요. 에너지가 같은 오비탈에는 하나씩 먼저 넣어요.`;if(sg.includes(1)&&sg.includes(2))return`훈트 규칙: ${SS[i][0]} 오비탈의 홀전자들은 스핀 방향을 모두 같게 해야 해요.`}
+if(cnt.some((v,i)=>v!==g[i])){if(Z===24||Z===29){const n=gcfg(Z===24?23:28);if(cnt[5]===2)return`${sy}은 예외예요. 3d 오비탈이 ${Z===24?'반쯤(3d⁵)':'가득(3d¹⁰)'} 찬 배치가 더 안정해서 4s에서 전자 1개가 3d로 옮겨 가요.`}
+const i=g.findIndex((v,k)=>v!==cnt[k]);return`쌓음 원리: ${SS[i][0]} 오비탈의 전자 수를 다시 보세요. 에너지가 낮은 오비탈부터 채워요.`}
+return''}
+Object.assign(GH,{ecclr:()=>{GV.bx=SS.map(([n,b])=>Array(b).fill(0));GV.msg='';ecRender()},
+ecchk:()=>{const m=ecCheck();if(m){GV.fail++;GV.msg=m;toast('규칙을 다시 확인해 보세요.')}else{const[Z]=GV.els[GV.lv],c=gcfg(Z),pt=Math.max(5,EPT[GV.d]-GV.fail*5);gsc(pt);GV.done=true;const val=[2,10,18,36].includes(Z)?0:Z<=20||Z>30?(()=>{const nmax=Math.max(...SS.map(([n],i)=>c[i]?+n[0]:0));return SS.reduce((a,[n],i)=>a+(+n[0]===nmax&&/[sp]/.test(n[1])?c[i]:0),0)})():null;
+GV.msg=`정답이에요! (+${pt}) 전자 배치: ${cfgS(c)}${val!=null?` · 원자가 전자 ${val}개`:''}`}ecRender()},
+ecnext:()=>{GV.lv++;ecNew()}});
+
+/* --- game 3: molecular shape --- */
+const SHP=['직선형','굽은형','평면 삼각형','삼각뿔형','정사면체형'],ANG=['180°','120°','109.5°','107°','104.5°'],HYB=['sp','sp²','sp³'];
+const MOLS=[
+{f:'BeCl₂',g:'lin',c:'Be',L:['Cl','Cl'],o:[1,1],lp:0,sh:0,an:0,hy:0,info:'중심 원자 Be: 원자가 전자 2개 · Cl 2개와 단일 결합 (Be는 옥텟을 이루지 않아요)'},
+{f:'BF₃',g:'tri',c:'B',L:['F','F','F'],o:[1,1,1],lp:0,sh:2,an:1,hy:1,info:'중심 원자 B: 원자가 전자 3개 · F 3개와 단일 결합 (B는 옥텟을 이루지 않아요)'},
+{f:'CH₄',g:'tet',c:'C',L:['H','H','H','H'],o:[1,1,1,1],lp:0,sh:4,an:2,hy:2,info:'중심 원자 C: 원자가 전자 4개 · H 4개와 단일 결합'},
+{f:'NH₃',g:'tet',c:'N',L:['H','H','H'],o:[1,1,1],lp:1,sh:3,an:3,hy:2,info:'중심 원자 N: 원자가 전자 5개 · H 3개와 단일 결합'},
+{f:'H₂O',g:'tet',c:'O',L:['H','H'],o:[1,1],lp:2,sh:1,an:4,hy:2,info:'중심 원자 O: 원자가 전자 6개 · H 2개와 단일 결합'},
+{f:'NH₄⁺',g:'tet',c:'N',L:['H','H','H','H'],o:[1,1,1,1],lp:0,sh:4,an:2,hy:2,info:'중심 원자 N: 원자가 전자 5개인데 양이온이라 1개 적은 4개 · H 4개와 단일 결합'},
+{f:'H₃O⁺',g:'tet',c:'O',L:['H','H','H'],o:[1,1,1],lp:1,sh:3,an:3,hy:2,info:'중심 원자 O: 원자가 전자 6개인데 양이온이라 1개 적은 5개 · H 3개와 단일 결합'},
+{f:'PCl₃',g:'tet',c:'P',L:['Cl','Cl','Cl'],o:[1,1,1],lp:1,sh:3,an:3,hy:2,info:'중심 원자 P: 원자가 전자 5개 · Cl 3개와 단일 결합'},
+{f:'SiH₄',g:'tet',c:'Si',L:['H','H','H','H'],o:[1,1,1,1],lp:0,sh:4,an:2,hy:2,info:'중심 원자 Si: 원자가 전자 4개 · H 4개와 단일 결합'},
+{f:'CO₂',g:'lin',c:'C',L:['O','O'],o:[2,2],lp:0,sh:0,an:0,hy:0,info:'중심 원자 C: 원자가 전자 4개 · O 2개와 각각 2중 결합'},
+{f:'HCN',g:'lin',c:'C',L:['H','N'],o:[1,3],lp:0,sh:0,an:0,hy:0,info:'중심 원자 C: 원자가 전자 4개 · H와 단일 결합, N과 3중 결합'},
+{f:'HCHO',g:'tri',c:'C',L:['O','H','H'],o:[2,1,1],lp:0,sh:2,an:1,hy:1,info:'중심 원자 C: 원자가 전자 4개 · O와 2중 결합, H 2개와 단일 결합'},
+{f:'C₂H₄',g:'c2h4',c:'C',lp:0,sh:2,an:1,hy:1,adv:1,info:'탄소 2개가 2중 결합 · 각 C는 H 2개와 단일 결합 (탄소 원자 하나의 둘레를 생각해요)'},
+{f:'C₂H₂',g:'c2h2',c:'C',lp:0,sh:0,an:0,hy:0,adv:1,info:'탄소 2개가 3중 결합 · 각 C는 H 1개와 단일 결합 (탄소 원자 하나의 둘레를 생각해요)'}];
+const DIRS={lin:[[1,0,0],[-1,0,0]],tri:[[0,1,0],[.866,-.5,0],[-.866,-.5,0]],tet:[[0,1,0],[.943,-.333,0],[-.471,-.333,.816],[-.471,-.333,-.816]]};
+function molBuild(m,full){if(!G3)return;G3.mol.clear();if(!full){G3.atom(m.c,[0,0,0]);return}
+if(m.g==='c2h4'){const C1=[-.67,0,0],C2=[.67,0,0];G3.atom('C',C1);G3.atom('C',C2);G3.bond(C1,C2,2);[[-1.22,.95,0],[-1.22,-.95,0],[1.22,.95,0],[1.22,-.95,0]].forEach((p,i)=>{G3.atom('H',p);G3.bond(i<2?C1:C2,p,1)});return}
+if(m.g==='c2h2'){const P=[[-2.2,0,0],[-.6,0,0],[.6,0,0],[2.2,0,0]];['H','C','C','H'].forEach((e,i)=>G3.atom(e,P[i]));G3.bond(P[0],P[1],1);G3.bond(P[1],P[2],3);G3.bond(P[2],P[3],1);return}
+const D=DIRS[m.g];G3.atom(m.c,[0,0,0]);for(let i=0;i<m.lp;i++)G3.lone(D[i]);m.L.forEach((e,i)=>{const d=D[m.lp+i],bl=e==='H'?1.05:1.35,p=d.map(v=>v*bl);G3.atom(e,p);G3.bond([0,0,0],p,m.o[i])})}
+function vsStart(){GV.started=false;GV.rr=vsRender;vsRender()}
+const VHA=['BeCl₂','BF₃','CH₄','NH₃','H₂O','CO₂'];
+function vsRound(){const pool=MOLS.filter(m=>GV.d==='sang'||(GV.d==='ha'?VHA.includes(m.f):!m.adv)).sort(()=>Math.random()-.5);Object.assign(GV,{pool:pool.slice(0,6),mi:0,score:0,started:true});gsc(0);vsMol()}
+function vsMol(){GV.step=0;GV.tries=0;GV.bad=[];molBuild(GV.pool[GV.mi],false);if(G3)G3.reset(4.6);vsRender()}
+function vsQs(m){const q=[{q:'중심 원자에 비공유 전자쌍은 몇 개 있을까요?',o:['0개','1개','2개','3개'],a:m.lp},{q:'전자쌍 반발 이론으로 예측한 분자 모양은?',o:SHP,a:m.sh},{q:'결합각은 약 몇 도일까요?',o:ANG,a:m.an}];if(GV.d==='ha')q.pop();if(GV.d==='sang')q.push({q:'중심 원자(탄소 화합물은 탄소)의 혼성 오비탈은?',o:HYB,a:m.hy});return q}
+function vsRender(){let h=ghead();
+if(!GV.started){h+=`<p>분자의 정보를 보고 중심 원자 둘레의 전자쌍을 세어 분자 모양을 추리해요. 6개 분자를 맞히면 끝나요.</p>${dPick('vgo')}<p class="ginfo">전자쌍은 서로 밀어내 가능한 한 멀리 떨어지려 해요. 비공유 전자쌍은 공유 전자쌍보다 더 크게 밀어내서 결합각이 조금 작아져요. 다중 결합은 전자쌍 하나처럼 셉니다.</p>`;gp.innerHTML=h;return}
+if(GV.mi>=GV.pool.length){gp.innerHTML=h+gres();return}
+const m=GV.pool[GV.mi],Q=vsQs(m),done=GV.step>=Q.length;
+h+=`<p class="mut">난이도 ${dName(GV.d)} · 분자 ${GV.mi+1} / ${GV.pool.length}</p><div class="ginfo"><span class="gcfg">${m.f}</span><br>${m.info}</div>`;
+Q.forEach((q,i)=>{if(i>GV.step)return;const cur=i===GV.step&&!done;h+=`<div class="gq"><p class="qq">${i+1}. ${q.q}</p><div class="opts">${q.o.map((x,j)=>`<button class="opt${!cur?(j===q.a?' ok':''):GV.bad.includes(j)?' bad':''}" data-gx="vans" data-j="${j}"${!cur||GV.bad.includes(j)?' disabled':''}>${x}</button>`).join('')}</div></div>`});
+if(done)h+=`<p class="ex">완성! 3D 모형을 돌려 보세요. ${m.lp?'노란 구름이 비공유 전자쌍이에요. 공유 전자쌍을 더 세게 밀어내 결합각이 작아져요.':'비공유 전자쌍이 없어서 결합들이 가장 멀리 떨어진 모양이에요.'}</p><button class="b go" data-gx="vnext">${GV.mi<GV.pool.length-1?'다음 분자':'결과 보기'}</button>`;
+gp.innerHTML=h}
+Object.assign(GH,{vgo:()=>vsRound(),
+vans:t=>{const m=GV.pool[GV.mi],Q=vsQs(m),q=Q[GV.step],j=+t.dataset.j;if(j===q.a){gsc(GV.tries?3:GV.d==='sang'?12:10);GV.step++;GV.tries=0;GV.bad=[];if(GV.step>=Q.length){molBuild(m,true);gsc(0)}}else{GV.tries++;GV.bad.push(j);toast('다시 생각해 보세요.')}vsRender()},
+vnext:()=>{GV.mi++;if(GV.mi<GV.pool.length)vsMol();else{if(G3)G3.mol.clear();vsRender()}}});
+
+/* --- game 4: hydrogen spectrum --- */
+const EN=n=>-1312/n/n,LAM=(u,l)=>91.13/(1/(l*l)-1/(u*u));
+const TL=[[2,1],[3,1],[4,1],[3,2],[4,2],[5,2],[6,2],[4,3],[5,3]];
+const region=w=>w<380?'자외선':w<=750?'가시광선':'적외선';
+function spStart(){GV.rr=spIntro;GV.intro=true;$('#gh').innerHTML='<canvas id="spc" aria-label="수소 원자 에너지 준위와 스펙트럼"></canvas>';Object.assign(GV,{ri:0,tg:[],up:3,lo:2,shots:[],anim:null,tries:0,solved:false,msg:''});spIntro()}
+function spIntro(){gp.innerHTML=ghead()+`<p>목표 파장의 빛이 나오도록 전자를 높은 준위에서 낮은 준위로 떨어뜨려요.</p>${dPick('spgo')}`}
+GH.spgo=()=>{const tg=GV.d==='ha'?[[3,2],[4,2],[5,2],[6,2]].sort(()=>Math.random()-.5):TL.slice().sort(()=>Math.random()-.5).slice(0,8);Object.assign(GV,{intro:false,ri:0,score:0,tg,shots:[],tries:0,solved:false,msg:''});gsc(0);spRender()};
+const SPT={ha:10,jung:15,sang:20};
+function spRender(){let h=ghead();if(GV.ri>=GV.tg.length){gp.innerHTML=h+gres('수소 원자는 정해진 에너지 준위 사이에서만 전자가 옮겨 가서, 정해진 파장의 빛만 내요. 그래서 선 스펙트럼이 나타나요.');return}
+const[tu,tl]=GV.tg[GV.ri],w=LAM(tu,tl);
+h+=`<p class="mut">난이도 ${dName(GV.d)} · 목표 ${GV.ri+1} / ${GV.tg.length}</p><div class="ginfo">목표 빛: <span class="gcfg">${w.toFixed(0)} nm</span>${GV.d==='sang'?'':` (${region(w)})`}<br>${GV.d==='ha'?'힌트: 가시광선은 전자가 n = 2로 떨어질 때 나와요. 파장이 짧을수록 더 높은 준위에서 떨어진 거예요.<br>':''}전자를 어느 준위에서 어느 준위로 떨어뜨려야 이 빛이 나올까요? 화면의 준위를 차례로 눌러도 돼요.</div>
+<div class="ctrls"><label>출발 준위 (높은 곳)<select id="spu">${[2,3,4,5,6].map(n=>`<option value="${n}"${n===GV.up?' selected':''}>n = ${n}</option>`).join('')}</select></label><label>도착 준위 (낮은 곳)<select id="spl">${[1,2,3,4,5].map(n=>`<option value="${n}"${n===GV.lo?' selected':''}>n = ${n}</option>`).join('')}</select></label></div>
+${GV.solved?`<button class="b go" data-gx="snext">${GV.ri<GV.tg.length-1?'다음 목표':'결과 보기'}</button>`:`<button class="b go" data-gx="sdrop">전자 떨어뜨리기</button>`}
+${GV.msg?`<p class="ex">${GV.msg}</p>`:''}
+<p class="ginfo">에너지 준위 E = −1312 / n² kJ/mol. 두 준위의 에너지 차만큼의 빛이 나오고, 에너지 차가 클수록 파장이 짧아요. 화면의 세로 간격은 보기 쉽게 로그 눈금으로 그렸어요.</p>`;
+gp.innerHTML=h}
+gp.addEventListener('change',e=>{if(!GV.open||GV.id!=='spec')return;if(e.target.id==='spu')GV.up=+e.target.value;if(e.target.id==='spl')GV.lo=+e.target.value});
+function spDrop(){if(GV.anim||GV.solved||GV.intro)return;const u=GV.up,l=GV.lo;if(u<=l){toast('출발 준위가 도착 준위보다 높아야 빛이 나와요.');return}
+const w=LAM(u,l),[tu,tl]=GV.tg[GV.ri],tw=LAM(tu,tl);GV.anim={u,l,t:0,w};GV.shots.push(w);GV.tries++;
+const ok=u===tu&&l===tl;setTimeout(()=>{if(!GV.open||GV.id!=='spec')return;if(ok){const pt=GV.tries===1?SPT[GV.d]:5;gsc(pt);GV.solved=true;GV.msg=`정답! n = ${u} → n = ${l}으로 떨어지면서 ${w.toFixed(0)} nm 빛(${region(w)})이 나왔어요. (+${pt}) ΔE = ${(EN(l)-EN(u)).toFixed(0)} kJ/mol 만큼 에너지를 내놓았어요.`}
+else GV.msg=`n = ${u} → n = ${l}에서는 ${w.toFixed(0)} nm 빛(${region(w)})이 나와요.${GV.d==='sang'?' 목표와 달라요. 에너지 차를 계산해 보세요.':` 목표보다 파장이 ${w>tw?'길어요. 에너지 차가 더 커야 해요.':'짧아요. 에너지 차가 더 작아야 해요.'}`}`;spRender()},900)}
+Object.assign(GH,{sdrop:spDrop,snext:()=>{GV.ri++;Object.assign(GV,{shots:[],tries:0,solved:false,msg:''});spRender()}});
+const lvY=(n,top,bot)=>bot-(Math.log(n)/Math.log(6))*(bot-top);
+function spDraw(dt){const cv=$('#spc');if(!cv)return;const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=W*dpr;cv.height=H*dpr}
+const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);c.font='13px "Noto Sans KR",sans-serif';
+const lw=Math.min(W*.55,320),top=14,bot=H-70;
+for(let n=1;n<=6;n++){const y=lvY(n,top,bot),sel=n===GV.up||n===GV.lo;c.strokeStyle=sel?'#ffd166':'#7f93a8';c.lineWidth=sel?3:2;c.beginPath();c.moveTo(60,y);c.lineTo(lw,y);c.stroke();c.fillStyle='#e8eef5';c.fillText('n = '+n,8,y+4);c.fillStyle='#8fa1b3';c.textAlign='right';c.fillText(EN(n).toFixed(0)+' kJ/mol',lw,y-5);c.textAlign='left'}
+c.fillStyle='#6b7c8f';c.beginPath();c.arc(70,lvY(GV.up,top,bot),0,0,7);c.fill();
+const A=GV.anim;let ex=(60+lw)/2,ey=lvY(GV.up,top,bot);if(A){A.t+=dt;const p=Math.min(1,A.t/.6);ey=lvY(A.u,top,bot)+(lvY(A.l,top,bot)-lvY(A.u,top,bot))*p;if(p>=1){const[r,g,b]=A.w<380?[190,150,255]:A.w>750?[255,120,90]:wl(A.w);c.strokeStyle=`rgba(${r},${g},${b},${Math.max(0,1-(A.t-.6)/.6)})`;c.lineWidth=3;c.beginPath();for(let x=ex;x<W-10;x+=4)c.lineTo(x,ey+Math.sin((x-ex)/6)*6);c.stroke()}if(A.t>1.3)GV.anim=null}
+c.fillStyle='#5aa2ff';c.beginPath();c.arc(ex,ey,8,0,7);c.fill();
+const sy=H-44,x0=10,x1=W-10,X=w=>x0+(Math.log(w)-Math.log(80))/(Math.log(2000)-Math.log(80))*(x1-x0);
+c.fillStyle='#05070a';c.fillRect(x0,sy,x1-x0,28);for(let w=380;w<=750;w+=2){const[r,g,b]=wl(w);c.fillStyle=`rgba(${r},${g},${b},.35)`;c.fillRect(X(w),sy,Math.max(1,X(w+2)-X(w)),28)}
+c.fillStyle='#8fa1b3';c.font='11px "Noto Sans KR",sans-serif';c.fillText('자외선',X(110),sy+42);c.fillText('가시광선',X(450),sy+42);c.fillText('적외선',X(1100),sy+42);
+if(!GV.intro&&GV.ri<GV.tg.length){const tw=LAM(...GV.tg[GV.ri]);c.setLineDash([4,3]);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(X(tw),sy-6);c.lineTo(X(tw),sy+34);c.stroke();c.setLineDash([]);c.fillStyle='#fff';c.fillText('목표',X(tw)-12,sy-9)}
+GV.shots.forEach(w=>{const[r,g,b]=w<380?[190,150,255]:w>750?[255,120,90]:wl(w);c.fillStyle=`rgb(${r},${g},${b})`;c.fillRect(X(w)-2,sy,4,28)})}
+$('#gh').addEventListener('click',e=>{if(!GV.open||GV.id!=='spec'||GV.intro||e.target.id!=='spc')return;const cv=e.target,rc=cv.getBoundingClientRect(),y=e.clientY-rc.top,bot=cv.clientHeight-70;let best=1,bd=1e9;for(let n=1;n<=6;n++){const d=Math.abs(lvY(n,14,bot)-y);if(d<bd){bd=d;best=n}}if(bd>22)return;
+if(GV.pick==null||best>=GV.pick){GV.pick=best;GV.up=best;toast(`출발 준위 n = ${best}. 이제 도착 준위를 누르세요.`)}else{GV.lo=best;GV.pick=null;spRender();spDrop()}const su=$('#spu'),sl=$('#spl');if(su)su.value=GV.up;if(sl)sl.value=GV.lo});
+function gameFrame(dt){if(!GV.open)return;if(GV.three&&G3)G3.frame(dt);if(GV.id==='spec')spDraw(dt)}
+let last=performance.now(),acc=0;
+function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
+if(L.open){const{exp,s}=L;if(L.p===5){if(s.mixing>0){s.mixing-=dt;if(s.mixing<=0){s.mixing=0;s.unm=0;if(exp.rec.auto)doRec(true)}}if(exp.step)exp.step(s,dt,api)}if(R3){R3.apply(L.p>=3?vz(exp,s):null,dt);R3.render()}acc+=dt;if(acc>.15){acc=0;if(L.p===5)tick()}}
+gameFrame(dt);requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+showTab(location.hash.slice(1)||'common');
+}
+</script>
+</body>
+</html>
