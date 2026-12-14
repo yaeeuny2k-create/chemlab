@@ -146,6 +146,7 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .fl{display:grid;gap:6px;margin:12px 0;font-size:14px;color:var(--mut)}
 .fl input,.fl select{min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 .okl{color:var(--ok);font-weight:700}
+.pick{display:grid;gap:8px;padding:10px;border:2px solid var(--acc,#1e5fd6);border-radius:12px}.pick p{margin:0}.pick .b{display:flex;flex-direction:column;align-items:flex-start;text-align:left}.pick .b span{font-size:13px;font-weight:400;opacity:.8}.fixed{margin:4px 0;font-size:15px}
 .goalbox{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px}.goalbox b{display:block;font-size:13px;color:var(--acc);margin-bottom:4px}
 .preps{display:grid;gap:8px;margin:10px 0 14px}.preps .b{text-align:left;min-height:48px}
 .two2{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px}.sid{font-variant-numeric:tabular-nums;color:#7fb2ff;font-weight:700;margin-right:4px}
@@ -307,6 +308,7 @@ th{color:var(--mut);font-weight:700}
 .ehint{font-size:12px;color:#8fa1b3;margin:0 0 8px}
 .gq{border-top:1px solid var(--line);padding:12px 0}
 .ginfo{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;margin:10px 0}
+.spcards{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.spcards .b{flex:1 1 40%}
 .gcfg{font-size:20px;font-weight:700;letter-spacing:.5px}
 .mode{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 #ggr{display:block;width:100%;height:180px;background:var(--bg);border-radius:12px;margin:10px 0}
@@ -701,19 +703,28 @@ quiz:[{q:'온도를 높이면 속력 분포 곡선은 어떻게 바뀌나?',o:['
 {t:'num',q:'300 K에서 N₂의 최빈 속력은 약 몇 m/s인가? (v = √(2RT/M), R = 8.314, M = 0.028 kg/mol)',ans:422,tol:.03,u:'m/s',ex:'√(2 × 8.314 × 300 ÷ 0.028) ≈ 422 m/s'},
 {q:'같은 온도에서 He 분자와 Xe 분자의 평균 운동 에너지는?',o:['같다','He가 더 크다','Xe가 더 크다'],a:0,ex:'평균 운동 에너지는 절대 온도에만 비례해요. 대신 가벼운 He가 훨씬 빠르게 움직여요.'}]});
 
-const STR=[{n:'단순 입방',k:'sc',N:'1개',cn:6,pf:52,ex:'폴로늄 (Po)'},{n:'체심 입방',k:'bcc',N:'2개',cn:8,pf:68,ex:'나트륨, 상온의 철'},{n:'면심 입방',k:'fcc',N:'4개',cn:12,pf:74,ex:'구리, 알루미늄, 금'},{n:'염화 나트륨형',k:'nacl',N:'Na⁺ 4개, Cl⁻ 4개',cn:6,pf:67,ex:'염화 나트륨, 산화 마그네슘'}];
+const STR=[{n:'단순 입방',k:'sc',N:'1개',Z:1,cn:6,pf:52,ms:[{n:'폴로늄',f:'Po',a:335,M:209.0,c:[0x9aa5b1]}]},
+{n:'체심 입방',k:'bcc',N:'2개',Z:2,cn:8,pf:68,ms:[{n:'나트륨',f:'Na',a:429,M:22.99,c:[0xc8ccd2]},{n:'칼륨',f:'K',a:533,M:39.10,c:[0xb3a9d6]},{n:'철 (상온)',f:'Fe',a:287,M:55.85,c:[0x7d838c]},{n:'크로뮴',f:'Cr',a:291,M:52.00,c:[0xa9b4c2]},{n:'텅스텐',f:'W',a:316,M:183.84,c:[0x5f6670]}]},
+{n:'면심 입방',k:'fcc',N:'4개',Z:4,cn:12,pf:74,ms:[{n:'구리',f:'Cu',a:361,M:63.55,c:[0xc87533]},{n:'알루미늄',f:'Al',a:405,M:26.98,c:[0xd5d9de]},{n:'은',f:'Ag',a:409,M:107.87,c:[0xeef0f3]},{n:'금',f:'Au',a:408,M:196.97,c:[0xe6b422]},{n:'니켈',f:'Ni',a:352,M:58.69,c:[0xa8a594]}]},
+{n:'염화 나트륨형',k:'nacl',N:'양이온 4개, 음이온 4개',Z:4,cn:6,pf:67,ion:1,ms:[{n:'염화 나트륨',f:'NaCl',a:564,M:58.44,c:[0x4fbf6e,0x8e7cff]},{n:'염화 칼륨',f:'KCl',a:629,M:74.55,c:[0x4fbf6e,0xc77dff]},{n:'플루오린화 리튬',f:'LiF',a:403,M:25.94,c:[0x9be36b,0xff7ca8]},{n:'산화 마그네슘',f:'MgO',a:421,M:40.30,c:[0xff4a4a,0xffc04d]}]},
+{n:'염화 세슘형',k:'cscl',N:'양이온 1개, 음이온 1개',Z:1,cn:8,pf:68,ion:2,ms:[{n:'염화 세슘',f:'CsCl',a:412,M:168.36,c:[0x4fbf6e,0x5ec8ff]},{n:'브로민화 세슘',f:'CsBr',a:429,M:212.81,c:[0xb5452c,0x5ec8ff]},{n:'아이오딘화 세슘',f:'CsI',a:457,M:259.81,c:[0x8a4fc0,0x5ec8ff]}]}];
+const crM=s=>{const x=STR[s.c.k];return x.ms[Math.min(s.c.m||0,x.ms.length-1)]};
+const crRho=(x,m)=>x.Z*m.M/(6.022e23*Math.pow(m.a*1e-10,3));
+const crR=(x,m)=>x.k==='sc'?m.a/2:x.k==='bcc'?Math.sqrt(3)*m.a/4:x.k==='fcc'?Math.sqrt(2)*m.a/4:x.k==='nacl'?m.a/2:Math.sqrt(3)*m.a/2;
 E.push({id:'a2',sub:'adv',unit:'물질의 성질',std:'12고화02-05',title:'결정 구조와 단위세포 3D 탐험',hue:'#d08a4f',
-goal:'단순 입방, 체심 입방, 면심 입방, 염화 나트륨형 결정을 3D로 돌려 보며 단위세포 속 입자 수, 배위수, 공간 채움률을 비교해요.',
+goal:'단순 입방, 체심 입방, 면심 입방, 염화 나트륨형, 염화 세슘형 결정을 여러 예시 물질과 함께 3D로 돌려 보며 단위세포 속 입자 수, 배위수, 공간 채움률, 밀도를 비교해요.',
 vars:['결정 구조의 종류','입자 수, 배위수, 채움률','입자를 같은 크기의 공으로 보는 가정'],
 scope:'고체의 단위세포 개념을 이해하고, 3D 모델링으로 결정 구조를 파악하며 고체의 특성과 연결해요.',
 gear:[],tools:['model'],waste:'none',cam:[4.6,1.2],
-ctrls:[{id:'k',t:'s',l:'결정 구조',o:STR.map(x=>x.n),v:0},{id:'big',t:'g',l:'2×2×2로 확장',v:false}],
-read:s=>{const x=STR[s.c.k];return[['단위세포 속 입자',x.N],['배위수',x.cn+''],['공간 채움률',x.pf+' %'],['예',x.ex]]},
-mission:'구조를 바꿔 가며 돌려 보고 3가지 이상 기록하세요. 꼭짓점 입자는 1/8, 면 입자는 1/2만 단위세포에 속한다는 점을 생각하며 세어 봐요.',
-rec:{x:'구조',y:['채움률 (%)'],uniq:1,get:s=>[STR[s.c.k].n,STR[s.c.k].pf]},need:3,
-viz:s=>({crystal:{k:STR[s.c.k].k,big:!!s.c.big},meter:STR[s.c.k].n}),
+ctrls:[{id:'k',t:'s',l:'결정 구조',o:STR.map(x=>x.n),v:0},{id:'m',t:'s',l:'예시 물질',o:s=>STR[s.c.k].ms.map(m=>`${m.n} (${m.f})`),v:0},{id:'big',t:'g',l:'2×2×2로 확장',v:false}],on:(s,id)=>{if(id==='k')s.c.m=0},
+read:s=>{const x=STR[s.c.k],m=crM(s);return[['예시 물질',`${m.n} (${m.f})`],['단위세포 속 입자',x.N],['배위수',x.cn+''],['공간 채움률',x.pf+' %'],['격자 상수 a',m.a+' pm'],[x.ion?'양이온 + 음이온 반지름':'원자 반지름 (a로 계산)',Math.round(crR(x,m))+' pm'],['밀도 (계산)',crRho(x,m).toFixed(2)+' g/cm³']]},
+mission:'구조와 예시 물질을 바꿔 가며 돌려 보고 서로 다른 물질을 4가지 이상 기록하세요. 같은 구조라도 물질마다 격자 상수와 밀도가 달라요. 꼭짓점 입자는 1/8, 모서리 입자는 1/4, 면 입자는 1/2만 단위세포에 속해요.',
+rec:{x:'물질',y:['밀도 (g/cm³)'],uniq:1,get:s=>{const x=STR[s.c.k],m=crM(s);return[m.f,+crRho(x,m).toFixed(2)]}},need:4,
+viz:s=>({crystal:{k:STR[s.c.k].k,big:!!s.c.big,c:crM(s).c},meter:`${STR[s.c.k].n} · ${crM(s).f}`}),
 quiz:[{t:'num',q:'면심 입방 단위세포에 들어 있는 원자 수는? (꼭짓점 1/8개, 면 중심 1/2개)',ans:4,tol:0,u:'개',ex:'8 × 1/8 + 6 × 1/2 = 1 + 3 = 4개'},
-{q:'배위수가 가장 큰 구조는?',o:['면심 입방','체심 입방','단순 입방'],a:0,ex:'면심 입방은 한 원자를 12개가 둘러싸서 가장 빽빽해요 (채움률 74%).'}]});
+{q:'배위수가 가장 큰 구조는?',o:['면심 입방','체심 입방','단순 입방'],a:0,ex:'면심 입방은 한 원자를 12개가 둘러싸서 가장 빽빽해요 (채움률 74%).'},
+{q:'금(Au)과 알루미늄(Al)은 둘 다 면심 입방이고 격자 상수도 거의 같아요. 그런데 금의 밀도가 약 7배 큰 까닭은?',o:['금 원자의 몰 질량이 훨씬 커서','금의 배위수가 더 커서','금의 단위세포에 원자가 더 많이 들어 있어서'],a:0,ex:'단위세포 부피와 원자 수(4개)는 거의 같아요. 밀도 = (단위세포 속 원자 수 × 몰 질량) ÷ (아보가드로수 × a³)이라 몰 질량(197 대 27)이 차이를 만들어요.'},
+{q:'염화 세슘형에서 Cs⁺ 하나를 둘러싼 Cl⁻의 수는?',o:['8개','6개','12개'],a:0,ex:'Cs⁺는 정육면체의 몸 중심에 있고 꼭짓점 8개의 Cl⁻에 둘러싸여요. 염화 나트륨형(배위수 6)보다 큰 양이온이 들어갈 때 나타나요.'}]});
 
 const cvk=s=>.6*s.c.C;
 const fitk=tr=>{const L=lin(tr.filter(p=>p[1]>.02).map(p=>[p[0],Math.log(p[1])]));return L?-L.a:0};
@@ -760,7 +771,7 @@ cur:s=>s.c.on?2:s.recs.length?4:1,lab:s=>[['vessel',CSUB[s.c.sub][0]],['power','
 t2:{mat:[['비커 속 용액','1 M 염산 (HCl) 20.0 mL + 지시약 2~3방울'],['뷰렛 속 시약','1 M 수산화 나트륨 (NaOH) 수용액 40 mL'],['지시약','BTB 용액 또는 페놀프탈레인 용액'],['기구','온도계, 유리 막대, 뷰렛과 스탠드']],
 proc:['비커에 1 M 염산 20.0 mL를 넣고 지시약을 2~3방울 떨어뜨려요.','처음 온도(20 °C)를 기록해요.','뷰렛 꼭지를 열어 NaOH 수용액을 넣어요 (1 mL 또는 5 mL).','유리 막대로 저어 고르게 섞어요.','온도계 눈금이 멈추면 온도와 지시약 색을 기록해요.','NaOH가 40 mL가 될 때까지 3~5단계를 되풀이해요.'],
 cur:s=>!s.recs.length?1:s.unm?3:!s.recs.some(r=>r[0]===s.V)?4:2,
-lab:s=>[['vessel','1 M HCl 20 mL + '+(s.c.ind?'페놀프탈레인':'BTB')],['burette','1 M NaOH']],mixer:{k:'rod',adds:['a1','a5'],hide:['지시약 색']}},
+lab:s=>[['vessel',s.prep>0?'1 M HCl 20 mL'+(s.prep>1?' + '+(s.c.ind?'페놀프탈레인':'BTB'):''):'빈 비커'],['burette','1 M NaOH']],mixer:{k:'rod',adds:['a1','a5'],hide:['지시약 색']}},
 t3:{mat:[['비커 속 물질','산화 칼슘 (CaO) 가루 5~40 g'],['넣는 물','증류수 20~120 mL (20 °C)'],['기구','온도계, 눈금 실린더, 전자저울, 내열 장갑']],
 proc:['전자저울로 산화 칼슘의 질량을 재어 비커에 넣어요.','눈금 실린더로 물의 부피를 재요.','물을 붓고 바로 온도계를 꽂아요.','5~10초 간격으로 온도를 기록해요.','최고 온도가 60~90 °C인지 확인하고, 아니면 양을 바꿔 다시 설계해요.'],
 cur:s=>!s.poured?2:s.recs.length<5?3:4,lab:s=>[['vessel',`CaO ${s.c.m} g + 물 ${s.c.w} mL`]]},
@@ -798,7 +809,7 @@ proc:['플라스크에 과산화 수소 수용액 5.0 mL를 넣고 중탕으로 
 cur:s=>!s.run&&!s.tr.length?2:s.t<3?3:4,lab:s=>[['vessel',`H₂O₂ ${s.c.c}% + ${CAT[s.c.cat][3]}`],['syringe','모인 산소']]},
 r1:{mat:[['플라스크 속 용액','0.100 M 아세트산 (CH₃COOH) 또는 0.100 M 염산 (HCl) 25.0 mL + 지시약 2~3방울'],['뷰렛 속 시약','0.100 M 수산화 나트륨 (NaOH) 표준 용액 50 mL'],['측정','pH 4, 7, 10 완충 용액으로 보정한 pH 미터']],
 proc:['pH 미터를 완충 용액으로 보정해요.','피펫으로 산 25.0 mL를 플라스크에 넣고 지시약과 pH 전극을 넣어요.','처음 pH를 기록해요.','NaOH를 넣어요. 중화점 근처에서는 0.2 mL씩 넣어요.','플라스크를 흔들어 섞으면 안정된 pH가 기록돼요.','30 mL를 넘을 때까지 4~5단계를 되풀이하고 적정 곡선을 그려요.'],
-cur:s=>!s.recs.length?2:s.unm?4:3,lab:s=>[['vessel',`0.100 M ${s.c.acid?'CH₃COOH':'HCl'} 25 mL`],['burette','0.100 M NaOH']],mixer:{k:'swirl',adds:['a02','a1','a5'],hide:['pH','지시약 색']}},
+cur:s=>!s.recs.length?2:s.unm?4:3,lab:s=>[['vessel',s.prep>1?`0.100 M ${s.c.acid?'CH₃COOH':'HCl'} 25 mL`+(s.prep>2?' + '+['페놀프탈레인','메틸 오렌지','BTB'][s.c.ind]:''):'빈 플라스크'],['burette','0.100 M NaOH']],mixer:{k:'swirl',adds:['a02','a1','a5'],hide:['pH','지시약 색']}},
 r2:{mat:[['왼쪽 비커','증류수 50 mL'],['오른쪽 비커','완충 용액 50 mL (0.1 M 아세트산 + 0.1 M 아세트산 나트륨)'],['넣는 시약','0.1 M 염산, 0.1 M 수산화 나트륨 (피펫으로 1 mL씩)'],['측정','pH 미터, 만능 지시약']],
 proc:['두 비커의 처음 pH를 재어 기록해요.','두 비커에 0.1 M 염산을 1 mL씩 똑같이 넣고 저은 뒤 pH를 재요.','3 mL가 될 때까지 되풀이해요.','처음부터 다시 시작해 0.1 M NaOH로 같은 과정을 해요.','두 용액의 pH 변화 폭을 비교해요.'],
 cur:s=>!s.recs.length?0:s.hb?3:s.ha<3?1:3,lab:()=>[['cellL','증류수'],['cellR','완충 용액']]},
@@ -814,8 +825,8 @@ proc:['깨끗이 씻은 시험관에 시료를 2 mL씩 넣어요.','각 시험�
 cur:s=>[1,2,2,3][s.st[s.c.sel]],lab:s=>[['tube',TUB[s.c.sel][0]]]},
 a1:{mat:[['모형','상자 속 기체 분자 160개 (3D 시뮬레이션)'],['조절','온도 100~1000 K, 기체 He, N₂, CO₂, Xe']],
 proc:['질소, 300 K에서 분자의 움직임과 분포 곡선을 관찰해요.','기체는 그대로 두고 온도만 높여 곡선을 비교해요.','온도는 그대로 두고 기체만 바꿔 비교해요.','조건마다 최빈 속력을 기록해요.'],cur:s=>Math.min(3,s.recs.length)},
-a2:{mat:[['모형','단순 입방, 체심 입방, 면심 입방, 염화 나트륨형 결정의 3D 모형'],['조절','단위세포 1개 또는 2×2×2 확장']],
-proc:['단위세포를 돌려 보며 꼭짓점, 면 중심, 몸 중심 입자를 찾아요.','입자가 단위세포에 속하는 비율 (1/8, 1/2, 1)로 입자 수를 세요.','2×2×2로 넓혀 한 입자를 둘러싼 이웃 수 (배위수)를 세요.','채움률을 기록하고 구조를 바꿔 비교해요.'],cur:s=>s.c.big?2:s.recs.length?3:0},
+a2:{mat:[['모형','단순 입방, 체심 입방, 면심 입방, 염화 나트륨형, 염화 세슘형 결정의 3D 모형'],['예시 물질','구조마다 실제 금속·이온 결정 1~5가지 (격자 상수 포함)'],['조절','단위세포 1개 또는 2×2×2 확장']],
+proc:['단위세포를 돌려 보며 꼭짓점, 면 중심, 몸 중심 입자를 찾아요.','입자가 단위세포에 속하는 비율 (1/8, 1/2, 1)로 입자 수를 세요.','2×2×2로 넓혀 한 입자를 둘러싼 이웃 수 (배위수)를 세요.','예시 물질을 바꿔 격자 상수와 밀도를 보고, 구조와 물질을 바꿔 가며 기록해 비교해요.'],cur:s=>s.c.big?2:s.recs.length?3:0},
 a3:{mat:[['비커 속 용액','크리스탈 바이올렛 수용액 (약 2.5×10⁻⁵ M) 10 mL'],['넣는 시약','수산화 나트륨 수용액 0.02~0.10 M 10 mL'],['측정','분광 광도계 (590 nm), 초시계']],
 proc:['분광 광도계를 590 nm에 맞추고 증류수로 영점을 잡아요.','크리스탈 바이올렛 용액과 NaOH 용액을 섞으며 초시계를 눌러요.','일정 시간마다 흡광도를 재요 (자동 측정).','A–t, ln A–t, 1/A–t 그래프를 그려 직선인 것을 찾아요.','k′를 기록하고 NaOH 농도를 바꿔 되풀이해요.'],
 cur:s=>s.run?2:s.tr.length>10?(s.recs.some(r=>r[0]===s.c.C)?4:3):1,lab:s=>[['vessel',`크리스탈 바이올렛 + ${s.c.C} M NaOH`]]},
@@ -830,7 +841,7 @@ t1:{prep:[{l:'비커에 시료 넣기',t:'비커에 고른 시료를 넣어요. 
 proc:['전원을 연결하고 전구 밝기와 전류를 읽어 기록해요.','전원을 끄고 전극을 증류수로 씻어 닦아요.','다른 시료로 바꿔 같은 과정을 되풀이해요.'],cur:s=>s.c.on?0:rcd(s)?2:0,
 rq:[{q:'고체 염화 나트륨과 비교하려고 함께 준비해야 할 시료는?',o:['염화 나트륨 수용액','설탕 고체','증류수'],a:0,ex:'같은 물질을 고체와 수용액 상태로 비교해야 상태에 따른 차이를 알 수 있어요.'},{q:'공유 결합 물질의 예로 준비할 시료는?',o:['설탕','염화 칼슘','염화 나트륨'],a:0,ex:'설탕은 분자로 이루어진 공유 결합 물질이고, 염화 칼슘과 염화 나트륨은 이온 결합 물질이에요.'}],
 wx:'사용한 시료는 염화 나트륨, 염화 칼슘, 설탕, 증류수뿐이에요. 모두 독성이 거의 없어서 묽은 수용액은 물을 많이 흘려 희석해 버려요. 남은 고체 시료는 고체 폐기물 통에 따로 모아요. 학교마다 기준이 다르니 지침을 먼저 확인해요.'},
-t2:{prep:[{l:'비커에 염산 넣기',t:'비커에 1 M 염산 20.0 mL를 넣어요.',k:'liq'},{l:'지시약 떨어뜨리기',t:'비커에 지시약(BTB 또는 페놀프탈레인)을 2~3방울 떨어뜨려요.',k:'ind'},{l:'뷰렛에 NaOH 채우기',t:'뷰렛에 1 M 수산화 나트륨 수용액을 채우고 처음 눈금을 읽어요.',k:'burette'},{l:'온도계 꽂기',t:'온도계를 비커에 꽂아요.',k:'thermo'}],
+t2:{prep:[{l:'비커에 염산 넣기',t:'비커에 1 M 염산 20.0 mL를 넣어요.',k:'liq'},{l:'지시약 떨어뜨리기',t:'비커에 떨어뜨릴 지시약을 골라 2~3방울 넣어요.',k:'ind',pick:'ind'},{l:'뷰렛에 NaOH 채우기',t:'뷰렛에 1 M 수산화 나트륨 수용액을 채우고 처음 눈금을 읽어요.',k:'burette'},{l:'온도계 꽂기',t:'온도계를 비커에 꽂아요.',k:'thermo'}],
 proc:['처음 온도(20 °C)를 기록해요.','뷰렛 꼭지를 열어 NaOH 수용액을 넣어요 (1 mL 또는 5 mL).','유리 막대로 저어 고르게 섞어요.','온도계 눈금이 멈추면 온도와 지시약 색을 기록해요.','NaOH가 40 mL가 될 때까지 넣기, 젓기, 기록하기를 되풀이해요.'],
 cur:s=>!rcd(s)?0:s.unm?2:!s.recs.some(r=>r[0]===s.V)?3:1,
 rq:[{q:'수산화 나트륨 수용액을 1 mL씩 정확하게 넣으려면 어디에 담아야 할까요?',o:['뷰렛','비커','온도계'],a:0,ex:'뷰렛은 꼭지로 넣는 양을 조절하고, 눈금으로 넣은 부피를 읽을 수 있어요.'},{q:'중화가 일어나는 순간을 색으로 보려면 비커의 염산에 무엇을 넣어야 할까요?',o:['지시약 (BTB 용액)','수산화 나트륨 고체','설탕'],a:0,ex:'지시약은 용액의 성질이 산성에서 중성, 염기성으로 바뀔 때 색이 바뀌어요.'}],
@@ -884,7 +895,7 @@ m4:{prep:[{l:'과산화 수소 넣기',t:'플라스크에 과산화 수소 수�
 proc:['촉매를 넣고 곧바로 마개를 닫으며 초시계를 눌러요.','처음 몇 초 동안 모인 산소의 부피로 초기 속도를 구해 기록해요.','조건을 하나만 바꿔 되풀이해요 (농도, 온도, 촉매).'],cur:s=>!s.run&&!s.tr.length?0:s.t<3?1:2,
 rq:[{q:'분해되는 반응물로 플라스크에 넣을 것은?',o:['과산화 수소 수용액','이산화 망가니즈','물'],a:0,ex:'과산화 수소가 물과 산소로 분해되는 반응이에요.'},{q:'이 반응을 빠르게 하는 촉매로 쓸 수 있는 것은?',o:['이산화 망가니즈','설탕','식초'],a:0,ex:'이산화 망가니즈, 아이오딘화 칼륨, 감자즙 속 카탈레이스가 촉매로 쓰여요.'},{q:'발생한 산소의 부피는 무엇으로 잴까요?',o:['플라스크에 연결한 기체 주사기','온도계','전자저울'],a:0,ex:'기체가 생기면 주사기의 피스톤이 밀려나며 눈금으로 부피를 읽을 수 있어요.'}],
 wx:'이산화 망가니즈는 금속(망가니즈)을 포함한 물질이라 중금속 폐액 통에 모아요. 촉매를 여러 가지 썼다면 섞인 용액을 모두 같은 통에 넣어요. 남은 과산화 수소는 물로 묽혀 함께 넣어요.'},
-r1:{prep:[{l:'pH 미터 보정',t:'pH 미터를 pH 4, 7, 10 완충 용액으로 보정해요.',k:'none'},{l:'플라스크에 산 넣기',t:'피펫으로 0.100 M 산 25.0 mL를 플라스크에 넣고 지시약을 2~3방울 떨어뜨려요.',k:'liq'},{l:'뷰렛에 NaOH 채우기',t:'뷰렛에 0.100 M NaOH 표준 용액을 채우고 처음 눈금을 읽어요.',k:'burette'}],
+r1:{prep:[{l:'pH 미터 보정',t:'pH 미터를 pH 4, 7, 10 완충 용액으로 보정해요.',k:'none'},{l:'플라스크에 산 넣기',t:'적정할 산을 골라 피펫으로 0.100 M 산 25.0 mL를 플라스크에 넣어요.',k:'liq',pick:'acid'},{l:'지시약 떨어뜨리기',t:'플라스크에 떨어뜨릴 지시약을 골라 2~3방울 넣어요.',k:'ind',pick:'ind'},{l:'뷰렛에 NaOH 채우기',t:'뷰렛에 0.100 M NaOH 표준 용액을 채우고 처음 눈금을 읽어요.',k:'burette'}],
 proc:['pH 전극을 넣고 처음 pH를 기록해요.','NaOH를 넣어요. 중화점 근처에서는 0.2 mL씩 넣어요.','플라스크를 흔들어 섞으면 안정된 pH가 기록돼요.','30 mL를 넘을 때까지 넣기와 섞기를 되풀이하고 적정 곡선을 그려요.'],cur:s=>!rcd(s)?0:s.unm?2:1,
 rq:[{q:'산을 염기로 적정해 적정 곡선을 그려요. 플라스크에 담을 용액은?',o:['0.100 M 아세트산 (또는 염산)','0.100 M NaOH','pH 4 완충 용액'],a:0,ex:'적정되는 쪽(산)을 정확한 부피로 플라스크에 넣어요.'},{q:'그렇다면 뷰렛에 채울 용액은?',o:['0.100 M NaOH','0.100 M 아세트산','증류수'],a:0,ex:'넣는 쪽(염기)은 부피를 읽을 수 있는 뷰렛에 넣어요.'},{q:'pH 미터를 쓰기 전에 하는 일은?',o:['완충 용액으로 보정한다','염산에 담가 둔다','가열한다'],a:0,ex:'pH를 아는 완충 용액으로 보정해야 정확한 값을 읽을 수 있어요.'}],
 wx:'적정한 용액에는 산, 염기, 그리고 그 염이 섞여 있어요. 중화한 뒤 산·염기 폐액 통에 모아요. pH 전극은 증류수로 헹군 뒤 보관액에 꽂아 둬요.'},
@@ -917,6 +928,7 @@ cur:s=>s.run?0:s.res?(s.recs.some(r=>r[0]===+f(1000/(s.c.T+273.15),3))?2:1):0,
 rq:[{q:'황 앙금이 생겨 X 표시를 가리게 하는 두 반응물은?',o:['싸이오황산 나트륨 수용액과 염산','설탕물과 염산','수산화 나트륨과 물'],a:0,ex:'싸이오황산 이온이 산과 반응해 노란 황 앙금이 생겨요.'},{q:'반응에서 이산화 황(SO₂) 기체가 생겨요. 어디에서 실험해야 할까요?',o:['흄 후드 안','밀폐된 상자 안','교실 뒤편'],a:0,ex:'이산화 황은 자극성 기체라 흄 후드에서 다뤄요.'}],
 wx:'반응 뒤 용액에는 남은 염산과 황 앙금이 들어 있어요. 산·염기 폐액 통에 모으고, 이산화 황 냄새가 퍼지지 않도록 흄 후드 안에서 처리해요.'}};
 E.forEach(e=>Object.assign(e,D2[e.id]||{}));
+const IND={'BTB 용액':'산성 노란색 · 중성 초록색 · 염기성 파란색','BTB':'산성 노란색 · 중성 초록색 · 염기성 파란색','페놀프탈레인 용액':'pH 8.2 아래 무색 · 위로 붉은색','페놀프탈레인':'pH 8.2 아래 무색 · 위로 붉은색','메틸 오렌지':'pH 3.1 아래 빨간색 · 4.4 위로 노란색'};
 const fullProc=e=>[...(e.prep||[]).map(p=>p.t),...(e.proc||[])];
 
 /* ---------- save ---------- */
@@ -973,8 +985,8 @@ function closeLab(){if(!L.open)return;if(L.cls){joined=false;pubClear()}L.open=f
 $('#back').addEventListener('click',()=>{const c=L.cls;closeLab();showTab(c?'class':location.hash.slice(1)||'common')});
 const setScore=d=>{L.score=Math.max(0,L.score+d);$('#scv').textContent='점수 '+L.score};
 
-function ctrlHTML(exp,s){const cs=exp.ctrls||[];const rs=cs.filter(c=>c.t==='r'||c.t==='s'),bs=cs.filter(c=>c.t==='b'||c.t==='g');
-return rs.map(c=>c.t==='r'?`<label>${c.l} <b id="v_${c.id}">${s.c[c.id]} ${c.u}</b><input type="range" data-c="${c.id}" min="${c.min}" max="${c.max}" step="${c.st}" value="${s.c[c.id]}"></label>`:`<label>${c.l}<select data-c="${c.id}">${c.o.map((o,i)=>`<option value="${i}"${i===s.c[c.id]?' selected':''}>${o}</option>`).join('')}</select></label>`).join('')
+function ctrlHTML(exp,s){const pk=(exp.prep||[]).map(p=>p.pick).filter(Boolean);const cs=(exp.ctrls||[]).filter(c=>!pk.includes(c.id));const fx=pk.map(id=>{const c=exp.ctrls.find(x=>x.id===id);return`<p class="fixed">${c.l}: <b>${c.o[s.c[id]]}</b> <span class="mut">(바꾸려면 실험을 다시 해요)</span></p>`}).join('');const rs=cs.filter(c=>c.t==='r'||c.t==='s'),bs=cs.filter(c=>c.t==='b'||c.t==='g');
+return fx+rs.map(c=>c.t==='r'?`<label>${c.l} <b id="v_${c.id}">${s.c[c.id]} ${c.u}</b><input type="range" data-c="${c.id}" min="${c.min}" max="${c.max}" step="${c.st}" value="${s.c[c.id]}"></label>`:`<label>${c.l}<select data-c="${c.id}">${(typeof c.o==='function'?c.o(s):c.o).map((o,i)=>`<option value="${i}"${i===s.c[c.id]?' selected':''}>${o}</option>`).join('')}</select></label>`).join('')
 +(bs.length||exp.mixer?`<div class="btns">${exp.mixer?`<button class="b" data-act="_mix" id="mixb">${exp.mixer.k==='swirl'?'플라스크 흔들기':'유리 막대로 젓기'}</button>`:''}${bs.map(c=>c.t==='b'?`<button class="b" data-act="${c.id}">${c.l}</button>`:`<button class="b" data-tog="${c.id}" aria-pressed="${!!s.c[c.id]}">${c.l}</button>`).join('')}</div>`:'')}
 
 const stageDone=()=>L.p===4&&L.cls?L.ak===L.k:!!L.dn[L.p];
@@ -993,7 +1005,7 @@ if(!Q.length)h+=`<p>이 활동은 시약 없이 컴퓨터 모형으로 탐구해
 else{h+=`<div class="goalbox"><b>실험 목표</b>${exp.goal}</div><p class="mut">실험 목표를 생각하며 어떤 시약을 어디에 넣어야 할지 추리해 보세요. 틀리면 −5점이에요.</p>`+Q.map((q,i)=>`<div class="q"><p class="qq">${i+1}. ${q.q}</p><div class="opts">${q.o.map((o,j)=>{const ok=L.rgOk[i]&&j===q.a,bad=(L.rgBad[i]||[]).includes(j);return`<button class="opt rgo${ok?' ok':bad?' bad':''}" data-i="${i}" data-j="${j}"${ok||bad||L.rgOk[i]?' disabled':''}>${o}</button>`}).join('')}</div>${L.rgOk[i]?`<p class="ex">정답이에요. ${q.ex}</p>`:''}</div>`).join('');if(L.rgOk.filter(Boolean).length===Q.length)h+=nx('실험 과정으로')}}
 else if(p===4){const FP=fullProc(exp);if(C){const k=clamp(L.k||0,0,FP.length-1);h+=`<h3>실험 과정 ${k+1} / ${FP.length}</h3><p class="mut">선생님 설명을 들으며 한 단계씩 확인해요.</p><ol class="proc">${FP.slice(0,k+1).map((x,i)=>`<li class="${i===k?'on':'dn'}">${x}</li>`).join('')}</ol>${L.ak===k?'':'<button class="b go" id="ackk">이해했어요</button>'}`}
 else h+=`<h3>실험 과정</h3><p class="mut">아래 순서대로 실험해요. 다음 단계에서는 1번 준비부터 직접 하나씩 해요.</p>${matH(exp)}${procH(exp,-1)}${nx('실험 시작')}`}
-else if(p===5&&exp.prep&&s.prep<exp.prep.length)h+=`<div class="now"><span>지금 할 일 · ${s.prep+1}/${fullProc(exp).length}단계</span><b>${exp.prep[s.prep].t}</b></div><h3>실험 준비</h3><p class="mut">순서대로 눌러 실험대를 준비해요. 3D 화면에서 시약과 기구가 하나씩 채워져요.</p><div class="preps">${exp.prep.map((q,i)=>`<button class="b${i===s.prep?' go':''}" data-prep="${i}"${i!==s.prep?' disabled':''}>${i<s.prep?'✓ ':''}${i+1}. ${q.l}</button>`).join('')}</div><details class="more" open><summary>실험 과정과 준비물</summary>${matH(exp)}<div id="proc">${procH(exp,s.prep)}</div></details>`;
+else if(p===5&&exp.prep&&s.prep<exp.prep.length)h+=`<div class="now"><span>지금 할 일 · ${s.prep+1}/${fullProc(exp).length}단계</span><b>${exp.prep[s.prep].t}</b></div><h3>실험 준비</h3><p class="mut">순서대로 눌러 실험대를 준비해요. 3D 화면에서 시약과 기구가 하나씩 채워져요.</p><div class="preps">${exp.prep.map((q,i)=>{const pc=q.pick&&exp.ctrls.find(c=>c.id===q.pick);const pv=pc&&i<s.prep?` · ${pc.o[s.c[q.pick]]}`:'';return i===s.prep&&pc?`<div class="pick"><p><b>${i+1}. ${q.l}</b> · ${pc.l}을(를) 골라요.</p>${pc.o.map((o,j)=>`<button class="b" data-pick="${q.pick}" data-v="${j}"><b>${o}</b>${IND[o]?`<span>${IND[o]}</span>`:''}</button>`).join('')}</div>`:`<button class="b${i===s.prep?' go':''}" data-prep="${i}"${i!==s.prep?' disabled':''}>${i<s.prep?'✓ ':''}${i+1}. ${q.l}${pv}</button>`}).join('')}</div><details class="more" open><summary>실험 과정과 준비물</summary>${matH(exp)}<div id="proc">${procH(exp,s.prep)}</div></details>`;
 else if(p===5)h+=`<div class="now" id="now"></div><div class="ctrls" id="ctrls">${ctrlHTML(exp,s)}</div><div class="recrow"><button class="b go" id="recb">기록하기</button><span id="recn" class="mut"></span></div><div class="mis" id="mis"></div><div class="reads" id="reads"></div><details class="more" open><summary>실험 과정과 준비물</summary>${matH(exp)}<div id="proc">${procH(exp,-1)}</div></details><canvas id="gr" style="height:${exp.gh||230}px"></canvas><div class="scroll"><table id="rt"></table></div>${C?'':'<button class="b go" id="nextb" data-next disabled>결과 분석으로</button>'}`;
 else if(p===6)h+=`<h3>내 데이터로 분석해요</h3><canvas id="gr" style="height:${exp.gh||230}px"></canvas><div class="scroll"><table id="rt"></table></div>`+exp.quiz.map((q,i)=>`<div class="q"><p class="qq">${i+1}. ${q.q}</p>${q.t==='num'?`<form class="numf" data-i="${i}"><input id="n${i}" inputmode="decimal" placeholder="숫자 입력" aria-label="답"><span>${q.u||''}</span><button class="b go">확인</button></form>`:`<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>`}<p class="ex" id="ex${i}" hidden></p></div>`).join('')+(C?'':`<button class="b go" id="nextb" data-next hidden>정리·폐기로</button>`);
 else if(!L.fin)h+=`<h3>남은 용액은 어디로 보낼까요?</h3><p class="mut">실험이 끝나면 폐액을 종류별로 나눠 버리고 기구를 씻어 정리해요. 시약을 여러 가지 썼다면 가장 조심해야 하는 성분에 맞춰 버려요 (중금속 → 유기물 → 산·염기 → 해가 없는 수용액 순서).</p><div class="waste">${Object.keys(WASTE).map(k=>`<button data-w="${k}"${(L.wbad||[]).includes(k)?' disabled':''}>${WASTE[k][0]}<span>${WASTE[k][1]}</span></button>`).join('')}</div>${L.wmsg?`<p class="ex">${L.wmsg}</p>`:''}`;
@@ -1071,11 +1083,12 @@ if(t.id==='recb'){doRec(false);return}
 if(t.classList.contains('opt')){const i=+t.dataset.i;if(L.ans[i]!==undefined)return;const q=exp.quiz[i],a=typeof q.a==='function'?q.a(s):q.a,j=+t.dataset.j,ok=j===a;L.ans[i]=ok;L.ansv[i]=j;if(!ok)setScore(-15);
 t.parentElement.querySelectorAll('.opt').forEach((b,jj)=>{b.disabled=true;if(jj===a)b.classList.add('ok');else if(b===t)b.classList.add('bad')});showEx(i,ok);return}
 if(t.dataset.w){const k=t.dataset.w;if(k===exp.waste){L.fin=true;L.wmsg='';if(C)L.dn[7]=true;const st=L.score>=90?3:L.score>=70?2:1;save.xp+=L.score;save.best[exp.id]=Math.max(save.best[exp.id]||0,st);persist();hdr();renderPanel()}else{setScore(-15);(L.wbad=L.wbad||[]).push(k);L.wmsg=`${WASTE[k][0]}은(는) 알맞지 않아요. (−15) 이 실험의 폐액은 ${WASTE[exp.waste][0]}에 버려요. ${exp.wx||''}`;renderPanel();if(C)pubP()}return}
+if(t.dataset.pick!=null){const q=exp.prep[s.prep];if(q&&q.pick===t.dataset.pick){s.c[q.pick]=+t.dataset.v;if(exp.on)exp.on(s,q.pick);s.prep++;toast(`${exp.ctrls.find(c=>c.id===q.pick).o[s.c[q.pick]]}을(를) 골랐어요.`);renderPanel()}return}
 if(t.dataset.prep!=null){if(+t.dataset.prep===s.prep){s.prep++;toast(s.prep<exp.prep.length?'완료! 다음 준비를 해요.':'준비 끝! 이제 실험을 시작해요.');renderPanel()}return}
 if(t.id==='again'){Object.assign(L,{s:newS(exp),p:5,score:100,ans:{},ansv:{},fin:false,ci:-2,wbad:[],wmsg:''});setScore(0);renderPanel();scrollTo(0,0);return}
 if(t.id==='restart'){openLab(exp.id);return}
 if(t.id==='tolist'){closeLab();showTab(location.hash.slice(1)||exp.sub)}});
-pb.addEventListener('input',e=>{const t=e.target;if(!t.dataset.c||!L.open)return;const{exp,s}=L,id=t.dataset.c;s.c[id]=Number(t.value);const c=exp.ctrls.find(x=>x.id===id);if(c.t==='r')$('#v_'+id).textContent=`${s.c[id]} ${c.u}`;if(exp.on)exp.on(s,id);tick()});
+pb.addEventListener('input',e=>{const t=e.target;if(!t.dataset.c||!L.open)return;const{exp,s}=L,id=t.dataset.c;s.c[id]=Number(t.value);const c=exp.ctrls.find(x=>x.id===id);if(c.t==='r')$('#v_'+id).textContent=`${s.c[id]} ${c.u}`;if(exp.on)exp.on(s,id);if(c.t==='s'&&exp.ctrls.some(x=>typeof x.o==='function'&&x.id!==id)){const cb=$('#ctrls');if(cb)cb.innerHTML=ctrlHTML(exp,s)}tick()});
 pb.addEventListener('submit',e=>{e.preventDefault();const fm=e.target;if(!fm.classList.contains('numf'))return;const i=+fm.dataset.i;if(L.ans[i]!==undefined)return;const{exp,s}=L,q=exp.quiz[i];
 const v=parseFloat(String($('#n'+i).value).replace(',','.').replace('−','-'));if(!Number.isFinite(v)){toast('숫자를 입력하세요.');return}
 const tg=typeof q.ans==='function'?q.ans(s):q.ans,ok=q.tol?Math.abs(v-tg)<=Math.abs(tg)*q.tol:Math.round(v)===tg;L.ans[i]=ok;L.ansv[i]=v;if(!ok)setScore(-15);
@@ -1184,9 +1197,9 @@ const gs=()=>Math.sqrt(-2*Math.log(Math.random()+1e-9))*Math.cos(6.2832*Math.ran
 pa.P=Array.from({length:NP},()=>({p:[nz(.88),nz(.88),nz(.88)],v:[gs()/1.414,gs()/1.414,gs()/1.414]}));
 // crystal
 const cr=grp(0,1.2,0);O.crystal=cr;cr.key='';
-function buildCr(k,big){cr.clear();cr.key=k+big;const n=big?2:1,a=.9,S={},corner=[];for(const x of[0,1])for(const y of[0,1])for(const z of[0,1])corner.push([x,y,z]);
+function buildCr(k,big,cc){cc=cc||[];cr.clear();cr.key=k+big+cc.join();const n=big?2:1,a=.9,S={},corner=[];for(const x of[0,1])for(const y of[0,1])for(const z of[0,1])corner.push([x,y,z]);
 const face=[[.5,.5,0],[.5,0,.5],[0,.5,.5],[.5,.5,1],[.5,1,.5],[1,.5,.5]],edge=[];for(const i of[0,1,2])for(const u of[0,1])for(const v of[0,1]){const p=[u,v];p.splice(i,0,.5);edge.push(p)}
-const T1={sc:[[corner,.26,0x9aa5b1]],bcc:[[corner.concat([[.5,.5,.5]]),.22,0x7f9cc9]],fcc:[[corner.concat(face),.19,0xd08a4f]],nacl:[[corner.concat(face),.24,0x4fbf6e],[edge.concat([[.5,.5,.5]]),.14,0x8e7cff]]}[k];
+const T1={sc:[[corner,.26,cc[0]||0x9aa5b1]],bcc:[[corner.concat([[.5,.5,.5]]),.22,cc[0]||0x7f9cc9]],fcc:[[corner.concat(face),.19,cc[0]||0xd08a4f]],nacl:[[corner.concat(face),.24,cc[0]||0x4fbf6e],[edge.concat([[.5,.5,.5]]),.14,cc[1]||0x8e7cff]],cscl:[[corner,.2,cc[0]||0x4fbf6e],[[[.5,.5,.5]],.19,cc[1]||0x5ec8ff]]}[k];
 const off=-n*a/2,eg=new T.EdgesGeometry(new T.BoxGeometry(a,a,a)),lm=new T.LineBasicMaterial({color:0xb9c6d4});
 for(let i=0;i<n;i++)for(let j=0;j<n;j++)for(let l=0;l<n;l++){const e=new T.LineSegments(eg,lm);e.position.set(off+(i+.5)*a,off+(j+.5)*a,off+(l+.5)*a);cr.add(e);
 T1.forEach(([sites,rad,col])=>{const g=new T.SphereGeometry(rad,20,14),m=M(col,{roughness:.35});sites.forEach(p=>{const q=[p[0]+i,p[1]+j,p[2]+l],key=q.join(',')+col;if(S[key])return;S[key]=1;mesh(g,m,off+q[0]*a,off+q[1]*a,off+q[2]*a,cr)})})}}
@@ -1226,7 +1239,7 @@ if(v.cell){ce.visible=true;const c=v.cell;ce.l0.material.color.set(c.l);ce.l1.ma
 if(v.tubes){tu.visible=true;tu.t.forEach((g,i)=>{const q=v.tubes.list[i];g.position.y=i===v.tubes.sel?.15:0;const m=g.liq.material;m.color.set(q.c);m.opacity=q.op;m.metalness=q.mirror?1:0;m.roughness=q.mirror?.15:.25})}
 if(v.gas){gt.visible=true;const gh=v.gas.h*1.25;gt.g.scale.y=gh;gt.g.material.opacity=v.gas.op;gt.p.position.y=.26+gh+.03;gt.rod.position.y=gt.p.position.y+.4}
 if(v.particles){pa.visible=true;pm.color.set(v.particles.color);const sp=v.particles.speed*.6;pa.P.forEach((q,i)=>{for(let a=0;a<3;a++){q.p[a]+=q.v[a]*sp*dt;if(q.p[a]>.9){q.p[a]=.9;q.v[a]=-Math.abs(q.v[a])}if(q.p[a]<-.9){q.p[a]=-.9;q.v[a]=Math.abs(q.v[a])}}dm.position.set(q.p[0],q.p[1],q.p[2]);dm.updateMatrix();pa.im.setMatrixAt(i,dm.matrix)});pa.im.instanceMatrix.needsUpdate=true}
-if(v.crystal){cr.visible=true;if(cr.key!==v.crystal.k+v.crystal.big)buildCr(v.crystal.k,v.crystal.big);cr.rotation.y+=dt*.25;cr.rotation.x=.35}
+if(v.crystal){cr.visible=true;if(cr.key!==v.crystal.k+v.crystal.big+(v.crystal.c||[]).join())buildCr(v.crystal.k,v.crystal.big,v.crystal.c);cr.rotation.y+=dt*.25;cr.rotation.x=.35}
 if(v.cross!=null){cross.visible=true;cross.material.opacity=v.cross}
 if(v.bubbles>0&&V){const n=Math.round(v.bubbles*40);bub.forEach((b,i)=>{if(i>=n)return;if(b.y<vy||b.y>top){b.y=vy+.05+Math.random()*(top-vy)*.3;if(v.elec){b.x=(i%2?.22:-.22)+nz(.05);b.z=nz(.1)}else{const a=Math.random()*6.28,r=Math.random()*.32;b.x=Math.cos(a)*r;b.z=Math.sin(a)*r}}b.y+=b.s*dt;b.m.position.set(b.x,b.y,b.z);b.m.visible=b.y<top})}}
 
@@ -1337,7 +1350,7 @@ const GM=[
 {id:'orb',t:'오비탈 구름 탐험',sub:'고급 화학',std:'12고화01-01',hue:'#5aa2ff',d:'전자의 위치를 측정할 때마다 찍히는 점이 모여 오비탈 구름이 돼요. 파동 함수 그래프를 읽고, 구름 모양만 보고 오비탈을 맞혀요.'},
 {id:'ecfg',t:'전자 배치 퍼즐',sub:'고급 화학 · 통합과학',std:'12고화01-02',hue:'#ffb21a',d:'쌓음 원리, 파울리 배타 원리, 훈트 규칙을 지키며 오비탈 상자에 전자를 채워 원소의 바닥상태를 완성해요.'},
 {id:'vsepr',t:'분자 모양 추리',sub:'화학 · 고급 화학',std:'12화학02-03 · 12고화01-05',hue:'#3fcf82',d:'중심 원자의 전자쌍을 세어 분자 모양과 결합각을 추리하고 3D 모형으로 확인해요. 고급 단계에서는 혼성 오비탈까지 맞혀요.'},
-{id:'spec',t:'수소 스펙트럼 만들기',sub:'통합과학 · 고급 화학',std:'10통과1-02-01 · 12고화01-01',hue:'#b98cff',d:'전자를 높은 에너지 준위에서 낮은 준위로 떨어뜨려 목표 파장의 빛을 만들어요. 에너지가 띄엄띄엄(양자화) 있다는 뜻을 직접 확인해요.'}];
+{id:'spec',t:'스펙트럼 탐정',sub:'통합과학',std:'10통과1-02-01',hue:'#b98cff',d:'미지의 빛과 별빛의 선 스펙트럼을 원소 카드와 겹쳐 보며, 어떤 원소가 들어 있는지 시간 안에 찾아내요. 연속으로 맞히면 보너스!'}];
 save.gm=save.gm||{};
 function renderConcept(){const el=$('#concept');if(el.hidden)return;
 el.innerHTML=`<div class="band" style="background:#2a1f5c"><div class="wrap"><h2>개념 게임</h2><p>오비탈, 파동 함수, 전자 배치처럼 실험으로 직접 볼 수 없는 원자 속 세계를 게임으로 익혀요. 점수를 모으면 XP도 함께 쌓여요.</p></div></div>
@@ -1362,7 +1375,7 @@ const GH={};
 const DD={orb:['1s, 2s, 2p 오비탈 이름 맞히기','3s, 3p까지 · 구형 마디 수 문제 추가','3d까지 전부 · 마디면, 양자수 문제와 90% 경계선 화면'],
 ecfg:['수소부터 네온까지 (2주기) · 무작위 순서','나트륨부터 칼슘까지 (3주기, 4s) · 무작위 순서','전이 원소와 4p · 예외 배치 · 전자 수 표시 없음'],
 vsepr:['기본 분자 6개 · 비공유 전자쌍과 모양','다중 결합 화합물 포함 · 결합각까지','다원자 이온, C₂H₄, C₂H₂ 포함 · 혼성 오비탈까지'],
-spec:['가시광선(발머 계열)만 · 힌트 제공','자외선, 가시광선, 적외선 모두','파장만 보고 맞히기 · 방향 힌트 없음']};
+spec:['원소 1가지 · 카드 4장 · 30초','원소 2가지가 섞인 빛 · 카드 6장 · 45초','별빛의 흡수 스펙트럼 · 원소 2~3가지 · 카드 8장']};
 const dPick=go=>`<h3 style="margin-top:14px">난이도</h3><div class="dl">${DL.map(([k,n],i)=>`<button class="dbtn${GV.d===k?' on':''}" data-gx="dset" data-d="${k}"><b>${n}</b><span>${DD[GV.id][i]}</span></button>`).join('')}</div><button class="b go" data-gx="${go}">시작하기</button>`;
 GH.dset=t=>{GV.d=t.dataset.d;save.gd=save.gd||{};save.gd[GV.id]=GV.d;persist();if(GV.rr)GV.rr()};
 
@@ -1543,43 +1556,42 @@ Object.assign(GH,{vgo:()=>vsRound(),
 vans:t=>{const m=GV.pool[GV.mi],Q=vsQs(m),q=Q[GV.step],j=+t.dataset.j;if(j===q.a){gsc(GV.tries?3:GV.d==='sang'?12:10);GV.step++;GV.tries=0;GV.bad=[];if(GV.step>=Q.length){molBuild(m,true);gsc(0)}}else{GV.tries++;GV.bad.push(j);toast('다시 생각해 보세요.')}vsRender()},
 vnext:()=>{GV.mi++;if(GV.mi<GV.pool.length)vsMol();else{if(G3)G3.mol.clear();vsRender()}}});
 
-/* --- game 4: hydrogen spectrum --- */
-const EN=n=>-1312/n/n,LAM=(u,l)=>91.13/(1/(l*l)-1/(u*u));
-const TL=[[2,1],[3,1],[4,1],[3,2],[4,2],[5,2],[6,2],[4,3],[5,3]];
-const region=w=>w<380?'자외선':w<=750?'가시광선':'적외선';
-function spStart(){GV.rr=spIntro;GV.intro=true;$('#gh').innerHTML='<canvas id="spc" aria-label="수소 원자 에너지 준위와 스펙트럼"></canvas>';Object.assign(GV,{ri:0,tg:[],up:3,lo:2,shots:[],anim:null,tries:0,solved:false,msg:''});spIntro()}
-function spIntro(){gp.innerHTML=ghead()+`<p>목표 파장의 빛이 나오도록 전자를 높은 준위에서 낮은 준위로 떨어뜨려요.</p>${dPick('spgo')}`}
-GH.spgo=()=>{const tg=GV.d==='ha'?[[3,2],[4,2],[5,2],[6,2]].sort(()=>Math.random()-.5):TL.slice().sort(()=>Math.random()-.5).slice(0,8);Object.assign(GV,{intro:false,ri:0,score:0,tg,shots:[],tries:0,solved:false,msg:''});gsc(0);spRender()};
-const SPT={ha:10,jung:15,sang:20};
-function spRender(){let h=ghead();if(GV.ri>=GV.tg.length){gp.innerHTML=h+gres('수소 원자는 정해진 에너지 준위 사이에서만 전자가 옮겨 가서, 정해진 파장의 빛만 내요. 그래서 선 스펙트럼이 나타나요.');return}
-const[tu,tl]=GV.tg[GV.ri],w=LAM(tu,tl);
-h+=`<p class="mut">난이도 ${dName(GV.d)} · 목표 ${GV.ri+1} / ${GV.tg.length}</p><div class="ginfo">목표 빛: <span class="gcfg">${w.toFixed(0)} nm</span>${GV.d==='sang'?'':` (${region(w)})`}<br>${GV.d==='ha'?'힌트: 가시광선은 전자가 n = 2로 떨어질 때 나와요. 파장이 짧을수록 더 높은 준위에서 떨어진 거예요.<br>':''}전자를 어느 준위에서 어느 준위로 떨어뜨려야 이 빛이 나올까요? 화면의 준위를 차례로 눌러도 돼요.</div>
-<div class="ctrls"><label>출발 준위 (높은 곳)<select id="spu">${[2,3,4,5,6].map(n=>`<option value="${n}"${n===GV.up?' selected':''}>n = ${n}</option>`).join('')}</select></label><label>도착 준위 (낮은 곳)<select id="spl">${[1,2,3,4,5].map(n=>`<option value="${n}"${n===GV.lo?' selected':''}>n = ${n}</option>`).join('')}</select></label></div>
-${GV.solved?`<button class="b go" data-gx="snext">${GV.ri<GV.tg.length-1?'다음 목표':'결과 보기'}</button>`:`<button class="b go" data-gx="sdrop">전자 떨어뜨리기</button>`}
+/* --- game 4: spectrum detective --- */
+const SEL={H:{n:'수소',L:[[656.3,1],[486.1,.6],[434.0,.4],[410.2,.3]]},He:{n:'헬륨',L:[[706.5,.4],[667.8,.5],[587.6,1],[501.6,.5],[492.2,.3],[471.3,.3],[447.1,.6]]},Li:{n:'리튬',L:[[670.8,1],[610.4,.4],[460.3,.25]]},Na:{n:'나트륨',L:[[589.0,1],[589.6,.9]]},K:{n:'칼륨',L:[[404.4,.6],[766.5,1],[769.9,.8]]},Ca:{n:'칼슘',L:[[422.7,1],[445.5,.4],[558.9,.5],[616.2,.5],[643.9,.5]]},Sr:{n:'스트론튬',L:[[407.8,.6],[421.6,.5],[460.7,1],[640.8,.4],[707.0,.3]]},Ba:{n:'바륨',L:[[455.4,.7],[493.4,.5],[553.5,1],[614.2,.4],[649.9,.3]]},Hg:{n:'수은',L:[[404.7,.5],[435.8,1],[546.1,1],[577.0,.5],[579.1,.5]]},Ne:{n:'네온',L:[[585.2,.8],[588.2,.4],[594.5,.5],[603.0,.4],[607.4,.5],[614.3,.7],[621.7,.4],[626.6,.5],[633.4,.6],[640.2,1],[650.7,.6],[659.9,.4],[692.9,.4],[703.2,.6]]},Cu:{n:'구리',L:[[510.6,.7],[515.3,.9],[521.8,1],[578.2,.4]]}};
+const SPC={ha:{k:1,c:4,r:6,t:30,pt:10,th:'방전관 속 기체'},jung:{k:2,c:6,r:6,t:45,pt:15,th:'네온사인과 가로등 빛'},sang:{k:[2,3],c:8,r:6,t:60,pt:20,th:'별빛 (흡수 스펙트럼)'}};
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function spStart(){GV.rr=spIntro;GV.intro=true;$('#gh').innerHTML='<canvas id="spc" aria-label="미지의 스펙트럼과 원소 기준 스펙트럼"></canvas>';Object.assign(GV,{ri:0,rounds:[],on:[],done:false,msg:'',combo:0,tl:0});spIntro()}
+function spIntro(){gp.innerHTML=ghead()+`<p>원소는 저마다 다른 위치에 선이 있는 스펙트럼을 가져요. 지문처럼요. 미지의 빛에 어떤 원소가 들어 있는지, 원소 카드를 켜서 선을 겹쳐 보며 찾아내요. 빨리 찾을수록, 연속으로 맞힐수록 점수가 커져요.</p>${dPick('spgo')}`}
+function spRound(){const C=SPC[GV.d],keys=Object.keys(SEL);let ans;
+if(GV.d==='sang'){const k=Math.random()<.5?2:3;ans=['H',...shuf(['He','Na','Ca','K','Sr','Ba']).slice(0,k-1)]}else ans=shuf(keys).slice(0,C.k);
+const cards=shuf([...ans,...shuf(keys.filter(x=>!ans.includes(x))).slice(0,C.c-ans.length)]);return{ans,cards}}
+GH.spgo=()=>{const C=SPC[GV.d],rounds=[];for(let i=0;i<C.r;i++)rounds.push(spRound());Object.assign(GV,{intro:false,ri:0,score:0,rounds,on:[],done:false,msg:'',combo:0,tl:C.t});gsc(0);spRender()};
+function spRender(){let h=ghead();if(GV.ri>=GV.rounds.length){gp.innerHTML=h+gres('원소마다 전자가 옮겨 갈 수 있는 에너지 준위가 달라서, 내놓거나 흡수하는 빛의 파장도 달라요. 그래서 스펙트럼을 보면 멀리 있는 별에 어떤 원소가 있는지도 알 수 있어요.');return}
+const C=SPC[GV.d],R=GV.rounds[GV.ri],n=R.ans.length;
+h+=`<p class="mut">난이도 ${dName(GV.d)} · 사건 ${GV.ri+1} / ${GV.rounds.length}${GV.combo>1?` · 🔥 ${GV.combo}연속`:''}</p><div class="ginfo"><b>미지의 빛: ${C.th}</b><br>${GV.d==='sang'?`별빛의 어두운 선은 별의 바깥 기체가 그 파장의 빛을 흡수해서 생겨요. 원소 <b>${n}가지</b>를 찾아요 (하나는 거의 모든 별에 있는 원소예요).`:`이 빛에는 원소가 <b>${n}가지</b> 들어 있어요. 카드를 눌러 기준 스펙트럼을 겹쳐 보고, 선이 모두 맞는 원소를 고르세요.`}<br><span class="mut">남은 시간 보너스: <b id="sptl">${Math.ceil(GV.tl)}</b>초</span></div>
+<div class="spcards">${R.cards.map(k=>`<button class="b${GV.on.includes(k)?' go':''}" data-gx="spk" data-k="${k}" aria-pressed="${GV.on.includes(k)}"${GV.done?' disabled':''}>${SEL[k].n} (${k})</button>`).join('')}</div>
+${GV.done?`<button class="b go" data-gx="snext">${GV.ri<GV.rounds.length-1?'다음 사건':'결과 보기'}</button>`:`<button class="b go" data-gx="spchk"${GV.on.length?'':' disabled'}>이 원소들로 판정하기 (${GV.on.length}/${n})</button>`}
 ${GV.msg?`<p class="ex">${GV.msg}</p>`:''}
-<p class="ginfo">에너지 준위 E = −1312 / n² kJ/mol. 두 준위의 에너지 차만큼의 빛이 나오고, 에너지 차가 클수록 파장이 짧아요. 화면의 세로 간격은 보기 쉽게 로그 눈금으로 그렸어요.</p>`;
+<p class="ginfo">위 띠가 미지의 빛, 아래 띠가 켠 원소들의 기준 스펙트럼이에요. 기준 선이 미지의 선과 같은 위치에 있으면 그 원소가 들어 있는 거예요. 미지의 빛에 없는 선이 기준에 있으면 그 원소는 아니에요.</p>`;
 gp.innerHTML=h}
-gp.addEventListener('change',e=>{if(!GV.open||GV.id!=='spec')return;if(e.target.id==='spu')GV.up=+e.target.value;if(e.target.id==='spl')GV.lo=+e.target.value});
-function spDrop(){if(GV.anim||GV.solved||GV.intro)return;const u=GV.up,l=GV.lo;if(u<=l){toast('출발 준위가 도착 준위보다 높아야 빛이 나와요.');return}
-const w=LAM(u,l),[tu,tl]=GV.tg[GV.ri],tw=LAM(tu,tl);GV.anim={u,l,t:0,w};GV.shots.push(w);GV.tries++;
-const ok=u===tu&&l===tl;setTimeout(()=>{if(!GV.open||GV.id!=='spec')return;if(ok){const pt=GV.tries===1?SPT[GV.d]:5;gsc(pt);GV.solved=true;GV.msg=`정답! n = ${u} → n = ${l}으로 떨어지면서 ${w.toFixed(0)} nm 빛(${region(w)})이 나왔어요. (+${pt}) ΔE = ${(EN(l)-EN(u)).toFixed(0)} kJ/mol 만큼 에너지를 내놓았어요.`}
-else GV.msg=`n = ${u} → n = ${l}에서는 ${w.toFixed(0)} nm 빛(${region(w)})이 나와요.${GV.d==='sang'?' 목표와 달라요. 에너지 차를 계산해 보세요.':` 목표보다 파장이 ${w>tw?'길어요. 에너지 차가 더 커야 해요.':'짧아요. 에너지 차가 더 작아야 해요.'}`}`;spRender()},900)}
-Object.assign(GH,{sdrop:spDrop,snext:()=>{GV.ri++;Object.assign(GV,{shots:[],tries:0,solved:false,msg:''});spRender()}});
-const lvY=(n,top,bot)=>bot-(Math.log(n)/Math.log(6))*(bot-top);
-function spDraw(dt){const cv=$('#spc');if(!cv)return;const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=W*dpr;cv.height=H*dpr}
-const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);c.font='13px "Noto Sans KR",sans-serif';
-const lw=Math.min(W*.55,320),top=14,bot=H-70;
-for(let n=1;n<=6;n++){const y=lvY(n,top,bot),sel=n===GV.up||n===GV.lo;c.strokeStyle=sel?'#ffd166':'#7f93a8';c.lineWidth=sel?3:2;c.beginPath();c.moveTo(60,y);c.lineTo(lw,y);c.stroke();c.fillStyle='#e8eef5';c.fillText('n = '+n,8,y+4);c.fillStyle='#8fa1b3';c.textAlign='right';c.fillText(EN(n).toFixed(0)+' kJ/mol',lw,y-5);c.textAlign='left'}
-c.fillStyle='#6b7c8f';c.beginPath();c.arc(70,lvY(GV.up,top,bot),0,0,7);c.fill();
-const A=GV.anim;let ex=(60+lw)/2,ey=lvY(GV.up,top,bot);if(A){A.t+=dt;const p=Math.min(1,A.t/.6);ey=lvY(A.u,top,bot)+(lvY(A.l,top,bot)-lvY(A.u,top,bot))*p;if(p>=1){const[r,g,b]=A.w<380?[190,150,255]:A.w>750?[255,120,90]:wl(A.w);c.strokeStyle=`rgba(${r},${g},${b},${Math.max(0,1-(A.t-.6)/.6)})`;c.lineWidth=3;c.beginPath();for(let x=ex;x<W-10;x+=4)c.lineTo(x,ey+Math.sin((x-ex)/6)*6);c.stroke()}if(A.t>1.3)GV.anim=null}
-c.fillStyle='#5aa2ff';c.beginPath();c.arc(ex,ey,8,0,7);c.fill();
-const sy=H-44,x0=10,x1=W-10,X=w=>x0+(Math.log(w)-Math.log(80))/(Math.log(2000)-Math.log(80))*(x1-x0);
-c.fillStyle='#05070a';c.fillRect(x0,sy,x1-x0,28);for(let w=380;w<=750;w+=2){const[r,g,b]=wl(w);c.fillStyle=`rgba(${r},${g},${b},.35)`;c.fillRect(X(w),sy,Math.max(1,X(w+2)-X(w)),28)}
-c.fillStyle='#8fa1b3';c.font='11px "Noto Sans KR",sans-serif';c.fillText('자외선',X(110),sy+42);c.fillText('가시광선',X(450),sy+42);c.fillText('적외선',X(1100),sy+42);
-if(!GV.intro&&GV.ri<GV.tg.length){const tw=LAM(...GV.tg[GV.ri]);c.setLineDash([4,3]);c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(X(tw),sy-6);c.lineTo(X(tw),sy+34);c.stroke();c.setLineDash([]);c.fillStyle='#fff';c.fillText('목표',X(tw)-12,sy-9)}
-GV.shots.forEach(w=>{const[r,g,b]=w<380?[190,150,255]:w>750?[255,120,90]:wl(w);c.fillStyle=`rgb(${r},${g},${b})`;c.fillRect(X(w)-2,sy,4,28)})}
-$('#gh').addEventListener('click',e=>{if(!GV.open||GV.id!=='spec'||GV.intro||e.target.id!=='spc')return;const cv=e.target,rc=cv.getBoundingClientRect(),y=e.clientY-rc.top,bot=cv.clientHeight-70;let best=1,bd=1e9;for(let n=1;n<=6;n++){const d=Math.abs(lvY(n,14,bot)-y);if(d<bd){bd=d;best=n}}if(bd>22)return;
-if(GV.pick==null||best>=GV.pick){GV.pick=best;GV.up=best;toast(`출발 준위 n = ${best}. 이제 도착 준위를 누르세요.`)}else{GV.lo=best;GV.pick=null;spRender();spDrop()}const su=$('#spu'),sl=$('#spl');if(su)su.value=GV.up;if(sl)sl.value=GV.lo});
+GH.spk=t=>{if(GV.done)return;const k=t.dataset.k,i=GV.on.indexOf(k);if(i>=0)GV.on.splice(i,1);else GV.on.push(k);spRender()};
+GH.spchk=()=>{if(GV.done)return;const R=GV.rounds[GV.ri],C=SPC[GV.d],A=new Set(R.ans),S=new Set(GV.on);const miss=R.ans.filter(k=>!S.has(k)),extra=GV.on.filter(k=>!A.has(k));
+if(!miss.length&&!extra.length){GV.combo++;const bonus=Math.ceil(GV.tl/C.t*C.pt*.5),cb=GV.combo>1?(GV.combo-1)*3:0,pt=C.pt+bonus+cb;gsc(pt);GV.done=true;GV.msg=`사건 해결! 들어 있던 원소: ${R.ans.map(k=>SEL[k].n).join(', ')}. (+${pt}: 기본 ${C.pt}, 시간 ${bonus}${cb?`, 연속 ${cb}`:''})${GV.d==='sang'?' 수소는 우주에서 가장 많은 원소라서 거의 모든 별빛에서 보여요.':''}`}
+else{GV.combo=0;gsc(-3);GV.msg=(extra.length?`${extra.map(k=>SEL[k].n).join(', ')}의 선 중에는 미지의 빛에 없는 선이 있어요. `:'')+(miss.length?`아직 설명되지 않은 선이 남아 있어요. 원소가 더 있어요.`:'')+' (−3)'}spRender()};
+GH.snext=()=>{GV.ri++;Object.assign(GV,{on:[],done:false,msg:'',tl:SPC[GV.d].t});spRender()};
+const spLines=(ks)=>ks.flatMap(k=>SEL[k].L);
+function spDraw(dt){const cv=$('#spc');if(!cv)return;if(!GV.intro&&!GV.done&&GV.ri<GV.rounds.length&&GV.tl>0){GV.tl=Math.max(0,GV.tl-dt);const e=$('#sptl');if(e)e.textContent=Math.ceil(GV.tl)}
+const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=W*dpr;cv.height=H*dpr}
+const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);const x0=14,x1=W-14,X=w=>x0+(w-380)/400*(x1-x0);
+const bh=Math.min(70,(H-90)/2),y1=26,y2=y1+bh+40;c.font='13px "Noto Sans KR",sans-serif';c.fillStyle='#e8eef5';
+if(GV.intro||GV.ri>=GV.rounds.length){for(let p=x0;p<x1;p++){const[r,g,b]=wl(380+(p-x0)/(x1-x0)*400);c.fillStyle=`rgb(${r},${g},${b})`;c.fillRect(p,y1,1.5,bh)}c.fillStyle='#e8eef5';c.fillText('연속 스펙트럼 (햇빛을 프리즘에 통과시킨 빛)',x0,y1-8);return}
+const R=GV.rounds[GV.ri],abs=GV.d==='sang',L=spLines(R.ans);
+c.fillText(abs?'미지의 별빛 (흡수 스펙트럼)':'미지의 빛 (방출 스펙트럼)',x0,y1-8);
+if(abs){for(let p=x0;p<x1;p++){const[r,g,b]=wl(380+(p-x0)/(x1-x0)*400);c.fillStyle=`rgb(${r},${g},${b})`;c.fillRect(p,y1,1.5,bh)}L.forEach(([w,i])=>{c.fillStyle=`rgba(0,0,0,${.55+.45*i})`;c.fillRect(X(w)-1.5,y1,3,bh)})}
+else{c.fillStyle='#05070a';c.fillRect(x0,y1,x1-x0,bh);L.forEach(([w,i])=>{const[r,g,b]=wl(w);c.fillStyle=`rgba(${r},${g},${b},${.45+.55*i})`;c.fillRect(X(w)-1.5,y1,3,bh)})}
+c.fillStyle='#e8eef5';c.fillText(GV.on.length?'켠 원소의 기준 스펙트럼: '+GV.on.map(k=>k).join(' + '):'원소 카드를 눌러 기준 스펙트럼을 켜요',x0,y2-8);c.fillStyle='#05070a';c.fillRect(x0,y2,x1-x0,bh);
+const tgt=L.map(l=>l[0]);GV.on.forEach(k=>SEL[k].L.forEach(([w,i])=>{const[r,g,b]=wl(w);c.fillStyle=`rgba(${r},${g},${b},${.45+.55*i})`;c.fillRect(X(w)-1.5,y2,3,bh);const hit=tgt.some(t=>Math.abs(t-w)<.8);c.strokeStyle=hit?'rgba(120,255,160,.55)':'rgba(255,90,90,.7)';c.setLineDash([3,3]);c.lineWidth=1;c.beginPath();c.moveTo(X(w),y1+bh);c.lineTo(X(w),y2);c.stroke();c.setLineDash([])}));
+c.fillStyle='#8fa1b3';c.font='11px "Noto Sans KR",sans-serif';[400,450,500,550,600,650,700,750].forEach(w=>c.fillText(w,X(w)-9,y2+bh+14));c.fillText('nm',x1-16,y2+bh+28)}
 function gameFrame(dt){if(!GV.open)return;if(GV.three&&G3)G3.frame(dt);if(GV.id==='spec')spDraw(dt)}
 let last=performance.now(),acc=0;
 function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;clock+=dt;
