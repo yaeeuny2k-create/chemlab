@@ -146,6 +146,8 @@ button,select,input{font:inherit;color:inherit}button{cursor:pointer}
 .fl{display:grid;gap:6px;margin:12px 0;font-size:14px;color:var(--mut)}
 .fl input,.fl select{min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 .okl{color:var(--ok);font-weight:700}
+.goalbox{background:var(--soft);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:16px}.goalbox b{display:block;font-size:13px;color:var(--acc);margin-bottom:4px}
+.preps{display:grid;gap:8px;margin:10px 0 14px}.preps .b{text-align:left;min-height:48px}
 .two2{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:10px}.sid{font-variant-numeric:tabular-nums;color:#7fb2ff;font-weight:700;margin-right:4px}
 .wait{background:color-mix(in srgb,var(--ok) 18%,transparent);border-radius:12px;padding:12px 14px;font-weight:700;margin-bottom:12px}
 .clsbar{font-size:13px;color:var(--acc);font-weight:700;margin:0 0 8px}
@@ -352,7 +354,7 @@ const UNSAFE=['sandal','hair'];
 const TOOLS={beaker:'비커',flask:'삼각 플라스크',burette:'뷰렛',stand:'스탠드와 클램프',pipette:'피펫',cyl:'눈금 실린더',thermo:'온도계',phmeter:'pH 미터',balance:'전자저울',spatula:'약숟가락',burner:'가스 버너',power:'직류 전원 장치',bulb:'전구와 집게 전선',rod:'유리 막대',voltmeter:'전압계',saltbridge:'염다리',sandpaper:'사포',syringe:'기체 주사기',gastube:'기체 포집관',trough:'수조',hotbath:'온수 중탕',icebath:'얼음물 수조',cup:'스타이로폼 컵',spectro:'분광기',wire:'니크롬선',tubes:'시험관과 시험관대',stopwatch:'초시계',crosscard:'X 표시 종이',cuvette:'분광 광도계',model:'3D 분자 모델링 프로그램'};
 const WASTE={acid:['산·염기 폐액 통','중화 후 지정 용기에 모아요'],metal:['중금속 폐액 통','구리·은·망가니즈 같은 금속 이온이 든 용액'],org:['유기 폐액 통','유기 용매나 염료가 든 용액'],solid:['고체 폐기물 통','남은 고체 시약, 거름종이'],drain:['희석해서 배출','설탕물·묽은 소금물처럼 해가 없는 수용액 (학교 지침 확인)'],none:['폐액 없음','버릴 용액이 없으니 기구만 세척·정리']};
 const SUB=[
-{id:'common',n:'공통 과정'},{id:'practice',n:'혼자 연습'},{id:'concept',n:'개념 게임'},
+{id:'common',n:'공통 과정'},{id:'concept',n:'개념 게임'},{id:'practice',n:'혼자 연습'},
 {id:'tong',n:'통합과학',lv:'고1 공통 과목',u:'통합과학1 (2) 물질과 규칙성 · 통합과학2 (1) 변화와 다양성',c:'#2457c5',d:'원소의 주기성과 화학 결합, 산화·환원, 산·염기와 중화 반응, 에너지의 출입을 생활 속 변화로 탐구해요.'},
 {id:'chem',n:'화학',lv:'일반 선택',u:'화학의 언어 · 물질의 구조와 성질 · 화학 평형 · 역동적인 화학 반응',c:'#0d7a7a',d:'몰과 화학 반응식, 결합의 전기적 성질, 평형 이동, 몰 농도와 중화 적정을 실험으로 확인해요.'},
 {id:'mne',n:'물질과 에너지',lv:'진로 선택',u:'물질의 세 가지 상태 · 용액의 성질 · 화학 변화의 자발성 · 반응 속도',c:'#b8501a',d:'이상 기체 방정식, 끓는점 오름과 어는점 내림, 헤스 법칙, 농도·온도·촉매와 반응 속도를 다뤄요.'},
@@ -513,7 +515,7 @@ act:{a1:s=>c5add(s,1),a01:s=>c5add(s,.1),ad:s=>c5add(s,.05),nw:s=>{s.V=0;s.unm=0
 step(s,dt){s.fl=Math.max(0,s.fl-dt);s.drip=Math.max(0,s.drip-dt)},
 read:s=>{const p=kpH(s.V,s.p);return[['뷰렛 눈금',f(s.V,2)+' mL'],['용액 색',s.unm?(s.V>s.p/.6-1.2?'떨어진 곳만 분홍색 (흔들어 보세요)':'아직 섞지 않음'):p>8.2?(p>10.6?'진한 분홍색 (지나침)':'연분홍색 유지'):'무색'],['시행',s.trial+'회째']]},
 mission:'NaOH를 넣을 때마다 플라스크를 흔들어 섞어요. 흔들어도 연분홍색이 사라지지 않는 종말점에서 기록하세요. 시료를 바꿔 2번 측정해 평균을 내요.',
-rec:{x:'시행',y:['종말점 부피 (mL)'],get:s=>[s.trial,s.V],ok:s=>kpH(s.V,s.p)>8.2?'':'연분홍색이 유지될 때 기록하세요.',after:s=>{s.trial++;s.V=0;s.fl=0}},need:2,
+rec:{x:'시행',y:['종말점 부피 (mL)'],get:s=>[s.trial+'회',s.V],ok:s=>kpH(s.V,s.p)>8.2?'':'연분홍색이 유지될 때 기록하세요.',after:s=>{s.trial++;s.V=0;s.fl=0}},need:2,
 viz:s=>{const p=kpH(s.V,s.p);return{vessel:'flask',liq:{c:p>8.2?mix('#ffd6ea','#ff2f8f',(p-8.2)/2.5):'#f4f9ff',lv:(30+s.V)/110,op:p>8.2||s.unm?.8:.3},burette:(25-s.V)/25,drip:s.drip>0}},
 quiz:[{t:'num',q:'내 평균 종말점 부피로 식초의 아세트산 질량 백분율(%)을 구하세요. (식초 10배 희석, 10.0 mL 적정, NaOH 0.100 M, CH₃COOH 60 g/mol, 식초 밀도 1.0 g/mL)',ans:s=>.6*avg(s.recs.map(r=>r[1])),tol:.04,u:'%',ex:s=>`묽힌 식초의 농도 = 0.100 × V ÷ 10.0, 원래 식초는 그 10배예요. 1 L에 들어 있는 아세트산 질량 = 농도 × 60 g이고, 이를 1000 g으로 나누면 백분율이에요. 정리하면 0.6 × V(mL)이에요. 이 시료의 실제 함량은 ${f(s.p,2)}%였어요.`},
 {q:'NaOH를 넣을수록 플라스크 속 H⁺의 수는?',o:['줄어든다','늘어난다','변하지 않는다'],a:0,ex:'H⁺ + OH⁻ → H₂O 반응으로 H⁺가 계속 줄어들어요.'}]});
@@ -821,6 +823,102 @@ a4:{mat:[['비커 속 용액','0.15 M 싸이오황산 나트륨 (Na₂S₂O₃) 
 proc:['X 표시 종이 위에 비커를 놓고 싸이오황산 나트륨 수용액을 넣어요.','중탕으로 정한 온도에 맞춰요.','염산을 넣으면서 초시계를 누르고 한 번 저어요.','위에서 내려다볼 때 X가 보이지 않게 되면 시간을 기록해요.','온도를 바꿔 되풀이하고 ln(1/t)–1/T 그래프를 그려요.'],
 cur:s=>s.run?3:s.res?4:1,lab:s=>[['vessel',`Na₂S₂O₃ + HCl, ${s.c.T} °C`]]}};
 E.forEach(e=>Object.assign(e,D[e.id]||{}));
+/* ---------- v2: setup steps, reasoning reagent questions, waste explanations ---------- */
+const rcd=s=>s.recs.length;
+const D2={
+t1:{prep:[{l:'비커에 시료 넣기',t:'비커에 고른 시료를 넣어요. 고체는 바닥이 덮일 만큼, 수용액은 50 mL를 넣어요.',k:'liq'},{l:'전극 꽂기',t:'두 탄소 전극이 서로 닿지 않게 시료에 꽂아요.',k:'elec'}],
+proc:['전원을 연결하고 전구 밝기와 전류를 읽어 기록해요.','전원을 끄고 전극을 증류수로 씻어 닦아요.','다른 시료로 바꿔 같은 과정을 되풀이해요.'],cur:s=>s.c.on?0:rcd(s)?2:0,
+rq:[{q:'고체 염화 나트륨과 비교하려고 함께 준비해야 할 시료는?',o:['염화 나트륨 수용액','설탕 고체','증류수'],a:0,ex:'같은 물질을 고체와 수용액 상태로 비교해야 상태에 따른 차이를 알 수 있어요.'},{q:'공유 결합 물질의 예로 준비할 시료는?',o:['설탕','염화 칼슘','염화 나트륨'],a:0,ex:'설탕은 분자로 이루어진 공유 결합 물질이고, 염화 칼슘과 염화 나트륨은 이온 결합 물질이에요.'}],
+wx:'사용한 시료는 염화 나트륨, 염화 칼슘, 설탕, 증류수뿐이에요. 모두 독성이 거의 없어서 묽은 수용액은 물을 많이 흘려 희석해 버려요. 남은 고체 시료는 고체 폐기물 통에 따로 모아요. 학교마다 기준이 다르니 지침을 먼저 확인해요.'},
+t2:{prep:[{l:'비커에 염산 넣기',t:'비커에 1 M 염산 20.0 mL를 넣어요.',k:'liq'},{l:'지시약 떨어뜨리기',t:'비커에 지시약(BTB 또는 페놀프탈레인)을 2~3방울 떨어뜨려요.',k:'ind'},{l:'뷰렛에 NaOH 채우기',t:'뷰렛에 1 M 수산화 나트륨 수용액을 채우고 처음 눈금을 읽어요.',k:'burette'},{l:'온도계 꽂기',t:'온도계를 비커에 꽂아요.',k:'thermo'}],
+proc:['처음 온도(20 °C)를 기록해요.','뷰렛 꼭지를 열어 NaOH 수용액을 넣어요 (1 mL 또는 5 mL).','유리 막대로 저어 고르게 섞어요.','온도계 눈금이 멈추면 온도와 지시약 색을 기록해요.','NaOH가 40 mL가 될 때까지 넣기, 젓기, 기록하기를 되풀이해요.'],
+cur:s=>!rcd(s)?0:s.unm?2:!s.recs.some(r=>r[0]===s.V)?3:1,
+rq:[{q:'수산화 나트륨 수용액을 1 mL씩 정확하게 넣으려면 어디에 담아야 할까요?',o:['뷰렛','비커','온도계'],a:0,ex:'뷰렛은 꼭지로 넣는 양을 조절하고, 눈금으로 넣은 부피를 읽을 수 있어요.'},{q:'중화가 일어나는 순간을 색으로 보려면 비커의 염산에 무엇을 넣어야 할까요?',o:['지시약 (BTB 용액)','수산화 나트륨 고체','설탕'],a:0,ex:'지시약은 용액의 성질이 산성에서 중성, 염기성으로 바뀔 때 색이 바뀌어요.'}],
+wx:'염산과 수산화 나트륨을 섞은 용액이라 산이나 염기가 남아 있을 수 있어요. pH를 확인해 중화한 뒤 산·염기 폐액 통에 모아요. 지시약은 아주 적은 양이라 함께 버려도 돼요.'},
+t3:{prep:[{l:'산화 칼슘 넣기',t:'전자저울로 산화 칼슘의 질량을 재어 비커에 넣어요.',k:'liq'},{l:'온도계 꽂기',t:'온도계를 비커에 꽂아요.',k:'thermo'}],
+proc:['눈금 실린더로 물의 부피를 정하고 물을 부어요.','5~10초 간격으로 온도를 기록해요.','최고 온도가 60~90 °C인지 확인하고, 아니면 양을 바꿔 다시 설계해요.'],cur:s=>!s.poured?0:rcd(s)<5?1:2,
+rq:[{q:'가열 장치 없이 열을 내려면 산화 칼슘에 무엇을 부어야 할까요?',o:['물','얼음','식용유'],a:0,ex:'산화 칼슘은 물과 반응하면서 열을 방출해요.'},{q:'산화 칼슘과 물의 양은 각각 무엇으로 재나요?',o:['산화 칼슘은 전자저울, 물은 눈금 실린더','둘 다 눈금 실린더','둘 다 온도계'],a:0,ex:'고체는 질량을, 액체는 부피를 재요.'}],
+wx:'산화 칼슘이 물과 반응하면 수산화 칼슘이 생겨 강한 염기성을 띠어요. 그래서 산·염기 폐액 통에 모아요. 반응하지 않고 남은 덩어리는 고체 폐기물 통에 따로 버려요.'},
+t4:{prep:[{l:'버너에 불 붙이기',t:'가스 버너에 불을 붙이고 파란 겉불꽃이 되도록 공기 조절 나사를 맞춰요.',k:'flame'},{l:'니크롬선 씻기',t:'니크롬선을 묽은 염산에 담갔다가 불꽃 색이 없어질 때까지 달궈요.',k:'none'}],
+proc:['니크롬선 끝에 시료를 묻혀 겉불꽃에 넣고 불꽃색을 관찰해요.','분광기로 선 스펙트럼을 보고 기록해요.','니크롬선을 다시 씻고 다른 시료로 되풀이해요.'],cur:s=>s.fl>0?1:rcd(s)?2:0,
+rq:[{q:'시료를 불꽃에 넣을 때 쓰는 것은?',o:['니크롬선','유리 막대','플라스틱 숟가락'],a:0,ex:'니크롬선은 불꽃에서도 녹지 않고 자신은 색을 내지 않아요.'},{q:'다음 시료로 바꾸기 전에 니크롬선을 씻는 용액은?',o:['묽은 염산','설탕물','식용유'],a:0,ex:'묽은 염산으로 씻고 달구면 앞 시료가 남지 않아 불꽃색이 섞이지 않아요.'}],
+wx:'시료 가운데 염화 구리(II)와 염화 스트론튬에 금속 이온이 들어 있어요. 여러 시료를 함께 썼다면 가장 조심해야 하는 성분에 맞춰 모두 중금속 폐액 통에 모아요. 니크롬선을 씻은 묽은 염산도 같은 통에 넣어요.'},
+c1:{prep:[{l:'빈 비커 올리고 영점 맞추기',t:'빈 비커를 전자저울에 올리고 영점(0.00 g)을 맞춰요.',k:'none'}],
+proc:['화학식으로 몰 질량을 구하고 0.100 mol의 질량을 계산해요 (예: NaCl 58.5 g/mol × 0.100 mol = 5.85 g).','약숟가락으로 시료를 조금씩 덜어 목표 질량에 맞춰요.','질량을 기록하고 다른 물질로 되풀이해요.'],cur:s=>s.m<.01?0:s.recs.some(r=>r[0]===MOL[s.c.k][0])?2:1,
+rq:[{q:'0.100 mol의 질량을 구하려면 먼저 알아야 하는 것은?',o:['물질의 몰 질량 (화학식량)','물질의 부피','물질의 온도'],a:0,ex:'질량 = 몰수 × 몰 질량이에요.'},{q:'고체 시료를 비커에 조금씩 덜어 넣을 때 쓰는 기구는?',o:['약숟가락','뷰렛','피펫'],a:0,ex:'뷰렛과 피펫은 액체의 부피를 재는 기구예요.'}],
+wx:'덜어 낸 시료는 다른 물질이 묻었을 수 있으니 원래 시약병에 되돌리지 않아요. 염화 나트륨, 탄산 칼슘, 설탕, 구리 같은 고체는 고체 폐기물 통에 모으고, 덜어 낸 물은 그냥 버려도 돼요.'},
+c2:{prep:[{l:'플라스크에 염산 넣기',t:'눈금 실린더로 1.0 M 염산 50.0 mL를 재어 삼각 플라스크에 넣어요.',k:'liq'},{l:'저울에 올리기',t:'플라스크와 잰 탄산 칼슘을 함께 저울에 올리고 처음 질량을 읽어요.',k:'none'}],
+proc:['탄산 칼슘을 플라스크에 넣어요.','거품이 멈출 때까지 기다린 뒤 전체 질량을 다시 읽어요.','줄어든 질량 (빠져나간 CO₂)을 기록해요.','새 염산으로 탄산 칼슘의 양을 바꿔 되풀이해요.'],cur:s=>!s.go?0:s.prog<1?1:s.recs.some(r=>r[0]===s.c.m)?3:2,
+rq:[{q:'빠져나간 CO₂의 질량을 구하려면 반응 전후에 무엇을 재야 할까요?',o:['플라스크, 염산, 탄산 칼슘 전체의 질량','염산의 온도','탄산 칼슘의 부피'],a:0,ex:'질량 보존 법칙에 따라 빠져나간 기체의 질량 = 반응 전 전체 질량 − 반응 후 전체 질량이에요.'},{q:'탄산 칼슘의 양을 바꾸며 실험할 때 일정하게 유지할 것은?',o:['염산의 농도와 부피','탄산 칼슘의 질량','발생하는 기체의 양'],a:0,ex:'바꾸는 것은 탄산 칼슘의 양 하나뿐이어야 양적 관계를 비교할 수 있어요.'}],
+wx:'반응 뒤 용액에는 염화 칼슘과 남은 염산이 들어 있어 산성이에요. 그래서 산·염기 폐액 통에 모아요. 반응하지 않고 남은 탄산 칼슘 고체는 걸러서 고체 폐기물 통에 버려요.'},
+c3:{prep:[{l:'비커에 용액 넣기',t:'비커에 0.5 M 황산 나트륨 수용액을 넣어요.',k:'liq'},{l:'전극 설치',t:'전극 2개를 꽂고 전원의 (+)극, (−)극에 연결해요.',k:'elec'},{l:'기체 포집관 세우기',t:'용액을 가득 채운 기체 포집관 2개를 전극 위에 거꾸로 세워요.',k:'collect'}],
+proc:['전압을 맞추고 전원을 켜요.','일정 시간마다 두 포집관의 기체 부피를 읽어 기록해요.','전원을 끄고 (−)극 기체에 불씨를 대어 퍽 소리가 나는지, (+)극 기체에 꺼져 가는 불씨를 대어 다시 타는지 확인해요.'],cur:s=>!s.c.on||s.h===0?0:rcd(s)<5?1:2,
+rq:[{q:'물에 전류가 잘 흐르게 하려고 함께 넣는 물질은?',o:['황산 나트륨','설탕','에탄올'],a:0,ex:'반응에 참여하지 않는 전해질을 넣으면 이온이 전하를 옮겨 전류가 잘 흘러요.'},{q:'생긴 기체를 모으려면 기체 포집관을 어떻게 놓아야 할까요?',o:['용액을 가득 채워 전극 위에 거꾸로 세운다','빈 채로 똑바로 세운다','비커 옆에 눕혀 둔다'],a:0,ex:'기체가 위로 올라가 관 속 용액을 밀어내며 모여요 (수상 치환).'}],
+wx:'황산 나트륨 수용액은 중성이고 독성이 낮아 물로 충분히 희석해 버려요. 생긴 수소와 산소는 아주 적은 양이라 환기만 하면 돼요. 학교 지침을 먼저 확인해요.'},
+c4:{prep:[{l:'주사기에 기체 채우기',t:'흄 후드 안에서 NO₂ 기체를 주사기에 넣고 끝을 막아요.',k:'gas'},{l:'물중탕 준비',t:'비커에 물중탕용 물을 담고 온도계를 꽂아요.',k:['liq','thermo']}],
+proc:['주사기를 실온 물에 담그고 색을 관찰해요.','얼음물로 바꿔 색 변화를 관찰해요.','온수로 바꿔 색 변화를 관찰해요.','색이 더 변하지 않으면 (평형) 온도와 NO₂ 몰 분율을 기록해요.','온도를 그대로 두고 피스톤을 눌러 부피를 줄였을 때 색이 어떻게 변하는지 봐요.'],
+cur:s=>{const T=s.recs.map(r=>r[0]);return!T.length?0:Math.min(...T)>15?1:Math.max(...T)<55?2:T.length<4?3:4},
+rq:[{q:'NO₂는 독성이 있는 기체예요. 주사기에 넣는 일은 어디에서 해야 할까요?',o:['흄 후드 안','창가','실험대 위 아무 곳'],a:0,ex:'흄 후드는 해로운 기체를 밖으로 빼내 줘요.'},{q:'온도에 따른 평형 이동을 보려면 주사기를 무엇에 담가야 할까요?',o:['얼음물과 온수','소금물','식용유'],a:0,ex:'같은 주사기를 차갑게, 뜨겁게 하며 색을 비교해요.'}],
+wx:'주사기는 밀봉되어 있어 버릴 용액이 없어요. NO₂는 독성 기체라 주사기를 열지 말고 그대로 선생님께 돌려드려요. 물중탕에 쓴 물은 그냥 버려도 돼요.'},
+c5:{prep:[{l:'뷰렛에 NaOH 채우기',t:'뷰렛을 증류수로 씻고 0.100 M NaOH 표준 용액으로 2~3번 헹군 뒤 채워요. 꼭지 아래 기포를 빼고 처음 눈금(0.00 mL)을 읽어요.',k:'burette'},{l:'플라스크에 식초 넣기',t:'피펫으로 10배 묽힌 식초 10.0 mL를 삼각 플라스크에 넣고 증류수 20 mL를 더해요.',k:'liq'},{l:'페놀프탈레인 떨어뜨리기',t:'플라스크에 페놀프탈레인 용액을 2~3방울 떨어뜨려요.',k:'none'}],
+proc:['NaOH를 1 mL씩 넣어요.','넣을 때마다 플라스크를 흔들어 섞어요.','분홍색이 생겼다 사라지는 시간이 길어지면 0.1 mL, 한 방울씩 넣으며 흔들어요.','흔들어도 연분홍색이 30초 동안 사라지지 않으면 종말점이에요. 눈금을 읽어 기록해요.','새 시료로 같은 과정을 되풀이해 평균을 내요.'],
+cur:s=>s.V===0?(rcd(s)?4:0):s.unm?1:kpH(s.V,s.p)>8.2?3:s.V>s.p/.6-1.5?2:0,
+rq:[{q:'식초 속 아세트산(산)의 양을 NaOH(염기)로 적정해요. 삼각 플라스크에 담을 것은?',o:['묽힌 식초','NaOH 표준 용액','증류수만'],a:0,ex:'농도를 모르는 시료는 피펫으로 정확한 부피를 재어 플라스크에 넣어요.'},{q:'그렇다면 뷰렛에 채울 용액은?',o:['0.100 M NaOH 표준 용액','묽힌 식초','페놀프탈레인 용액'],a:0,ex:'농도를 아는 표준 용액을 뷰렛에 넣고, 넣은 부피를 읽어 시료의 양을 계산해요.'},{q:'종말점을 색으로 알기 위해 플라스크에 넣는 것은?',o:['페놀프탈레인 용액','염산','설탕물'],a:0,ex:'약산을 강염기로 적정하면 중화점이 약한 염기성이라, 염기성에서 색이 바뀌는 페놀프탈레인이 알맞아요.'}],
+wx:'적정이 끝난 용액에는 아세트산 나트륨과 약간의 수산화 나트륨이 들어 있어 염기성이에요. 산·염기 폐액 통에 모아요. 뷰렛에 남은 NaOH 표준 용액도 원래 병에 되돌리지 말고 같은 통에 버려요.'},
+m1:{prep:[{l:'수조와 실린더 준비',t:'수조에 물을 채우고, 물을 가득 채운 눈금 실린더를 거꾸로 세워요.',k:'syringe'},{l:'라이터 질량 재기',t:'라이터의 처음 질량을 재요.',k:'none'}],
+proc:['물속에서 라이터 버튼을 눌러 기체를 눈금 실린더에 모아요.','버튼을 떼고 실린더 안팎의 수면 높이를 맞춘 뒤 부피를 읽어요.','라이터의 물기를 닦고 질량을 다시 재서 질량 감소를 기록해요.','물의 온도를 재고 수증기압을 빼서 기체의 압력을 구해요.','기체를 더 모아 되풀이해요.'],
+cur:s=>s.c.hold||s.V<5?0:s.recs.some(r=>r[0]===+f(s.V,1))?4:2,
+rq:[{q:'라이터 기체의 부피를 재려면 기체를 어떻게 모아야 할까요?',o:['물을 채워 거꾸로 세운 눈금 실린더에 수상 치환으로','빈 비커에 담아서','풍선에 불어 넣어서'],a:0,ex:'물에 잘 녹지 않는 기체는 물을 밀어내게 해서 부피를 정확히 잴 수 있어요.'},{q:'빠져나간 기체의 질량은 어떻게 알 수 있나요?',o:['라이터의 질량을 기체를 모으기 전후에 잰다','실린더의 질량을 잰다','물의 온도를 잰다'],a:0,ex:'라이터에서 줄어든 질량이 빠져나간 기체의 질량이에요.'}],
+wx:'모은 기체는 부테인이나 프로페인이라 창문을 열어 환기해 날려 보내요. 수조의 물은 그대로 버리고, 라이터는 불을 켜지 않은 채 정리해요.'},
+m2:{prep:[{l:'설탕물 만들기',t:'몰랄 농도에 맞춰 설탕을 재어 물 100 g에 녹이고 비커에 담아요 (0.50 m = 설탕 17.1 g).',k:'liq'},{l:'온도계 꽂기',t:'0.1 °C 눈금 온도계를 꽂아요.',k:'thermo'}],
+proc:['가열하며 온도를 재고, 끓기 시작해 온도가 일정해지면 끓는점을 기록해요.','같은 농도의 새 용액을 한제에 담그고 저으며 온도를 재요.','과냉각 뒤 온도가 올라가 일정해지면 어는점을 기록해요.','농도를 바꿔 되풀이해요.'],
+cur:s=>s.run||s.res!=null?(s.c.mode?2:0):rcd(s)?3:0,
+rq:[{q:'끓는점과 어는점을 잴 용액은 무엇으로 만들까요?',o:['정한 몰랄 농도에 맞춘 설탕물','소금을 섞은 얼음','식용유'],a:0,ex:'용질(설탕)의 몰랄 농도를 바꿔 가며 끓는점과 어는점의 변화를 비교해요.'},{q:'어는점을 잴 때 용액을 담그는 곳은?',o:['얼음과 소금을 섞은 한제','가스 버너 위','실온의 물'],a:0,ex:'얼음만으로는 0 °C 아래로 내려가지 않아서 소금을 섞어 더 차갑게 만들어요.'}],
+wx:'설탕물은 해가 없어 물로 희석해 버려요. 어는점을 잴 때 쓴 얼음과 소금 한제도 녹인 뒤 물과 함께 버리면 돼요.'},
+m3:{prep:[{l:'컵에 액체 담기',t:'스타이로폼 컵에 먼저 넣을 액체(물, 염산 또는 NaOH 수용액)를 담아요.',k:'liq'},{l:'온도계 꽂기',t:'온도계를 꽂고 처음 온도(20 °C)를 재요.',k:'thermo'}],
+proc:['나머지 시약(고체 NaOH 또는 염산)을 재빨리 넣어요.','유리 막대로 저어 고르게 섞어요.','온도가 가장 높아질 때 최고 온도를 기록해요.','컵을 씻고 다른 반응으로 되풀이해요.'],
+cur:s=>!s.mixed?0:s.unm?1:s.recs.some(r=>r[0]===HESS[s.c.r].k)?3:2,
+rq:[{q:'반응 ③은 이미 녹아 있는 NaOH가 중화되는 열만 재는 반응이에요. 컵에 넣을 두 용액은?',o:['1.0 M NaOH 수용액과 1.0 M 염산','고체 NaOH와 물','고체 NaOH와 염산'],a:0,ex:'①은 녹는 열, ③은 중화열, ②는 두 과정을 한 번에 하는 반응이에요.'},{q:'반응열이 밖으로 덜 빠져나가게 하려면 어떤 용기를 쓸까요?',o:['스타이로폼 컵','유리 비커','금속 컵'],a:0,ex:'스타이로폼은 열을 잘 전달하지 않아 간이 열량계로 써요.'}],
+wx:'세 반응 모두 수산화 나트륨이나 염산이 남은 용액이 생겨요. pH를 확인해 중화하고 산·염기 폐액 통에 모아요. 녹지 않고 남은 고체 NaOH는 고체 폐기물 통에 따로 버려요.'},
+m4:{prep:[{l:'과산화 수소 넣기',t:'플라스크에 과산화 수소 수용액 5.0 mL를 넣고, 중탕으로 온도를 맞춘 뒤 온도계를 꽂아요.',k:['liq','thermo']},{l:'기체 주사기 연결',t:'플라스크를 기체 주사기와 연결하고 새는 곳이 없는지 확인해요.',k:'syringe'}],
+proc:['촉매를 넣고 곧바로 마개를 닫으며 초시계를 눌러요.','처음 몇 초 동안 모인 산소의 부피로 초기 속도를 구해 기록해요.','조건을 하나만 바꿔 되풀이해요 (농도, 온도, 촉매).'],cur:s=>!s.run&&!s.tr.length?0:s.t<3?1:2,
+rq:[{q:'분해되는 반응물로 플라스크에 넣을 것은?',o:['과산화 수소 수용액','이산화 망가니즈','물'],a:0,ex:'과산화 수소가 물과 산소로 분해되는 반응이에요.'},{q:'이 반응을 빠르게 하는 촉매로 쓸 수 있는 것은?',o:['이산화 망가니즈','설탕','식초'],a:0,ex:'이산화 망가니즈, 아이오딘화 칼륨, 감자즙 속 카탈레이스가 촉매로 쓰여요.'},{q:'발생한 산소의 부피는 무엇으로 잴까요?',o:['플라스크에 연결한 기체 주사기','온도계','전자저울'],a:0,ex:'기체가 생기면 주사기의 피스톤이 밀려나며 눈금으로 부피를 읽을 수 있어요.'}],
+wx:'이산화 망가니즈는 금속(망가니즈)을 포함한 물질이라 중금속 폐액 통에 모아요. 촉매를 여러 가지 썼다면 섞인 용액을 모두 같은 통에 넣어요. 남은 과산화 수소는 물로 묽혀 함께 넣어요.'},
+r1:{prep:[{l:'pH 미터 보정',t:'pH 미터를 pH 4, 7, 10 완충 용액으로 보정해요.',k:'none'},{l:'플라스크에 산 넣기',t:'피펫으로 0.100 M 산 25.0 mL를 플라스크에 넣고 지시약을 2~3방울 떨어뜨려요.',k:'liq'},{l:'뷰렛에 NaOH 채우기',t:'뷰렛에 0.100 M NaOH 표준 용액을 채우고 처음 눈금을 읽어요.',k:'burette'}],
+proc:['pH 전극을 넣고 처음 pH를 기록해요.','NaOH를 넣어요. 중화점 근처에서는 0.2 mL씩 넣어요.','플라스크를 흔들어 섞으면 안정된 pH가 기록돼요.','30 mL를 넘을 때까지 넣기와 섞기를 되풀이하고 적정 곡선을 그려요.'],cur:s=>!rcd(s)?0:s.unm?2:1,
+rq:[{q:'산을 염기로 적정해 적정 곡선을 그려요. 플라스크에 담을 용액은?',o:['0.100 M 아세트산 (또는 염산)','0.100 M NaOH','pH 4 완충 용액'],a:0,ex:'적정되는 쪽(산)을 정확한 부피로 플라스크에 넣어요.'},{q:'그렇다면 뷰렛에 채울 용액은?',o:['0.100 M NaOH','0.100 M 아세트산','증류수'],a:0,ex:'넣는 쪽(염기)은 부피를 읽을 수 있는 뷰렛에 넣어요.'},{q:'pH 미터를 쓰기 전에 하는 일은?',o:['완충 용액으로 보정한다','염산에 담가 둔다','가열한다'],a:0,ex:'pH를 아는 완충 용액으로 보정해야 정확한 값을 읽을 수 있어요.'}],
+wx:'적정한 용액에는 산, 염기, 그리고 그 염이 섞여 있어요. 중화한 뒤 산·염기 폐액 통에 모아요. pH 전극은 증류수로 헹군 뒤 보관액에 꽂아 둬요.'},
+r2:{prep:[{l:'왼쪽 비커에 증류수 넣기',t:'왼쪽 비커에 증류수 50 mL를 넣어요.',k:'cellL'},{l:'오른쪽 비커에 완충 용액 넣기',t:'오른쪽 비커에 아세트산과 아세트산 나트륨을 섞은 완충 용액 50 mL를 넣어요.',k:'cellR'}],
+proc:['두 비커의 처음 pH를 재어 기록해요.','두 비커에 0.1 M 염산을 1 mL씩 똑같이 넣고 저은 뒤 pH를 재요.','3 mL가 될 때까지 되풀이해요.','처음부터 다시 시작해 0.1 M NaOH로 같은 과정을 해요.','두 용액의 pH 변화 폭을 비교해요.'],cur:s=>!rcd(s)?0:s.hb?3:s.ha<3?1:3,
+rq:[{q:'완충 용액을 만들려면 어떤 두 물질을 섞을까요?',o:['아세트산과 아세트산 나트륨','염산과 염화 나트륨','수산화 나트륨과 물'],a:0,ex:'약산과 그 짝염기가 함께 있어야 넣어 준 H⁺와 OH⁻를 모두 받아 낼 수 있어요.'},{q:'완충 용액과 비교하려고 다른 비커에 담을 것은?',o:['증류수','완충 용액','염산'],a:0,ex:'완충 작용이 없는 물과 비교해야 차이가 뚜렷하게 보여요.'}],
+wx:'두 비커 모두 염산과 수산화 나트륨을 넣었고, 오른쪽에는 아세트산 완충 용액이 들어 있어요. 산과 염기가 섞인 용액이므로 두 비커를 모두 산·염기 폐액 통에 모아요.'},
+r3:{prep:[{l:'금속판 닦기',t:'금속판을 사포로 문질러 겉면의 산화막을 벗겨요.',k:'none'},{l:'두 비커에 용액 넣기',t:'두 비커에 각 금속 이온의 1 M 수용액을 넣고 같은 종류의 금속판을 꽂아요.',k:['cellL','cellR']},{l:'전압계 연결',t:'두 금속판을 집게 전선으로 전압계에 연결해요.',k:'none'}],
+proc:['염다리로 두 용액을 잇고 전압을 읽어 기록해요.','염다리를 빼면 전압이 어떻게 되는지 확인해요.','금속 조합을 바꿔 되풀이해요.'],cur:s=>s.c.br?(s.recs.some(r=>r[0]===[MET[s.c.a].s,MET[s.c.b].s].sort().join('–'))?1:0):rcd(s)?2:0,
+rq:[{q:'아연판을 담그는 비커에 넣을 수용액은?',o:['황산 아연 수용액','황산 구리(II) 수용액','설탕물'],a:0,ex:'각 금속판은 같은 금속의 이온이 든 수용액에 담가요.'},{q:'두 비커의 용액을 이어 이온이 이동하게 하는 것은?',o:['질산 칼륨 수용액으로 적신 염다리','구리 전선','유리 막대'],a:0,ex:'염다리 속 이온이 움직이며 두 용액의 전하 균형을 맞춰 회로를 완성해요.'}],
+wx:'아연, 구리, 은, 납 같은 금속 이온이 든 용액을 썼어요. 금속 이온은 하수도로 흘려보내면 안 되므로 두 비커와 염다리의 용액을 모두 중금속 폐액 통에 모아요. 금속판은 씻어 말려 다시 써요.'},
+r4:{prep:[{l:'열쇠 닦고 질량 재기',t:'열쇠를 사포로 닦고 질량을 재요.',k:'none'},{l:'비커에 용액 넣기',t:'비커에 1 M 황산 구리(II) 수용액을 넣고 묽은 황산을 몇 방울 더해요.',k:'liq'},{l:'전극 연결',t:'열쇠는 (−)극, 구리판은 (+)극에 연결해 용액에 담가요.',k:'elec'}],
+proc:['전류를 맞추고 시간을 재며 전류를 흘려요.','전류를 멈추고 열쇠를 꺼내 씻어 말린 뒤 질량을 재서 석출된 구리를 기록해요.','다시 담가 전류를 더 흘리며 되풀이해요.'],cur:s=>s.c.on||s.q<20?0:1,
+rq:[{q:'열쇠에 구리를 도금하려면 비커에 어떤 용액을 넣을까요?',o:['황산 구리(II) 수용액','황산 아연 수용액','설탕물'],a:0,ex:'열쇠에 쌓일 구리 이온(Cu²⁺)이 든 용액이어야 해요.'},{q:'도금될 열쇠는 전원의 어느 극에 연결할까요?',o:['(−)극','(+)극','연결하지 않는다'],a:0,ex:'(−)극에서 Cu²⁺가 전자를 얻어 구리로 쌓여요.'}],
+wx:'황산 구리(II) 수용액에는 구리 이온이 들어 있어 중금속 폐액 통에 모아요. 함께 넣은 묽은 황산도 같은 통에 넣어요. 도금된 열쇠와 구리판은 씻어서 정리해요.'},
+r5:{prep:[{l:'시험관에 시료 넣기',t:'깨끗이 씻은 시험관 4개에 시료를 2 mL씩 넣어요.',k:'tubes'},{l:'톨렌스 시약 만들기',t:'질산 은 수용액에 암모니아수를 떨어뜨려, 생긴 앙금이 다시 녹을 때까지 넣어 톨렌스 시약을 만들어요.',k:'none'}],
+proc:['시험관에 톨렌스 시약 2 mL를 넣어요.','60 °C 물중탕에 넣고 흔들지 않은 채 몇 분 둬요.','시험관 벽에 은거울이 생기는지 관찰해 기록해요.','남은 톨렌스 시약은 오래 두면 위험한 물질이 생기므로 바로 버려요.'],cur:s=>[0,1,1,2][s.st[s.c.sel]],
+rq:[{q:'알데하이드기(−CHO)가 있으면 은거울이 생기게 하는 시약은?',o:['톨렌스 시약 (암모니아성 질산 은 용액)','페놀프탈레인 용액','BTB 용액'],a:0,ex:'톨렌스 시약 속 Ag⁺이 알데하이드에 의해 환원되어 은이 돼요.'},{q:'톨렌스 시약은 언제 만들어야 할까요?',o:['실험 직전에 만들고 남은 것은 바로 버린다','미리 많이 만들어 보관한다','하루 전에 만든다'],a:0,ex:'오래 두면 폭발성 물질이 생길 수 있어요.'}],
+wx:'톨렌스 시약에는 은 이온이 들어 있고, 오래 두면 폭발성 물질이 생길 수 있어요. 남은 시약과 반응한 용액은 실험이 끝나자마자 중금속 폐액 통에 버려요. 아세톤, 에탄올 같은 유기물이 섞여 있어도 은이 더 위험해서 중금속 폐액으로 처리해요.'},
+a1:{rq:[],wx:'컴퓨터 모형으로 한 탐구라 버릴 시약이 없어요. 프로그램만 정리하면 돼요.'},
+a2:{rq:[],wx:'컴퓨터 모형으로 한 탐구라 버릴 시약이 없어요. 프로그램만 정리하면 돼요.'},
+a3:{prep:[{l:'분광 광도계 영점 맞추기',t:'분광 광도계를 590 nm에 맞추고 증류수로 영점을 잡아요.',k:'none'},{l:'크리스탈 바이올렛 넣기',t:'비커에 크리스탈 바이올렛 수용액 10 mL를 넣어요.',k:'liq'}],
+proc:['NaOH 수용액 10 mL를 넣어 섞으며 초시계를 눌러요.','일정 시간마다 흡광도를 재요 (자동 측정).','A–t, ln A–t, 1/A–t 그래프를 그려 직선인 것을 찾아요.','k′를 기록하고 NaOH 농도를 바꿔 되풀이해요.'],
+cur:s=>s.run?1:s.tr.length>10?(s.recs.some(r=>r[0]===s.c.C)?3:2):0,
+rq:[{q:'흡광도를 재려면 분광 광도계의 파장을 어디에 맞출까요?',o:['크리스탈 바이올렛이 가장 잘 흡수하는 파장 (약 590 nm)','아무 파장이나','자외선 200 nm'],a:0,ex:'색소가 가장 잘 흡수하는 파장에서 재야 농도 변화가 흡광도에 크게 나타나요.'},{q:'크리스탈 바이올렛을 탈색시키는 반응물은?',o:['수산화 나트륨 수용액','염산','설탕물'],a:0,ex:'OH⁻가 크리스탈 바이올렛과 반응해 색이 없는 물질이 돼요.'}],
+wx:'크리스탈 바이올렛은 유기 염료라 유기 폐액 통에 모아요. 수산화 나트륨도 섞여 있지만, 염료가 섞인 용액은 하나로 모아 유기 폐액으로 처리해요.'},
+a4:{prep:[{l:'X 종이 놓기',t:'X 표시 종이를 실험대에 놓고 그 위에 비커를 올려요.',k:'cross'},{l:'싸이오황산 나트륨 넣기',t:'비커에 0.15 M 싸이오황산 나트륨 수용액 50 mL를 넣어요.',k:'liq'},{l:'온도 맞추기',t:'중탕으로 정한 온도에 맞추고 온도계를 꽂아요.',k:'thermo'}],
+proc:['2 M 염산 5 mL를 넣으면서 초시계를 누르고 한 번 저어요.','위에서 내려다볼 때 X가 보이지 않게 되면 시간을 기록해요.','온도를 바꿔 되풀이하고 ln(1/t)–1/T 그래프를 그려요.'],
+cur:s=>s.run?0:s.res?(s.recs.some(r=>r[0]===+f(1000/(s.c.T+273.15),3))?2:1):0,
+rq:[{q:'황 앙금이 생겨 X 표시를 가리게 하는 두 반응물은?',o:['싸이오황산 나트륨 수용액과 염산','설탕물과 염산','수산화 나트륨과 물'],a:0,ex:'싸이오황산 이온이 산과 반응해 노란 황 앙금이 생겨요.'},{q:'반응에서 이산화 황(SO₂) 기체가 생겨요. 어디에서 실험해야 할까요?',o:['흄 후드 안','밀폐된 상자 안','교실 뒤편'],a:0,ex:'이산화 황은 자극성 기체라 흄 후드에서 다뤄요.'}],
+wx:'반응 뒤 용액에는 남은 염산과 황 앙금이 들어 있어요. 산·염기 폐액 통에 모으고, 이산화 황 냄새가 퍼지지 않도록 흄 후드 안에서 처리해요.'}};
+E.forEach(e=>Object.assign(e,D2[e.id]||{}));
+const fullProc=e=>[...(e.prep||[]).map(p=>p.t),...(e.proc||[])];
+
 /* ---------- save ---------- */
 let save={xp:0,best:{}};
 try{save=Object.assign(save,JSON.parse(localStorage.getItem('chemlab1')||'{}'))}catch(e){}
@@ -851,9 +949,11 @@ $('#subj').addEventListener('click',e=>{const c=e.target.closest('[data-e]');if(
 
 
 const matH=e=>e.mat?`<div class="mat">${e.mat.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('')}</div>`:'';
-const procH=(e,c)=>`<ol class="proc">${(e.proc||[]).map((x,i)=>`<li class="${i===c?'on':c>=0&&i<c?'dn':''}">${x}</li>`).join('')}</ol>`;
+const procH=(e,c)=>`<ol class="proc">${fullProc(e).map((x,i)=>`<li class="${i===c?'on':c>=0&&i<c?'dn':''}">${x}</li>`).join('')}</ol>`;
 function rdv(exp,s){let r=exp.read?exp.read(s):[];const m=exp.mixer;if(m){r=r.map(([a,b])=>[a,s.unm&&m.hide.includes(a)?'섞은 뒤 확인':b]);r.push(['섞임 상태',s.mixing>0?'섞는 중…':s.unm?'아직 안 섞임':'고르게 섞임'])}return r}
-function vz(exp,s){const v=exp.viz(s);if(!v)return v;if(exp.lab)v.lab=exp.lab(s);const m=exp.mixer;if(m){v.mixk=m.k;v.mixa=s.mixing>0;if(s.unm&&v.liq){const nc=v.liq.c,b0=s.base||nc,p=s.mixing>0?1-s.mixing/1.2:0;v.liq=Object.assign({},v.liq,{c:mix(b0,nc,p)});const bc=exp.blob?exp.blob(s):nc;if(bc!==b0)v.blob={c:bc,k:1-p}}}return v}
+function prepHide(exp,s,v){if(!exp.prep||s.prep>=exp.prep.length)return;const ks=exp.prep.slice(s.prep).flatMap(p=>[].concat(p.k));
+for(const k of ks){if(k==='liq'&&v.liq)v.liq=Object.assign({},v.liq,{lv:0});if(k==='ind'&&v.liq)v.liq=Object.assign({},v.liq,{c:'#e8f3ff',op:.3});if(k==='burette'&&v.burette!=null)v.burette=.001;if(k==='thermo')delete v.thermo;if(k==='elec'){delete v.elec;delete v.bulb}if(k==='collect')delete v.collect;if(k==='syringe')delete v.syringe;if(k==='gas')delete v.gas;if(k==='cross')delete v.cross;if(k==='flame')v.flame=null;if(k==='tubes'&&v.tubes)v.tubes={list:v.tubes.list.map(()=>({c:'#ffffff',op:0})),sel:v.tubes.sel};if(k==='cellL'&&v.cell)v.cell=Object.assign({},v.cell,{e0:1});if(k==='cellR'&&v.cell)v.cell=Object.assign({},v.cell,{e1:1})}v.bubbles=0;delete v.drip}
+function vz(exp,s){const v=exp.viz(s);if(!v)return v;if(exp.lab&&L.p>=4)v.lab=exp.lab(s);prepHide(exp,s,v);const m=exp.mixer;if(m){v.mixk=m.k;v.mixa=s.mixing>0;if(s.unm&&v.liq){const nc=v.liq.c,b0=s.base||nc,p=s.mixing>0?1-s.mixing/1.2:0;v.liq=Object.assign({},v.liq,{c:mix(b0,nc,p)});const bc=exp.blob?exp.blob(s):nc;if(bc!==b0)v.blob={c:bc,k:1-p}}}return v}
 const SZ=[['30svh','실험대 보통'],['42svh','실험대 크게'],['60svh','실험대 작게']];let szi=1;try{const q=localStorage.getItem('chemlab-sz');if(q!==null)szi=+q%3}catch(e){}
 const setSz=()=>{['#lab','#gv'].forEach(q=>$(q).style.setProperty('--sh',SZ[szi][0]));$('#szb').textContent=$('#gsz').textContent=SZ[szi][1]};
 const szc=()=>{szi=(szi+1)%3;setSz();try{localStorage.setItem('chemlab-sz',szi)}catch(e){}};
@@ -861,11 +961,10 @@ const szc=()=>{szi=(szi+1)%3;setSz();try{localStorage.setItem('chemlab-sz',szi)}
 const PH=['탐구 계획','안전 점검','기구 준비','시약 확인','실험 과정','실험·측정','결과 분석','정리·폐기'];
 let L={open:false};
 const api={rec:()=>doRec(true),toast};
-function newS(exp){const s=Object.assign({t:0,recs:[],c:{}},exp.init?exp.init():{});(exp.ctrls||[]).forEach(c=>{if(c.v!==undefined)s.c[c.id]=c.v});return s}
+function newS(exp){const s=Object.assign({t:0,recs:[],c:{},prep:0},exp.init?exp.init():{});(exp.ctrls||[]).forEach(c=>{if(c.v!==undefined)s.c[c.id]=c.v});return s}
 function seedPick(id,n){const pool=Object.keys(TOOLS).filter(k=>!E.find(e=>e.id===id).tools.includes(k));let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))%9973;const out=[];while(out.length<n){h=(h*73+17)%9973;const k=pool[h%pool.length];if(!out.includes(k))out.push(k)}return out}
 const RGX=['기구','장치','측정','모형','조절','세척용','가열','냉각','기체 포집'];
-function rgQs(exp){const rows=(exp.mat||[]).filter(r=>!RGX.includes(r[0]));const pool=[...new Set(E.flatMap(e=>e.id===exp.id?[]:(e.mat||[]).filter(r=>!RGX.includes(r[0])).map(r=>r[1])))];let h=0;for(const ch of exp.id)h=(h*31+ch.charCodeAt(0))%9973;
-return rows.map(([lb,val],i)=>{const ds=[];while(ds.length<2){h=(h*73+17+i)%9973;const c=pool[h%pool.length];if(c!==val&&!ds.includes(c))ds.push(c)}const o=[val,...ds],a=(h+i)%3;[o[0],o[a]]=[o[a],o[0]];return{lb,o,a}})}
+function rgQs(exp){let s=0;for(const ch of exp.id)s=(s*31+ch.charCodeAt(0))%9973;return(exp.rq||[]).map((q,i)=>{const idx=q.o.map((_,j)=>j);for(let k=idx.length-1;k>0;k--){s=(s*73+17+i)%9973;const r=s%(k+1);[idx[k],idx[r]]=[idx[r],idx[k]]}return{q:q.q,o:idx.map(j=>q.o[j]),a:idx.indexOf(q.a),ex:q.ex}})}
 function openLab(id,cls){const exp=E.find(e=>e.id===id);if(!exp)return;
 const tl=[...exp.tools,...seedPick(id,exp.tools.length>2?3:2)].sort((a,b)=>TOOLS[a].localeCompare(TOOLS[b],'ko'));
 L={open:true,exp,s:newS(exp),p:0,score:100,sel:new Set(),tl,ans:{},ansv:{},fin:false,ci:-2,cls:!!cls,dn:{},rg:rgQs(exp),rgOk:[],rgBad:[],ak:-1,k:0};document.body.classList.add('inlab');$('#hudr').innerHTML='';
@@ -886,20 +985,21 @@ $('#scv').textContent='점수 '+L.score;$('#idle').hidden=p>=3;$('#back').textCo
 const B=$('#pbody'),nx=t=>C?'':`<button class="b go" data-next>${t}</button>`;
 let h=C?`<p class="clsbar">수업 참여 중 · ${esc(nick)}</p>`:'';
 if(C&&stageDone()&&p!==7)h+=`<div class="wait">완료했어요. 선생님이 다음 단계로 넘어갈 때까지 기다려요.</div>`;
-if(p===0)h+=`<p class="tag">${exp.unit} · ${exp.std}</p><h2>${exp.title}</h2><p>${exp.goal}</p><div class="vars"><div><b>조작 변인</b>${exp.vars[0]}</div><div><b>종속 변인</b>${exp.vars[1]}</div><div><b>통제 변인</b>${exp.vars[2]}</div></div><p class="scope"><b>교육과정 범위</b> ${exp.scope}</p>${C?(L.dn[0]?'':'<button class="b go" id="ack0">설명을 잘 들었어요</button>'):`<h3 style="margin-top:18px">준비물</h3>${matH(exp)}<h3>실험 과정</h3>${procH(exp,-1)}${nx('안전 점검으로')}`}`;
+if(p===0)h+=`<p class="tag">${exp.unit} · ${exp.std}</p><h2>${exp.title}</h2><div class="goalbox"><b>실험 목표</b>${exp.goal}</div><p class="scope"><b>교육과정 범위</b> ${exp.scope}</p><p class="mut" style="font-size:14px">필요한 시약과 실험 순서는 다음 단계에서 직접 추리하고 확인해요.</p>${C?(L.dn[0]?'':'<button class="b go" id="ack0">설명을 잘 들었어요</button>'):nx('안전 점검으로')}`;
 else if(p===1)h+=`<h3>무엇을 갖추고 실험할까요?</h3>`+(C&&L.dn[1]?`<p class="okl">통과! ${exp.gear.map(k=>GEAR[k]).join(', ')||'보호 장비 없이 모형으로 탐구'}</p>`:`<p class="mut">${exp.gear.length?'이 실험에 꼭 필요한 보호 장비를 모두 고르세요. 위험한 선택은 감점이에요.':'이 활동은 컴퓨터 모형 탐구라 보호 장비가 없어도 돼요. 위험한 선택만 피하고 확인을 누르세요.'}</p><div class="chips">${Object.keys(GEAR).map(k=>`<button class="chip" data-g="${k}" aria-pressed="${L.sel.has(k)}">${GEAR[k]}</button>`).join('')}</div><button class="b go" id="gchk">확인</button>`);
 else if(p===2)h+=`<h3>필요한 기구만 고르세요</h3>`+(C&&L.dn[2]?`<p class="okl">통과! ${exp.tools.map(k=>TOOLS[k]).join(', ')}</p>`:`<p class="mut">이 실험에 쓰이는 기구를 모두 고르고, 필요 없는 기구는 빼요.</p><div class="chips">${L.tl.map(k=>`<button class="chip" data-tl="${k}" aria-pressed="${L.sel.has(k)}">${TOOLS[k]}</button>`).join('')}</div><button class="b go" id="tchk">확인</button>`);
-else if(p===3){const Q=L.rg;h+=`<h3>필요한 시약과 재료를 맞혀요</h3>`;
+else if(p===3){const Q=L.rg;h+=`<h3>시약과 재료를 추리해요</h3>`;
 if(!Q.length)h+=`<p>이 활동은 시약 없이 컴퓨터 모형으로 탐구해요.</p>${C?(L.dn[3]?'':'<button class="b go" id="ack3">확인했어요</button>'):nx('실험 과정으로')}`;
-else{h+=`<p class="mut">각 칸에 들어갈 알맞은 시약이나 재료를 고르세요. 틀리면 −5점이에요.</p>`+Q.map((q,i)=>`<div class="q"><p class="qq">${q.lb}에 알맞은 것은?</p><div class="opts">${q.o.map((o,j)=>{const ok=L.rgOk[i]&&j===q.a,bad=(L.rgBad[i]||[]).includes(j);return`<button class="opt rgo${ok?' ok':bad?' bad':''}" data-i="${i}" data-j="${j}"${ok||bad||L.rgOk[i]?' disabled':''}>${o}</button>`}).join('')}</div></div>`).join('');if(L.rgOk.filter(Boolean).length===Q.length)h+=nx('실험 과정으로')}}
-else if(p===4){if(C){const k=clamp(L.k||0,0,exp.proc.length-1);h+=`<h3>실험 과정 ${k+1} / ${exp.proc.length}</h3><p class="mut">선생님 설명을 들으며 한 단계씩 확인해요.</p><ol class="proc">${exp.proc.slice(0,k+1).map((x,i)=>`<li class="${i===k?'on':'dn'}">${x}</li>`).join('')}</ol>${L.ak===k?'':'<button class="b go" id="ackk">이해했어요</button>'}`}
-else h+=`<h3>실험 과정</h3><p class="mut">아래 순서대로 실험해요. 실험 화면에서도 지금 할 일을 알려 줘요.</p>${matH(exp)}${procH(exp,-1)}${nx('실험 시작')}`}
+else{h+=`<div class="goalbox"><b>실험 목표</b>${exp.goal}</div><p class="mut">실험 목표를 생각하며 어떤 시약을 어디에 넣어야 할지 추리해 보세요. 틀리면 −5점이에요.</p>`+Q.map((q,i)=>`<div class="q"><p class="qq">${i+1}. ${q.q}</p><div class="opts">${q.o.map((o,j)=>{const ok=L.rgOk[i]&&j===q.a,bad=(L.rgBad[i]||[]).includes(j);return`<button class="opt rgo${ok?' ok':bad?' bad':''}" data-i="${i}" data-j="${j}"${ok||bad||L.rgOk[i]?' disabled':''}>${o}</button>`}).join('')}</div>${L.rgOk[i]?`<p class="ex">정답이에요. ${q.ex}</p>`:''}</div>`).join('');if(L.rgOk.filter(Boolean).length===Q.length)h+=nx('실험 과정으로')}}
+else if(p===4){const FP=fullProc(exp);if(C){const k=clamp(L.k||0,0,FP.length-1);h+=`<h3>실험 과정 ${k+1} / ${FP.length}</h3><p class="mut">선생님 설명을 들으며 한 단계씩 확인해요.</p><ol class="proc">${FP.slice(0,k+1).map((x,i)=>`<li class="${i===k?'on':'dn'}">${x}</li>`).join('')}</ol>${L.ak===k?'':'<button class="b go" id="ackk">이해했어요</button>'}`}
+else h+=`<h3>실험 과정</h3><p class="mut">아래 순서대로 실험해요. 다음 단계에서는 1번 준비부터 직접 하나씩 해요.</p>${matH(exp)}${procH(exp,-1)}${nx('실험 시작')}`}
+else if(p===5&&exp.prep&&s.prep<exp.prep.length)h+=`<div class="now"><span>지금 할 일 · ${s.prep+1}/${fullProc(exp).length}단계</span><b>${exp.prep[s.prep].t}</b></div><h3>실험 준비</h3><p class="mut">순서대로 눌러 실험대를 준비해요. 3D 화면에서 시약과 기구가 하나씩 채워져요.</p><div class="preps">${exp.prep.map((q,i)=>`<button class="b${i===s.prep?' go':''}" data-prep="${i}"${i!==s.prep?' disabled':''}>${i<s.prep?'✓ ':''}${i+1}. ${q.l}</button>`).join('')}</div><details class="more" open><summary>실험 과정과 준비물</summary>${matH(exp)}<div id="proc">${procH(exp,s.prep)}</div></details>`;
 else if(p===5)h+=`<div class="now" id="now"></div><div class="ctrls" id="ctrls">${ctrlHTML(exp,s)}</div><div class="recrow"><button class="b go" id="recb">기록하기</button><span id="recn" class="mut"></span></div><div class="mis" id="mis"></div><div class="reads" id="reads"></div><details class="more" open><summary>실험 과정과 준비물</summary>${matH(exp)}<div id="proc">${procH(exp,-1)}</div></details><canvas id="gr" style="height:${exp.gh||230}px"></canvas><div class="scroll"><table id="rt"></table></div>${C?'':'<button class="b go" id="nextb" data-next disabled>결과 분석으로</button>'}`;
-else if(p===6)h+=`<h3>내 데이터로 분석해요</h3><div class="scroll"><table id="rt"></table></div>`+exp.quiz.map((q,i)=>`<div class="q"><p class="qq">${i+1}. ${q.q}</p>${q.t==='num'?`<form class="numf" data-i="${i}"><input id="n${i}" inputmode="decimal" placeholder="숫자 입력" aria-label="답"><span>${q.u||''}</span><button class="b go">확인</button></form>`:`<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>`}<p class="ex" id="ex${i}" hidden></p></div>`).join('')+(C?'':`<button class="b go" id="nextb" data-next hidden>정리·폐기로</button>`);
-else if(!L.fin)h+=`<h3>남은 용액은 어디로 보낼까요?</h3><p class="mut">실험이 끝나면 폐액을 종류별로 나눠 버리고 기구를 씻어 정리해요.</p><div class="waste">${Object.keys(WASTE).map(k=>`<button data-w="${k}">${WASTE[k][0]}<span>${WASTE[k][1]}</span></button>`).join('')}</div>`;
-else{const st=L.score>=90?3:L.score>=70?2:1;h+=`<div class="res"><p class="mut">${exp.title}</p><div class="big">${L.score}점</div><div class="stars" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>XP +${L.score} · 최고 기록 별 ${save.best[exp.id]}개</p>${C?'<p class="mut">수고했어요! 선생님이 수업을 마칠 때까지 기다려요.</p>':'<div class="btns"><button class="b go" id="again">다시 하기</button><button class="b" id="tolist">다른 실험 고르기</button></div>'}</div>`}
+else if(p===6)h+=`<h3>내 데이터로 분석해요</h3><canvas id="gr" style="height:${exp.gh||230}px"></canvas><div class="scroll"><table id="rt"></table></div>`+exp.quiz.map((q,i)=>`<div class="q"><p class="qq">${i+1}. ${q.q}</p>${q.t==='num'?`<form class="numf" data-i="${i}"><input id="n${i}" inputmode="decimal" placeholder="숫자 입력" aria-label="답"><span>${q.u||''}</span><button class="b go">확인</button></form>`:`<div class="opts">${q.o.map((o,j)=>`<button class="opt" data-i="${i}" data-j="${j}">${o}</button>`).join('')}</div>`}<p class="ex" id="ex${i}" hidden></p></div>`).join('')+(C?'':`<button class="b go" id="nextb" data-next hidden>정리·폐기로</button>`);
+else if(!L.fin)h+=`<h3>남은 용액은 어디로 보낼까요?</h3><p class="mut">실험이 끝나면 폐액을 종류별로 나눠 버리고 기구를 씻어 정리해요. 시약을 여러 가지 썼다면 가장 조심해야 하는 성분에 맞춰 버려요 (중금속 → 유기물 → 산·염기 → 해가 없는 수용액 순서).</p><div class="waste">${Object.keys(WASTE).map(k=>`<button data-w="${k}"${(L.wbad||[]).includes(k)?' disabled':''}>${WASTE[k][0]}<span>${WASTE[k][1]}</span></button>`).join('')}</div>${L.wmsg?`<p class="ex">${L.wmsg}</p>`:''}`;
+else{const st=L.score>=90?3:L.score>=70?2:1;h+=`<p class="ex"><b>정답: ${WASTE[exp.waste][0]}</b><br>${exp.wx||''}</p><div class="res"><p class="mut">${exp.title}</p><div class="big">${L.score}점</div><div class="stars" aria-label="별 ${st}개">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>XP +${L.score} · 최고 기록 별 ${save.best[exp.id]}개</p>${C?'<p class="mut">수고했어요! 선생님이 수업을 마칠 때까지 기다려요.</p>':'<div class="btns"><button class="b go" id="again">실험 다시 하기</button><button class="b" id="restart">처음부터</button><button class="b" id="tolist">다른 실험 고르기</button></div><p class="mut" style="font-size:14px">실험 다시 하기는 실험·측정 단계로 돌아가요. 지시약이나 조건을 바꿔 다시 해 볼 수 있어요.</p>'}</div>`}
 B.innerHTML=h;
-if(p===5){tick();renderTable()}if(p===6){renderTable();restoreQuiz()}if(C)pubP()}
+if(p===5){tick();renderTable()}if(p===6){renderTable();restoreQuiz();graph()}if(C)pubP()}
 function restoreQuiz(){const{exp,s}=L;Object.keys(L.ans).forEach(k=>{const i=+k,q=exp.quiz[i],ok=L.ans[i];if(q.t==='num'){const inp=$('#n'+i);if(inp){inp.value=L.ansv[i];inp.closest('form').querySelectorAll('input,button').forEach(x=>x.disabled=true)}const tg=typeof q.ans==='function'?q.ans(s):q.ans;showEx(i,ok,`기준값: ${nf(tg)} ${q.u||''} · `)}
 else{const a=typeof q.a==='function'?q.a(s):q.a;$('#pbody').querySelectorAll(`.opt[data-i="${i}"]`).forEach((b,j)=>{b.disabled=true;if(j===a)b.classList.add('ok');else if(j===L.ansv[i])b.classList.add('bad')});showEx(i,ok)}})}
 
@@ -911,7 +1011,7 @@ const isDone=()=>L.exp.done?L.exp.done(L.s):L.s.recs.length>=L.exp.need;
 function tick(){const{exp,s}=L;const rd=$('#reads');if(!rd)return;
 const R0=rdv(exp,s);rd.innerHTML=R0.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join('');
 $('#hudr').innerHTML=R0.slice(0,2).map(([a,b])=>`<span>${a}<b>${esc(b)}</b></span>`).join('')+`<span>기록<b>${s.recs.length}/${exp.need}</b></span>`;
-const ci=exp.cur?clamp(exp.cur(s),0,exp.proc.length-1):-1;if(ci>=0){$('#now').innerHTML=`<span>지금 할 일 · ${ci+1}/${exp.proc.length}단계</span><b>${exp.proc[ci]}</b>`;if(L.ci!==ci){L.ci=ci;$('#proc').innerHTML=procH(exp,ci)}}
+const FP=fullProc(exp),np=(exp.prep||[]).length,ci=exp.cur?clamp(np+exp.cur(s),0,FP.length-1):-1;if(ci>=0){$('#now').innerHTML=`<span>지금 할 일 · ${ci+1}/${FP.length}단계</span><b>${FP[ci]}</b>`;if(L.ci!==ci){L.ci=ci;$('#proc').innerHTML=procH(exp,ci)}}
 const mb=$('#mixb');if(mb)mb.classList.toggle('hot',!!s.unm&&!(s.mixing>0));
 const ok=isDone(),m=$('#mis');m.textContent=ok?'목표를 달성했어요. 더 기록해도 되고, 결과 분석으로 넘어가도 돼요.':(typeof exp.mission==='function'?exp.mission(s):exp.mission);m.classList.toggle('ok',ok);
 $('#recn').textContent=`기록 ${s.recs.length}개 · 필요 ${exp.need}개`;const nb=$('#nextb');if(nb)nb.disabled=!ok;if(L.cls){if(ok&&!L.dn[5]){L.dn[5]=true;renderPanel();return}pubP()}
@@ -970,8 +1070,10 @@ if(t.dataset.tog){const k=t.dataset.tog;s.c[k]=!s.c[k];t.setAttribute('aria-pres
 if(t.id==='recb'){doRec(false);return}
 if(t.classList.contains('opt')){const i=+t.dataset.i;if(L.ans[i]!==undefined)return;const q=exp.quiz[i],a=typeof q.a==='function'?q.a(s):q.a,j=+t.dataset.j,ok=j===a;L.ans[i]=ok;L.ansv[i]=j;if(!ok)setScore(-15);
 t.parentElement.querySelectorAll('.opt').forEach((b,jj)=>{b.disabled=true;if(jj===a)b.classList.add('ok');else if(b===t)b.classList.add('bad')});showEx(i,ok);return}
-if(t.dataset.w){const k=t.dataset.w;if(k===exp.waste){L.fin=true;if(C)L.dn[7]=true;const st=L.score>=90?3:L.score>=70?2:1;save.xp+=L.score;save.best[exp.id]=Math.max(save.best[exp.id]||0,st);persist();hdr();renderPanel()}else{setScore(-15);t.disabled=true;toast(`${WASTE[k][0]}은(는) 알맞지 않아요. (−15)`);if(C)pubP()}return}
-if(t.id==='again'){openLab(exp.id);return}
+if(t.dataset.w){const k=t.dataset.w;if(k===exp.waste){L.fin=true;L.wmsg='';if(C)L.dn[7]=true;const st=L.score>=90?3:L.score>=70?2:1;save.xp+=L.score;save.best[exp.id]=Math.max(save.best[exp.id]||0,st);persist();hdr();renderPanel()}else{setScore(-15);(L.wbad=L.wbad||[]).push(k);L.wmsg=`${WASTE[k][0]}은(는) 알맞지 않아요. (−15) 이 실험의 폐액은 ${WASTE[exp.waste][0]}에 버려요. ${exp.wx||''}`;renderPanel();if(C)pubP()}return}
+if(t.dataset.prep!=null){if(+t.dataset.prep===s.prep){s.prep++;toast(s.prep<exp.prep.length?'완료! 다음 준비를 해요.':'준비 끝! 이제 실험을 시작해요.');renderPanel()}return}
+if(t.id==='again'){Object.assign(L,{s:newS(exp),p:5,score:100,ans:{},ansv:{},fin:false,ci:-2,wbad:[],wmsg:''});setScore(0);renderPanel();scrollTo(0,0);return}
+if(t.id==='restart'){openLab(exp.id);return}
 if(t.id==='tolist'){closeLab();showTab(location.hash.slice(1)||exp.sub)}});
 pb.addEventListener('input',e=>{const t=e.target;if(!t.dataset.c||!L.open)return;const{exp,s}=L,id=t.dataset.c;s.c[id]=Number(t.value);const c=exp.ctrls.find(x=>x.id===id);if(c.t==='r')$('#v_'+id).textContent=`${s.c[id]} ${c.u}`;if(exp.on)exp.on(s,id);tick()});
 pb.addEventListener('submit',e=>{e.preventDefault();const fm=e.target;if(!fm.classList.contains('numf'))return;const i=+fm.dataset.i;if(L.ans[i]!==undefined)return;const{exp,s}=L,q=exp.quiz[i];
@@ -986,7 +1088,7 @@ let sample=null;const aiB=$('#aibox'),aiO=$('#aiout');
 (async()=>{try{if(window.claude&&window.claude.use){sample=await window.claude.use('sample');if(sample)aiB.hidden=false}}catch(e){}})();
 let aiBusy=false;
 async function ask(q){if(!sample||aiBusy||!L.open)return;const{exp,s}=L,S=SUB.find(x=>x.id===exp.sub);aiBusy=true;aiO.textContent='생각하는 중…';
-const info={과목:S.n,실험:exp.title,성취기준:exp.std,목표:exp.goal,교육과정_범위:exp.scope,현재_단계:PH[L.p],현재_측정값:L.p>=5?Object.fromEntries(rdv(exp,s)):{},실험_과정:exp.proc,준비물:exp.mat,기록표:{열:[exp.rec.x,...exp.rec.y],행:s.recs.slice(-15)},점수:L.score};
+const info={과목:S.n,실험:exp.title,성취기준:exp.std,목표:exp.goal,교육과정_범위:exp.scope,현재_단계:PH[L.p],현재_측정값:L.p>=5?Object.fromEntries(rdv(exp,s)):{},실험_과정:fullProc(exp),준비물:exp.mat,기록표:{열:[exp.rec.x,...exp.rec.y],행:s.recs.slice(-15)},점수:L.score};
 const prompt=`당신은 한국 고등학교 가상 화학 실험실의 AI 조교입니다. 아래 실험 정보와 학생의 현재 데이터를 보고 학생의 질문에 답하세요.
 규칙:
 - 2022 개정 교육과정 '${S.n}' 과목 수준과 '교육과정_범위' 안에서만 설명합니다. 상위 과목의 개념은 쓰지 않습니다.
@@ -1120,7 +1222,7 @@ if(v.syringe!=null){sy.visible=true;const f=clamp(v.syringe,0,1);sy.gas.scale.x=
 if(v.balance!=null){ba.visible=true;ba.l.set(v.balance)}
 if(v.lighter)O.lighter.visible=true;
 if(v.meter!=null){meter.visible=true;ml.set(v.meter);if(v.cell)meter.position.set(0,2.05,0);else meter.position.set(-1.9,1.95,0)}
-if(v.cell){ce.visible=true;const c=v.cell;ce.l0.material.color.set(c.l);ce.l1.material.color.set(c.r);ce.e0.visible=ce.e1.visible=ce.w.visible=!!c.a;if(c.a){ce.e0.material.color.set(c.a);ce.e1.material.color.set(c.b)}ce.br.visible=!!c.bridge}
+if(v.cell){ce.visible=true;const c=v.cell;ce.l0.material.color.set(c.l);ce.l1.material.color.set(c.r);ce.l0.visible=!c.e0;ce.l1.visible=!c.e1;ce.e0.visible=ce.e1.visible=ce.w.visible=!!c.a;if(c.a){ce.e0.material.color.set(c.a);ce.e1.material.color.set(c.b)}ce.br.visible=!!c.bridge}
 if(v.tubes){tu.visible=true;tu.t.forEach((g,i)=>{const q=v.tubes.list[i];g.position.y=i===v.tubes.sel?.15:0;const m=g.liq.material;m.color.set(q.c);m.opacity=q.op;m.metalness=q.mirror?1:0;m.roughness=q.mirror?.15:.25})}
 if(v.gas){gt.visible=true;const gh=v.gas.h*1.25;gt.g.scale.y=gh;gt.g.material.opacity=v.gas.op;gt.p.position.y=.26+gh+.03;gt.rod.position.y=gt.p.position.y+.4}
 if(v.particles){pa.visible=true;pm.color.set(v.particles.color);const sp=v.particles.speed*.6;pa.P.forEach((q,i)=>{for(let a=0;a<3;a++){q.p[a]+=q.v[a]*sp*dt;if(q.p[a]>.9){q.p[a]=.9;q.v[a]=-Math.abs(q.v[a])}if(q.p[a]<-.9){q.p[a]=-.9;q.v[a]=Math.abs(q.v[a])}}dm.position.set(q.p[0],q.p[1],q.p[2]);dm.updateMatrix();pa.im.setMatrixAt(i,dm.matrix)});pa.im.instanceMatrix.needsUpdate=true}
@@ -1204,11 +1306,11 @@ function renderTeach(){const e=E.find(x=>x.id===T.exp),st=T.st,key=v=>T.rev?v:`<
 $('#ttl').textContent=e.title;$('#trev').textContent=T.rev?'정답 가리기':'정답 보기';
 $('#tph').innerHTML=PH.map((n,i)=>`<button class="tp${i===st?' on':''}" data-ts="${i}">${n}</button>`).join('');
 let h='';
-if(st===0)h=`<p class="tag">${e.unit} · ${e.std}</p><h2>탐구 계획</h2><p class="big">${e.goal}</p><h3>핵심 원리</h3><ul class="prin">${e.quiz.map(q=>typeof q.ex==='string'?`<li>${q.ex}</li>`:'').join('')}</ul><div class="vars"><div><b>조작 변인</b>${e.vars[0]}</div><div><b>종속 변인</b>${e.vars[1]}</div><div><b>통제 변인</b>${e.vars[2]}</div></div><p class="scope"><b>교육과정 범위</b> ${e.scope}</p>`;
+if(st===0)h=`<p class="tag">${e.unit} · ${e.std}</p><h2>탐구 계획</h2><div class="goalbox"><b>실험 목표</b>${e.goal}</div><h3>핵심 원리</h3><ul class="prin">${e.quiz.map(q=>typeof q.ex==='string'?`<li>${q.ex}</li>`:'').join('')}</ul><p class="scope"><b>교육과정 범위</b> ${e.scope}</p>`;
 else if(st===1)h=`<h2>안전 점검</h2><p class="big">학생들이 이 실험에 필요한 보호 장비를 고르고 있어요. 왜 필요한지 설명한 뒤 정답을 공개하세요.</p><h3>정답</h3><p class="huge">${key(e.gear.map(k=>GEAR[k]).join(', ')||'보호 장비 없이 모형으로 탐구')}</p>`;
 else if(st===2)h=`<h2>기구 준비</h2><p class="big">학생들이 필요한 기구를 고르고 있어요. 기구의 이름과 쓰임을 설명해 주세요.</p><h3>정답</h3><p class="huge">${key(e.tools.map(k=>TOOLS[k]).join(', '))}</p>`;
-else if(st===3)h=`<h2>시약 확인</h2><p class="big">학생들이 칸마다 알맞은 시약과 재료를 고르고 있어요. 처음 들어 있는 용액과 넣는 시약을 설명해 주세요.</p>${(e.mat||[]).length?`<div class="mat">${e.mat.map(([a,b])=>`<div><b>${a}</b><span>${RGX.includes(a)?b:key(b)}</span></div>`).join('')}</div>`:''}`;
-else if(st===4){const n=e.proc.length,k=clamp(T.k,0,n-1);h=`<h2>실험 과정 ${k+1} / ${n}</h2><p class="huge">${e.proc[k]}</p><div class="btns"><button class="b" id="tkp"${k?'':' disabled'}>◀ 이전 과정</button><button class="b go" id="tkn"${k<n-1?'':' disabled'}>다음 과정 ▶</button></div><h3>전체 과정</h3>${procH(e,k)}`}
+else if(st===3)h=`<h2>시약 추리</h2><p class="big">학생들이 실험 목표를 보고 어떤 시약을 어디에 넣을지 추리하고 있어요.</p>${(e.rq||[]).length?e.rq.map((q,i)=>`<div class="tq"><p class="qq">${i+1}. ${q.q}</p><p>정답: ${key(q.o[q.a])}</p><p class="mut">${T.rev?q.ex:''}</p></div>`).join(''):'<p class="big">이 활동은 시약이 필요 없어요.</p>'}`;
+else if(st===4){const FP=fullProc(e),n=FP.length,k=clamp(T.k,0,n-1);h=`<h2>실험 과정 ${k+1} / ${n}</h2><p class="huge">${FP[k]}</p><div class="btns"><button class="b" id="tkp"${k?'':' disabled'}>◀ 이전 과정</button><button class="b go" id="tkn"${k<n-1?'':' disabled'}>다음 과정 ▶</button></div><h3>전체 과정</h3>${procH(e,k)}`}
 else if(st===5)h=`<h2>실험·측정</h2><p class="big">${typeof e.mission==='string'?e.mission:'학생들이 각자 실험대에서 조작하고 측정값을 기록해요.'}</p><p class="big">학생 화면의 지금 할 일 칸이 실험 과정을 한 단계씩 안내해요. 오른쪽 명단에서 학생별 기록 수를 볼 수 있어요.</p>`;
 else if(st===6)h=`<h2>결과 분석</h2>`+e.quiz.map((q,i)=>`<div class="tq"><p class="qq">${i+1}. ${q.q}</p><p>정답: ${key(q.t==='num'?(typeof q.ans==='function'?'학생마다 자기 데이터로 계산':nf(q.ans)+' '+(q.u||'')):typeof q.a==='function'?'학생마다 다름':q.o[q.a])}</p><div id="tq${i}"></div></div>`).join('');
 else h=`<h2>정리·폐기</h2><p class="big">학생들이 남은 용액을 버릴 곳을 고르고 있어요.</p><h3>정답</h3><p class="huge">${key(WASTE[e.waste][0])}</p><p class="big" id="tavg"></p>`;
@@ -1258,8 +1360,8 @@ const gres=(msg)=>{const best=gEnd();return`<div class="gres"><p class="mut">${G
 gp.addEventListener('click',e=>{const t=e.target.closest('[data-gx]');if(!t||!GV.open)return;const x=t.dataset.gx;if(x==='again'){openGame(GV.id);return}if(x==='list'){closeGame();showTab('concept');return}const fn=GH[x];if(fn)fn(t)});
 const GH={};
 const DD={orb:['1s, 2s, 2p 오비탈 이름 맞히기','3s, 3p까지 · 구형 마디 수 문제 추가','3d까지 전부 · 마디면, 양자수 문제와 90% 경계선 화면'],
-ecfg:['수소부터 네온까지 (2주기)','나트륨부터 칼슘까지 (3주기, 4s)','전이 원소와 4p · 예외 배치 · 전자 수 표시 없음'],
-vsepr:['기본 분자 6개 · 비공유 전자쌍과 모양','이온과 다중 결합 포함 · 결합각까지','C₂H₄, C₂H₂ 포함 · 혼성 오비탈까지'],
+ecfg:['수소부터 네온까지 (2주기) · 무작위 순서','나트륨부터 칼슘까지 (3주기, 4s) · 무작위 순서','전이 원소와 4p · 예외 배치 · 전자 수 표시 없음'],
+vsepr:['기본 분자 6개 · 비공유 전자쌍과 모양','다중 결합 화합물 포함 · 결합각까지','다원자 이온, C₂H₄, C₂H₂ 포함 · 혼성 오비탈까지'],
 spec:['가시광선(발머 계열)만 · 힌트 제공','자외선, 가시광선, 적외선 모두','파장만 보고 맞히기 · 방향 힌트 없음']};
 const dPick=go=>`<h3 style="margin-top:14px">난이도</h3><div class="dl">${DL.map(([k,n],i)=>`<button class="dbtn${GV.d===k?' on':''}" data-gx="dset" data-d="${k}"><b>${n}</b><span>${DD[GV.id][i]}</span></button>`).join('')}</div><button class="b go" data-gx="${go}">시작하기</button>`;
 GH.dset=t=>{GV.d=t.dataset.d;save.gd=save.gd||{};save.gd[GV.id]=GV.d;persist();if(GV.rr)GV.rr()};
@@ -1329,16 +1431,16 @@ for(let e=0;e<4;e++){const a=v[e],b=v[(e+1)%4];if((a>0)!==(b>0)){const s=a/(a-b)
 for(let k=0;k+1<pts.length;k+=2){const P2=[pts[k],pts[k+1]].map(([a,b])=>map(-B+2*B*a/n,-B+2*B*b/n)),m=P2[0].map((q,r)=>(q+P2[1][r])/2),cl=f(...m)>=0?[.45,.72,1]:[1,.62,.3];P2.forEach(q=>{pos.push(...W(...q));col.push(...cl)})}}};
 slice((u,v)=>[u,0,v]);slice((u,v)=>[0,u,v]);slice((u,v)=>[u,v,0]);[-.6,-.4,-.2,.2,.4,.6].forEach(k=>{slice((u,v)=>[u,v,k*B]);slice((u,v)=>[k*B,u,v])});
 return OBC[o.k]={pos:new Float32Array(pos),col:new Float32Array(col)}}
-function orbStart(){Object.assign(GV,{mode:'ex',o:0,shown:0,disp:'cloud',rr:orbRender});orbRender();orbShow()}
+function orbStart(){Object.assign(GV,{mode:'ex',o:0,shown:4000,disp:'cloud',rr:orbRender});orbRender();orbShow()}
 function orbShow(){if(!G3)return;const o=ORB[GV.o],q=GV.mode==='qz',dp=q?GV.qd:GV.disp;if(GV.mode==='qi'){G3.clearCloud();G3.clearLines();return}
 if(dp==='line')G3.clearCloud();else G3.setCloud(osamp(o),q?4000:GV.shown);if(dp==='cloud')G3.clearLines();else{const L=obnd(o);G3.setLines(L.pos,L.col)}}
 const OPOOL={ha:['1s','2s','2px','2py','2pz'],jung:['1s','2s','2px','2py','2pz','3s','3px','3py','3pz'],sang:ORB.map(o=>o.k)},OPT={ha:10,jung:12,sang:15};
 function orbRender(){const o=ORB[GV.o],m=GV.mode;
 let h=ghead()+`<div class="mode"><button class="b${m==='ex'?' go':''}" data-gx="oex">탐험하기</button><button class="b${m!=='ex'?' go':''}" data-gx="oqi">맞히기 게임 (10문제)</button></div>`;
-if(m==='ex'){h+=`<p class="mut">오비탈을 고르고 전자의 위치를 측정해 보세요. 측정할 때마다 점이 하나씩 찍히고, 많이 모이면 전자가 있을 확률이 높은 곳이 진하게 보여요. 이것이 오비탈 구름이에요.</p>
+if(m==='ex'){h+=`<p class="mut">오비탈을 고르면 전자의 위치를 4000번 측정한 점 구름이 나타나요. 점이 빽빽한 곳일수록 전자를 발견할 확률이 높아요. 지우고 다시 측정해 보면 구름이 점점 만들어지는 모습을 볼 수 있어요.</p>
 <div class="chips">${ORB.map((x,i)=>`<button class="chip" data-gx="osel" data-i="${i}" aria-pressed="${i===GV.o}">${x.k}</button>`).join('')}</div>
 <p class="mut" style="margin:4px 0 6px;font-size:14px">보는 방법</p><div class="chips" style="margin-top:0">${[['cloud','점 구름'],['line','90% 경계선'],['both','둘 다']].map(([k,n])=>`<button class="chip" data-gx="odisp" data-k="${k}" aria-pressed="${GV.disp===k}">${n}</button>`).join('')}</div>
-${GV.disp!=='line'?`<div class="btns"><button class="b go" data-gx="om1">전자 위치 1번 측정</button><button class="b" data-gx="om100">100번 측정</button><button class="b" data-gx="omall">4000번 측정</button><button class="b" data-gx="oclr">지우기</button></div>`:''}
+${GV.disp!=='line'?`<div class="btns"><button class="b" data-gx="oclr">지우고 다시 측정하기</button><button class="b" data-gx="om100">100번 측정</button><button class="b" data-gx="omall">4000번 측정</button></div>`:''}
 ${GV.disp!=='cloud'?`<p class="ginfo">선으로 그린 경계면 안쪽에서 전자를 발견할 확률이 90%예요. 경계면을 여러 높이에서 잘라 단면의 윤곽을 선으로 그렸어요. 교과서의 오비탈 그림은 보통 이 경계면을 나타낸 거예요.</p>`:''}
 <div class="reads" style="margin-top:12px">${GV.disp!=='line'?`<div><span>측정 횟수</span><b id="ocnt">${GV.shown}</b></div>`:''}<div><span>주 양자수 n · 방위 양자수 l</span><b>${o.n} · ${o.l}</b></div><div><span>모양</span><b>${o.sh}</b></div><div><span>구형 마디 / 마디면</span><b>${o.n-o.l-1}개 / ${o.l}개</b></div></div>
 <div class="leg"><span><i style="background:#5aa2ff"></i>파동 함수 ψ가 + 인 곳</span><span><i style="background:#ff8c3d"></i>ψ가 − 인 곳</span></div>
@@ -1360,8 +1462,8 @@ if(d==='ha')Q=names();else if(d==='jung')Q=r<.35?rad:names();
 else if(r<.22)Q=rad;else if(r<.42)Q={q:'이 오비탈의 마디면(각 마디)은 몇 개일까요?',o:['0개','1개','2개'],a:o.l,ex:`마디면 수는 방위 양자수 l과 같아요. ${o.k}는 l = ${o.l}이라 ${o.l}개예요.`};
 else if(r<.62){const cor=`(${o.n}, ${o.l})`,opts=[cor,...['(1, 0)','(2, 0)','(2, 1)','(3, 0)','(3, 1)','(3, 2)'].filter(x=>x!==cor).sort(()=>Math.random()-.5).slice(0,3)].sort(()=>Math.random()-.5);Q={q:'이 오비탈의 (주 양자수 n, 방위 양자수 l)은?',o:opts,a:opts.indexOf(cor),ex:`${o.k}는 n = ${o.n}, l = ${o.l}이에요. l = 0은 s, 1은 p, 2는 d 오비탈이에요.`}}else Q=names();
 GV.qd=d==='sang'&&Math.random()<.5?'line':'cloud';GV.o=ORB.indexOf(o);GV.Q=Q;GV.ans=null;orbShow()}
-Object.assign(GH,{oex:()=>{GV.mode='ex';GV.shown=0;orbRender();orbShow()},oqi:()=>{GV.mode='qi';orbRender();orbShow()},oqz:()=>{Object.assign(GV,{mode:'qz',qi:0,ok:0,st:0,score:0});gsc(0);orbQ();orbRender()},
-osel:t=>{GV.o=+t.dataset.i;GV.shown=0;orbRender();orbShow()},odisp:t=>{GV.disp=t.dataset.k;if(GV.disp!=='line'&&!GV.shown)GV.shown=4000;orbRender();orbShow()},
+Object.assign(GH,{oex:()=>{GV.mode='ex';GV.shown=4000;orbRender();orbShow()},oqi:()=>{GV.mode='qi';orbRender();orbShow()},oqz:()=>{Object.assign(GV,{mode:'qz',qi:0,ok:0,st:0,score:0});gsc(0);orbQ();orbRender()},
+osel:t=>{GV.o=+t.dataset.i;GV.shown=4000;orbRender();orbShow()},odisp:t=>{GV.disp=t.dataset.k;if(GV.disp!=='line'&&!GV.shown)GV.shown=4000;orbRender();orbShow()},
 om1:()=>orbAdd(1),om100:()=>orbAdd(100),omall:()=>orbAdd(4000),oclr:()=>{GV.shown=0;orbShow();const c=$('#ocnt');if(c)c.textContent=0},
 oans:t=>{if(GV.ans!=null)return;const j=+t.dataset.j;GV.ans=j;if(j===GV.Q.a){GV.ok++;GV.st++;gsc(OPT[GV.d]+(GV.st>=3?5:0))}else GV.st=0;orbRender()},
 onext:()=>{GV.qi++;if(GV.qi<10)orbQ();else if(G3){G3.clearCloud();G3.clearLines()}orbRender()}});
@@ -1378,7 +1480,7 @@ const cfgS=c=>SS.map(([n],i)=>c[i]?n+supN(c[i]):'').filter(Boolean).join(' ');
 function ecStart(){Object.assign(GV,{intro:true,rr:ecIntro});ecIntro()}
 function ecIntro(){GV.bx=SS.map(([n,b])=>Array(b).fill(0));$('#gh').innerHTML=`<div class="ec">${SS.map(([n,b],i)=>`<div class="er"><b>${n}</b>${GV.bx[i].map(()=>'<span class="eb" style="display:inline-block"></span>').join('')}</div>`).join('')}</div>`;
 gp.innerHTML=ghead()+`<p>원소의 원자 번호만큼 전자를 오비탈 상자에 채워 바닥상태 전자 배치를 완성해요. 규칙을 어기면 어떤 규칙인지 알려 줘요.</p>${dPick('ecgo')}`}
-GH.ecgo=()=>{Object.assign(GV,{intro:false,lv:0,score:0,els:ELV[GV.d]});gsc(0);ecNew()};
+GH.ecgo=()=>{Object.assign(GV,{intro:false,lv:0,score:0,els:ELV[GV.d].slice().sort(()=>Math.random()-.5)});gsc(0);ecNew()};
 function ecNew(){GV.bx=SS.map(([n,b])=>Array(b).fill(0));GV.fail=0;GV.done=false;GV.msg='';ecRender()}
 function ecRender(){const gh=$('#gh');
 if(GV.lv>=GV.els.length){gh.innerHTML='';gp.innerHTML=ghead()+gres('모든 원소의 전자 배치를 완성했어요!');return}
@@ -1426,7 +1528,7 @@ if(m.g==='c2h2'){const P=[[-2.2,0,0],[-.6,0,0],[.6,0,0],[2.2,0,0]];['H','C','C',
 const D=DIRS[m.g];G3.atom(m.c,[0,0,0]);for(let i=0;i<m.lp;i++)G3.lone(D[i]);m.L.forEach((e,i)=>{const d=D[m.lp+i],bl=e==='H'?1.05:1.35,p=d.map(v=>v*bl);G3.atom(e,p);G3.bond([0,0,0],p,m.o[i])})}
 function vsStart(){GV.started=false;GV.rr=vsRender;vsRender()}
 const VHA=['BeCl₂','BF₃','CH₄','NH₃','H₂O','CO₂'];
-function vsRound(){const pool=MOLS.filter(m=>GV.d==='sang'||(GV.d==='ha'?VHA.includes(m.f):!m.adv)).sort(()=>Math.random()-.5);Object.assign(GV,{pool:pool.slice(0,6),mi:0,score:0,started:true});gsc(0);vsMol()}
+function vsRound(){const pool=MOLS.filter(m=>GV.d==='sang'||(GV.d==='ha'?VHA.includes(m.f):!m.adv&&!/[⁺⁻]/.test(m.f))).sort(()=>Math.random()-.5);Object.assign(GV,{pool:pool.slice(0,6),mi:0,score:0,started:true});gsc(0);vsMol()}
 function vsMol(){GV.step=0;GV.tries=0;GV.bad=[];molBuild(GV.pool[GV.mi],false);if(G3)G3.reset(4.6);vsRender()}
 function vsQs(m){const q=[{q:'중심 원자에 비공유 전자쌍은 몇 개 있을까요?',o:['0개','1개','2개','3개'],a:m.lp},{q:'전자쌍 반발 이론으로 예측한 분자 모양은?',o:SHP,a:m.sh},{q:'결합각은 약 몇 도일까요?',o:ANG,a:m.an}];if(GV.d==='ha')q.pop();if(GV.d==='sang')q.push({q:'중심 원자(탄소 화합물은 탄소)의 혼성 오비탈은?',o:HYB,a:m.hy});return q}
 function vsRender(){let h=ghead();
