@@ -989,15 +989,17 @@ function ctrlHTML(exp,s){const pk=(exp.prep||[]).map(p=>p.pick).filter(Boolean);
 return fx+rs.map(c=>c.t==='r'?`<label>${c.l} <b id="v_${c.id}">${s.c[c.id]} ${c.u}</b><input type="range" data-c="${c.id}" min="${c.min}" max="${c.max}" step="${c.st}" value="${s.c[c.id]}"></label>`:`<label>${c.l}<select data-c="${c.id}">${(typeof c.o==='function'?c.o(s):c.o).map((o,i)=>`<option value="${i}"${i===s.c[c.id]?' selected':''}>${o}</option>`).join('')}</select></label>`).join('')
 +(bs.length||exp.mixer?`<div class="btns">${exp.mixer?`<button class="b" data-act="_mix" id="mixb">${exp.mixer.k==='swirl'?'플라스크 흔들기':'유리 막대로 젓기'}</button>`:''}${bs.map(c=>c.t==='b'?`<button class="b" data-act="${c.id}">${c.l}</button>`:`<button class="b" data-tog="${c.id}" aria-pressed="${!!s.c[c.id]}">${c.l}</button>`).join('')}</div>`:'')}
 
+const skipP=e=>e&&!(e.gear||[]).length&&(e.tools||[]).every(t=>t==='model')?[1,2,3]:[];
+const nextP=(e,p,d=1)=>{p+=d;while(skipP(e).includes(p))p+=d;return p};
 const stageDone=()=>L.p===4&&L.cls?L.ak===L.k:!!L.dn[L.p];
 function markDone(p){if(L.cls&&!L.dn[p]){L.dn[p]=true;renderPanel()}}
 function renderPanel(){const{exp,s,p}=L,C=L.cls;L.ci=-2;
-$('#phs').innerHTML=PH.map((n,i)=>`<span class="ph${i===p?' on':i<p?' dn':''}">${n}</span>`).join('');
+$('#phs').innerHTML=PH.map((n,i)=>skipP(exp).includes(i)?'':`<span class="ph${i===p?' on':i<p?' dn':''}">${n}</span>`).join('');
 $('#scv').textContent='점수 '+L.score;$('#idle').hidden=p>=3;$('#back').textContent=C?'← 수업 나가기':'← 실험 목록';
 const B=$('#pbody'),nx=t=>C?'':`<button class="b go" data-next>${t}</button>`;
 let h=C?`<p class="clsbar">수업 참여 중 · ${esc(nick)}</p>`:'';
 if(C&&stageDone()&&p!==7)h+=`<div class="wait">완료했어요. 선생님이 다음 단계로 넘어갈 때까지 기다려요.</div>`;
-if(p===0)h+=`<p class="tag">${exp.unit} · ${exp.std}</p><h2>${exp.title}</h2><div class="goalbox"><b>실험 목표</b>${exp.goal}</div><p class="scope"><b>교육과정 범위</b> ${exp.scope}</p><p class="mut" style="font-size:14px">필요한 시약과 실험 순서는 다음 단계에서 직접 추리하고 확인해요.</p>${C?(L.dn[0]?'':'<button class="b go" id="ack0">설명을 잘 들었어요</button>'):nx('안전 점검으로')}`;
+if(p===0)h+=`<p class="tag">${exp.unit} · ${exp.std}</p><h2>${exp.title}</h2><div class="goalbox"><b>실험 목표</b>${exp.goal}</div><p class="scope"><b>교육과정 범위</b> ${exp.scope}</p><p class="mut" style="font-size:14px">필요한 시약과 실험 순서는 다음 단계에서 직접 추리하고 확인해요.</p>${C?(L.dn[0]?'':'<button class="b go" id="ack0">설명을 잘 들었어요</button>'):nx(skipP(exp).includes(1)?'실험 과정으로':'안전 점검으로')}`;
 else if(p===1)h+=`<h3>무엇을 갖추고 실험할까요?</h3>`+(C&&L.dn[1]?`<p class="okl">통과! ${exp.gear.map(k=>GEAR[k]).join(', ')||'보호 장비 없이 모형으로 탐구'}</p>`:`<p class="mut">${exp.gear.length?'이 실험에 꼭 필요한 보호 장비를 모두 고르세요. 위험한 선택은 감점이에요.':'이 활동은 컴퓨터 모형 탐구라 보호 장비가 없어도 돼요. 위험한 선택만 피하고 확인을 누르세요.'}</p><div class="chips">${Object.keys(GEAR).map(k=>`<button class="chip" data-g="${k}" aria-pressed="${L.sel.has(k)}">${GEAR[k]}</button>`).join('')}</div><button class="b go" id="gchk">확인</button>`);
 else if(p===2)h+=`<h3>필요한 기구만 고르세요</h3>`+(C&&L.dn[2]?`<p class="okl">통과! ${exp.tools.map(k=>TOOLS[k]).join(', ')}</p>`:`<p class="mut">이 실험에 쓰이는 기구를 모두 고르고, 필요 없는 기구는 빼요.</p><div class="chips">${L.tl.map(k=>`<button class="chip" data-tl="${k}" aria-pressed="${L.sel.has(k)}">${TOOLS[k]}</button>`).join('')}</div><button class="b go" id="tchk">확인</button>`);
 else if(p===3){const Q=L.rg;h+=`<h3>시약과 재료를 추리해요</h3>`;
@@ -1067,7 +1069,7 @@ else if(ny>1){c.font='700 12px "Noto Sans KR",sans-serif';c.fillText('● '+r.y[
 /* ---------- panel events ---------- */
 const pb=$('#pbody');
 pb.addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!L.open)return;const{exp,s}=L,C=L.cls;
-if(t.hasAttribute('data-next')){if(C)return;L.p++;L.sel=new Set();renderPanel();scrollTo(0,0);return}
+if(t.hasAttribute('data-next')){if(C)return;L.p=nextP(exp,L.p);L.sel=new Set();renderPanel();scrollTo(0,0);return}
 if(t.id==='ack0'){markDone(0);return}
 if(t.id==='ack3'){markDone(3);return}
 if(t.id==='ackk'){L.ak=L.k;renderPanel();return}
@@ -1317,7 +1319,7 @@ function endTeach(){emitL(true);T.on=false;document.body.classList.remove('intea
 function roster(){if(!room||!T.on)return[];return room.peers().filter(p=>p.kind==='viewer'&&!p.sameTab&&p.presence&&p.presence.r==='S'&&p.presence.ep===T.ep)}
 function renderTeach(){const e=E.find(x=>x.id===T.exp),st=T.st,key=v=>T.rev?v:`<span class="blur">${v}</span>`;
 $('#ttl').textContent=e.title;$('#trev').textContent=T.rev?'정답 가리기':'정답 보기';
-$('#tph').innerHTML=PH.map((n,i)=>`<button class="tp${i===st?' on':''}" data-ts="${i}">${n}</button>`).join('');
+$('#tph').innerHTML=PH.map((n,i)=>skipP(e).includes(i)?'':`<button class="tp${i===st?' on':''}" data-ts="${i}">${n}</button>`).join('');
 let h='';
 if(st===0)h=`<p class="tag">${e.unit} · ${e.std}</p><h2>탐구 계획</h2><div class="goalbox"><b>실험 목표</b>${e.goal}</div><h3>핵심 원리</h3><ul class="prin">${e.quiz.map(q=>typeof q.ex==='string'?`<li>${q.ex}</li>`:'').join('')}</ul><p class="scope"><b>교육과정 범위</b> ${e.scope}</p>`;
 else if(st===1)h=`<h2>안전 점검</h2><p class="big">학생들이 이 실험에 필요한 보호 장비를 고르고 있어요. 왜 필요한지 설명한 뒤 정답을 공개하세요.</p><h3>정답</h3><p class="huge">${key(e.gear.map(k=>GEAR[k]).join(', ')||'보호 장비 없이 모형으로 탐구')}</p>`;
@@ -1337,8 +1339,8 @@ if(T.st===6)e.quiz.forEach((q,i)=>{const el=$('#tq'+i);if(!el)return;let c=0,w=0
 if(T.st===7){const el=$('#tavg');if(el)el.textContent=R.length?`참여 학생 평균 점수 ${Math.round(avg(R.map(p=>+p.presence.sc||0)))}점`:''}}
 $('#teach').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!T.on)return;
 if(t.dataset.ts){T.st=+t.dataset.ts;T.rev=false}
-else if(t.id==='tnext'&&T.st<7){T.st++;T.rev=false}
-else if(t.id==='tprev'&&T.st>0){T.st--;T.rev=false}
+else if(t.id==='tnext'&&T.st<7){T.st=nextP(E.find(x=>x.id===T.exp),T.st);T.rev=false}
+else if(t.id==='tprev'&&T.st>0){T.st=Math.max(0,nextP(E.find(x=>x.id===T.exp),T.st,-1));T.rev=false}
 else if(t.id==='tkn'){T.k++}else if(t.id==='tkp'){T.k=Math.max(0,T.k-1)}
 else if(t.id==='trev'){T.rev=!T.rev;renderTeach();return}
 else if(t.id==='tqr'){$('#qrbig').hidden=false;return}else if(t.id==='qrclose'){$('#qrbig').hidden=true;return}
